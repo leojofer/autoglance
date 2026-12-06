@@ -18,12 +18,12 @@ export interface Step {
 export const STEPS = [
   { id: "skeleton", artboard: "01 — Skeleton", trigger: "page.layout", minDwellMs: 1500 },
   { id: "sales-page", artboard: "02 — Sales page", trigger: "page.captured", minDwellMs: 2000 },
-  { id: "monitor", artboard: "03 — Zoom out to monitor", trigger: "attention.map", minDwellMs: 1200 },
-  { id: "heat-map", artboard: "04 — Heat map", trigger: "attention.map", minDwellMs: 2000 },
-  { id: "visitor", artboard: "05 — Visitor with cursor", trigger: "crowd.hero", minDwellMs: 2500 },
+  { id: "monitor", artboard: "03 — Zoom out to monitor", trigger: "attention.map", minDwellMs: 1600 },
+  { id: "heat-map", artboard: "04 — Heat map", trigger: "attention.map", minDwellMs: 2500 },
+  { id: "visitor", artboard: "05 — Visitor with cursor", trigger: "crowd.hero", minDwellMs: 6500 },
   { id: "crowd", artboard: "06 — 100 visitors", trigger: "crowd.visit", minDwellMs: 3000 },
-  { id: "consolidate", artboard: "07 — Consolidate", trigger: "crowd.merged", minDwellMs: 1500 },
-  { id: "optimized", artboard: "08 — Optimized", trigger: "page.improved", minDwellMs: 2500 },
+  { id: "consolidate", artboard: "07 — Consolidate", trigger: "crowd.merged", minDwellMs: 4000 },
+  { id: "optimized", artboard: "08 — Optimized", trigger: "page.improved", minDwellMs: 5000 },
   { id: "results", artboard: "09 — Results", trigger: "results", minDwellMs: 0 },
 ] as const satisfies readonly Step[];
 
