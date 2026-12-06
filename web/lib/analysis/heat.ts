@@ -64,12 +64,15 @@ export interface Blob {
   gradient: string;
 }
 
-/** The four gradients of Paper's "Heat Map" frame, coolest to hottest. */
+/** The heat map's one colour, a darker #E4F222. Warmer only means more of it: the tiers differ in opacity, never in hue. */
+export const HEAT_COLOUR = "#ABB70B";
+
+/** Four lime-green gradients (#E4F222, darkened to read on white), coolest to hottest: a faint wash up to a solid core. */
 const RAMP = [
-  "#2BD99B80 0%, #2F6BFF40 58%, #2F6BFF00 100%",
-  "#FFD23CD9 0%, #2BD99B99 42%, #2F6BFF4D 72%, #2F6BFF00 100%",
-  "#FF7A1FF2 0%, #FFD23CB3 38%, #2BD99B66 68%, #2F6BFF00 100%",
-  "#E5172E 0%, #FF7A1FE6 28%, #FFD23CB3 52%, #2BD99B66 76%, #2F6BFF00 100%",
+  `${HEAT_COLOUR}4D 0%, ${HEAT_COLOUR}1F 58%, ${HEAT_COLOUR}00 100%`,
+  `${HEAT_COLOUR}8C 0%, ${HEAT_COLOUR}4D 42%, ${HEAT_COLOUR}1A 72%, ${HEAT_COLOUR}00 100%`,
+  `${HEAT_COLOUR}C7 0%, ${HEAT_COLOUR}80 38%, ${HEAT_COLOUR}33 68%, ${HEAT_COLOUR}00 100%`,
+  `${HEAT_COLOUR} 0%, ${HEAT_COLOUR}E6 28%, ${HEAT_COLOUR}99 52%, ${HEAT_COLOUR}40 76%, ${HEAT_COLOUR}00 100%`,
 ];
 const TIER_FLOOR = [0.1, 0.3, 0.5, 0.75];
 

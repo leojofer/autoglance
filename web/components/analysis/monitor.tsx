@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useMemo, useState, type CSSProperties, type ReactNode, type Ref } from "react";
-import { blobs as toBlobs, FOLD, type HeatCell } from "@/lib/analysis/heat";
+import { blobs as toBlobs, FOLD, HEAT_COLOUR, type HeatCell } from "@/lib/analysis/heat";
 
 /**
  * Paper's "Monitor": bezel, 16:10 screen and stand, drawn at 996 px wide and
@@ -83,31 +83,60 @@ export function HeatLayer({ cells, className = "opacity-85" }: { cells: HeatCell
   );
 }
 
-/** Paper's arrow cursor, 72×96, tip at (6, 6). */
-export function Cursor({
+/**
+ * The visitor's gaze: a lime-green dot, centred on its box's top-left corner so a
+ * translate puts its centre exactly on a point. `size` is its diameter in px.
+ * The lead dot is frosted glass: a translucent green fill over a blurred
+ * backdrop, a soft blurred green core and a thin green border. A trail dot is a
+ * plain fading ghost.
+ */
+export function GazeDot({
   ref,
+  size,
+  kind = "lead",
   className = "",
   style,
 }: {
-  ref?: Ref<SVGSVGElement>;
+  ref?: Ref<HTMLDivElement>;
+  size: number;
+  kind?: "lead" | "trail";
   className?: string;
   style?: CSSProperties;
 }) {
-  return (
-    <svg
-      ref={ref}
-      viewBox="0 0 24 32"
-      aria-hidden
-      className={`absolute top-0 left-0 h-[96px] w-[72px] ${className}`}
-      style={style}
-    >
-      <path
-        d="M2 2 L2 26 L8.5 20 L13 30 L17 28.2 L12.6 18.6 L21 18.6 Z"
-        fill="#111111"
-        stroke="#FFFFFF"
-        strokeWidth="1.6"
-        strokeLinejoin="round"
+  const box: CSSProperties = { width: size, height: size, margin: -size / 2 };
+  if (kind === "trail") {
+    return (
+      <div
+        ref={ref}
+        aria-hidden
+        className={`pointer-events-none absolute top-0 left-0 rounded-full will-change-transform ${className}`}
+        style={{
+          ...box,
+          backgroundImage: `radial-gradient(circle at 50% 50% in oklab, ${HEAT_COLOUR} 0%, ${HEAT_COLOUR}99 45%, ${HEAT_COLOUR}00 100%)`,
+          ...style,
+        }}
       />
-    </svg>
+    );
+  }
+  return (
+    <div
+      ref={ref}
+      aria-hidden
+      className={`pointer-events-none absolute top-0 left-0 overflow-clip rounded-full will-change-transform ${className}`}
+      style={{
+        ...box,
+        border: `2px solid ${HEAT_COLOUR}D9`,
+        backgroundColor: `${HEAT_COLOUR}33`,
+        backdropFilter: "blur(6px)",
+        WebkitBackdropFilter: "blur(6px)",
+        boxShadow: `0 0 ${size * 0.5}px ${HEAT_COLOUR}40`,
+        ...style,
+      }}
+    >
+      <div
+        className="absolute inset-[22%] rounded-full"
+        style={{ backgroundColor: `${HEAT_COLOUR}99`, filter: `blur(${size * 0.12}px)` }}
+      />
+    </div>
   );
 }
