@@ -3,11 +3,16 @@ name = "autoglance"
 version = "0.1.0"
 requires-python = ">=3.12"
 dependencies = [
+  "modal>=1.7.0",
+  "playwright>=1.65.3",
   "pydantic>=2.9",
 ]
 
 [dependency-groups]
-dev = ["pytest>=8"]
+dev = [
+    "pytest>=8",
+    "pytest-asyncio>=1.5.0",
+]
 
 [tool.uv]
 package = false
