@@ -84,7 +84,7 @@ function Card({
       onFocus={() => onActive(change.id)}
       onBlur={() => onActive(null)}
       className={`@container flex flex-col gap-[12px] rounded-md px-sm py-[16px] outline-none motion-safe:transition-[background-color,box-shadow] motion-safe:duration-200 ${
-        active ? "bg-[#fbf7f7] shadow-[0_0_0_1.5px_var(--color-on-background)]" : "bg-background shadow-[0_0_0_1px_rgb(17_17_17/0.1)]"
+        active ? "bg-[#fafcef] shadow-[0_0_0_1.5px_var(--color-on-background)]" : "bg-background shadow-[0_0_0_1px_rgb(17_17_17/0.1)]"
       }`}
     >
       <div className="flex items-start gap-[10px]">
@@ -122,7 +122,7 @@ function Panel({ label, sample, tone }: { label: string; sample: Sample; tone: "
   return (
     <figure
       className={`flex min-w-0 grow flex-col gap-[6px] rounded-sm px-[12px] py-[10px] ${
-        after ? "bg-background shadow-[0_0_0_1px_rgb(94_11_22/0.22)]" : "bg-surface"
+        after ? "bg-background shadow-[0_0_0_1px_rgb(58_74_0/0.22)]" : "bg-surface"
       }`}
     >
       <figcaption className={`font-body text-[11px] leading-[14px] tracking-[0.06em] uppercase ${after ? "text-on-background" : "text-subtle"}`}>
@@ -227,7 +227,7 @@ export function ChangePins({ changes, active }: { changes: Change[]; active: str
               className={
                 insertion
                   ? `absolute inset-x-0 top-0 h-[2px] -translate-y-1/2 bg-on-background`
-                  : `absolute inset-0 rounded-[4px] ${strong ? "bg-[#5e0b16]/10 shadow-[0_0_0_2px_var(--color-on-background)]" : "shadow-[0_0_0_1.5px_rgb(94_11_22/0.7)]"}`
+                  : `absolute inset-0 rounded-[4px] ${strong ? "bg-on-background/10 shadow-[0_0_0_2px_var(--color-on-background)]" : "shadow-[0_0_0_1.5px_rgb(58_74_0/0.7)]"}`
               }
             />
             <span

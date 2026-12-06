@@ -64,10 +64,10 @@ export interface Blob {
   gradient: string;
 }
 
-/** The heat map's one colour, a darker #E4F222. Warmer only means more of it: the tiers differ in opacity, never in hue. */
-export const HEAT_COLOUR = "#ABB70B";
+/** The heat map's one colour, Leo's lime #E4F222. Warmer only means more of it: the tiers differ in opacity, never in hue. */
+export const HEAT_COLOUR = "#E4F222";
 
-/** Four lime-green gradients (#E4F222, darkened to read on white), coolest to hottest: a faint wash up to a solid core. */
+/** Four lime gradients, coolest to hottest: a faint wash up to a solid core. */
 const RAMP = [
   `${HEAT_COLOUR}4D 0%, ${HEAT_COLOUR}1F 58%, ${HEAT_COLOUR}00 100%`,
   `${HEAT_COLOUR}8C 0%, ${HEAT_COLOUR}4D 42%, ${HEAT_COLOUR}1A 72%, ${HEAT_COLOUR}00 100%`,

@@ -5,14 +5,14 @@ const GLOWS = [
   { corner: "-right-[380px] -bottom-[340px]", opacity: 0.16 },
 ];
 
-/** The faint burgundy light in each corner of the page. */
+/** The faint lime light in each corner of the page. */
 export function Glow() {
   return (
     <div aria-hidden className="pointer-events-none fixed inset-0 overflow-clip">
       {GLOWS.map(({ corner, opacity }) => (
         <div
           key={corner}
-          className={`absolute ${corner} h-[620px] w-[760px] rounded-full bg-on-background blur-[160px]`}
+          className={`absolute ${corner} h-[620px] w-[760px] rounded-full bg-glow blur-[160px]`}
           style={{ opacity }}
         />
       ))}
@@ -21,7 +21,7 @@ export function Glow() {
 }
 
 /**
- * The light on the dark start screen: the brand burgundy rising from below
+ * The light on the dark start screen: the brand lime rising from below
  * the wordmark, and a softer pool in the two lower corners. Plain gradients,
  * no blur filter, and nothing moves. Pass `className` to fade it out.
  */
@@ -41,7 +41,7 @@ function Light({ className, strength }: { className: string; strength: number })
     <div
       className={`absolute rounded-full ${className}`}
       style={{
-        backgroundImage: `radial-gradient(closest-side, color-mix(in srgb, var(--color-on-background) ${strength}%, transparent), transparent)`,
+        backgroundImage: `radial-gradient(closest-side, color-mix(in srgb, var(--color-glow) ${strength}%, transparent), transparent)`,
       }}
     />
   );

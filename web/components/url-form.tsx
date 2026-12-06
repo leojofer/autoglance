@@ -38,7 +38,7 @@ export function UrlForm() {
       data-leaving={pending || undefined}
       className="relative w-full max-w-[720px] self-center transition-opacity duration-500 ease-out data-leaving:opacity-0"
     >
-      <div className="flex h-[72px] items-center justify-between gap-md rounded-[36px] bg-on-night/[0.06] py-xs pr-xs pl-md shadow-[inset_0_0_0_1px_rgb(244_238_238/0.12),0_24px_80px_#5E0B1666] backdrop-blur-md transition-shadow duration-300 focus-within:shadow-[inset_0_0_0_1px_rgb(244_238_238/0.28),0_24px_80px_#5E0B1699]">
+      <div className="flex h-[72px] items-center justify-between gap-md rounded-[36px] bg-on-night/[0.06] py-xs pr-xs pl-md shadow-[inset_0_0_0_1px_rgb(244_238_238/0.12),0_24px_80px_#E4F22233] backdrop-blur-md transition-shadow duration-300 focus-within:shadow-[inset_0_0_0_1px_rgb(244_238_238/0.28),0_24px_80px_#E4F22259]">
         <input
           autoFocus
           type="url"

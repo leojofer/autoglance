@@ -30,8 +30,8 @@ const HAIR: Record<Traits["hairColor"], { fill: string; shade: string; brow: str
   white: { fill: "#E4E0DA", shade: "#C9C3BB", brow: "#A8A29A" },
   grey: { fill: "#AFA9A2", shade: "#8F8982", brow: "#7A746D" },
 };
-/** Shirts: the brand burgundy first, then muted tones that sit beside it. */
-const SHIRTS = ["#5E0B16", "#2F4858", "#3F6E5A", "#C8553D", "#6C5B7B", "#D9A441", "#2A2626", "#7A8B99"];
+/** Shirts: the brand green first, then muted tones that sit beside it. */
+const SHIRTS = ["#3A4A00", "#2F4858", "#3F6E5A", "#C8553D", "#6C5B7B", "#D9A441", "#2A2626", "#7A8B99"];
 const INK = "#1F1A1A";
 
 /** Reads a persona emoji into the traits drawn. Unknown strings fall back to an adult with short hair. */

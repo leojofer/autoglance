@@ -31,7 +31,9 @@
   --color-primary: var(--color-foreground);
   --color-on-primary: #ffffff;
   --color-field: #ffffff;
-  --color-on-background: #5e0b16;
+  --color-on-background: #3a4a00;
+  /* Light, never text: glows, heat and the gaze dot. */
+  --color-glow: #e4f222;
   /* The start screen only: the page before anything is analysed sits in the dark. */
   --color-night: #0b0909;
   --color-on-night: #f4eeee;
