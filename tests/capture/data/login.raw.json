@@ -1,0 +1,200 @@
+{
+ "page": {
+  "w": 1440.0,
+  "h": 900
+ },
+ "raw": [
+  {
+   "id": "n0",
+   "parent": null,
+   "tag": "body",
+   "aria_role": null,
+   "text": "",
+   "attrs": {},
+   "box": {
+    "x": 8,
+    "y": 8,
+    "w": 1424,
+    "h": 241.875
+   },
+   "style": {
+    "color": "rgba(0,0,0,1)",
+    "background": null,
+    "font_family": "sans-serif",
+    "font_size": 16,
+    "font_weight": 400,
+    "line_height": "normal",
+    "radius": "0px"
+   }
+  },
+  {
+   "id": "n1",
+   "parent": "n0",
+   "tag": "form",
+   "aria_role": null,
+   "text": "",
+   "attrs": {},
+   "box": {
+    "x": 560,
+    "y": 128,
+    "w": 320,
+    "h": 121.875
+   },
+   "style": {
+    "color": "rgba(0,0,0,1)",
+    "background": null,
+    "font_family": "sans-serif",
+    "font_size": 16,
+    "font_weight": 400,
+    "line_height": "normal",
+    "radius": "0px"
+   }
+  },
+  {
+   "id": "n2",
+   "parent": "n1",
+   "tag": "h1",
+   "aria_role": null,
+   "text": "Members area",
+   "attrs": {},
+   "box": {
+    "x": 560,
+    "y": 149.4375,
+    "w": 320,
+    "h": 37
+   },
+   "style": {
+    "color": "rgba(0,0,0,1)",
+    "background": null,
+    "font_family": "sans-serif",
+    "font_size": 32,
+    "font_weight": 700,
+    "line_height": "normal",
+    "radius": "0px"
+   }
+  },
+  {
+   "id": "n3",
+   "parent": "n1",
+   "tag": "label",
+   "aria_role": null,
+   "text": "Email",
+   "attrs": {},
+   "box": {
+    "x": 560,
+    "y": 208.875,
+    "w": 197.453125,
+    "h": 18
+   },
+   "style": {
+    "color": "rgba(0,0,0,1)",
+    "background": null,
+    "font_family": "sans-serif",
+    "font_size": 16,
+    "font_weight": 400,
+    "line_height": "normal",
+    "radius": "0px"
+   }
+  },
+  {
+   "id": "n4",
+   "parent": "n3",
+   "tag": "input",
+   "aria_role": null,
+   "text": "",
+   "attrs": {
+    "type": "email",
+    "name": "email"
+   },
+   "box": {
+    "x": 604.453125,
+    "y": 207.875,
+    "w": 153,
+    "h": 21
+   },
+   "style": {
+    "color": "rgba(0,0,0,1)",
+    "background": "rgba(255,255,255,1)",
+    "font_family": "Arial",
+    "font_size": 13.3333,
+    "font_weight": 400,
+    "line_height": "normal",
+    "radius": "0px"
+   }
+  },
+  {
+   "id": "n5",
+   "parent": "n1",
+   "tag": "label",
+   "aria_role": null,
+   "text": "Password",
+   "attrs": {},
+   "box": {
+    "x": 560,
+    "y": 208.875,
+    "w": 272.15625,
+    "h": 39
+   },
+   "style": {
+    "color": "rgba(0,0,0,1)",
+    "background": null,
+    "font_family": "sans-serif",
+    "font_size": 16,
+    "font_weight": 400,
+    "line_height": "normal",
+    "radius": "0px"
+   }
+  },
+  {
+   "id": "n6",
+   "parent": "n5",
+   "tag": "input",
+   "aria_role": null,
+   "text": "",
+   "attrs": {
+    "type": "password",
+    "name": "password"
+   },
+   "box": {
+    "x": 560,
+    "y": 228.875,
+    "w": 153,
+    "h": 21
+   },
+   "style": {
+    "color": "rgba(0,0,0,1)",
+    "background": "rgba(255,255,255,1)",
+    "font_family": "Arial",
+    "font_size": 13.3333,
+    "font_weight": 400,
+    "line_height": "normal",
+    "radius": "0px"
+   }
+  },
+  {
+   "id": "n7",
+   "parent": "n1",
+   "tag": "button",
+   "aria_role": null,
+   "text": "Sign in",
+   "attrs": {
+    "type": "submit"
+   },
+   "box": {
+    "x": 717.453125,
+    "y": 228.875,
+    "w": 56.765625,
+    "h": 21
+   },
+   "style": {
+    "color": "rgba(0,0,0,1)",
+    "background": "rgba(239,239,239,1)",
+    "font_family": "Arial",
+    "font_size": 13.3333,
+    "font_weight": 400,
+    "line_height": "normal",
+    "radius": "0px"
+   }
+  }
+ ]
+}
