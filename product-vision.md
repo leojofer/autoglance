@@ -87,7 +87,7 @@ The targets below are placeholders until there is a baseline to measure against.
 | Repeat use | Users bring back more pages | 50% analyse a second page within 30 days |
 
 ## Out of scope
-- Hosting or publishing the improved page.
+- Hosting the improved page. Auto-apply (ARCHITECTURE.md) changes the customer's own page in place instead.
 - Pages behind a login, checkout flows and multi-page funnels.
 - Live A/B testing with real traffic.
 - Ad copy, email and social content.
