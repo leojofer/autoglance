@@ -22,12 +22,13 @@ from pathlib import Path
 
 import modal
 
-from modal_app.app import ARTIFACTS_MOUNT, app, artifacts_volume, capture_in_sandbox, events_dict, model_env, web_image
+from modal_app.app import ARTIFACTS_MOUNT, app, artifacts_volume, capture_in_sandbox, events_dict, llm_secret, model_env, web_image
 from modal_app.artifacts import ArtifactStore, VolumeArtifacts, serve_artifacts
 from modal_app.crowd.llm import CrowdLLM
 from modal_app.crowd.run import build_crowd
 from modal_app.crowd.visit import VisitPage, hero_event, score_visit, visit_one
 from modal_app.joblog import EventLog, Store, read_after
+from modal_app.claude import for_job
 from modal_app.models import EyeModel, Seen, crowd_llm, eye_model, from_table, look, rewrite_llm
 from modal_app.render.modal import render_in_sandbox
 from modal_app.rewrite.llm import RewriteLLM, rewrite
@@ -314,11 +315,15 @@ def _crowd_llm() -> CrowdLLM:
     return crowd_llm()
 
 
-@app.function(image=web_image, volumes={ARTIFACTS_MOUNT: artifacts_volume}, timeout=VISIT_TIMEOUT_S, retries=1)
+@app.function(
+    image=web_image, volumes={ARTIFACTS_MOUNT: artifacts_volume}, timeout=VISIT_TIMEOUT_S, retries=1,
+    secrets=[llm_secret],
+)
 @modal.concurrent(max_inputs=25)
 def visit(i: int, persona: Persona, table: PathTable, job_id: str, prefix: str) -> tuple[int, VisitResult]:
     """One visitor's pass over one page. Pure given its inputs: `visit_one`."""
-    return i, visit_one(persona, _page(job_id, prefix), _crowd_llm(), from_table(table))
+    with for_job(job_id):
+        return i, visit_one(persona, _page(job_id, prefix), _crowd_llm(), from_table(table))
 
 
 def modal_visits(job_id: str) -> Visits:
@@ -329,7 +334,7 @@ def modal_visits(job_id: str) -> Visits:
     return visits
 
 
-@app.function(image=web_image, timeout=PIPELINE_TIMEOUT_S, retries=0, secrets=[model_env])
+@app.function(image=web_image, timeout=PIPELINE_TIMEOUT_S, retries=0, secrets=[model_env, llm_secret])
 def run(job_id: str, url: str) -> None:
     store = VolumeArtifacts(artifacts_volume, serve_artifacts.get_web_url())
     stages = Stages(
@@ -340,4 +345,5 @@ def run(job_id: str, url: str) -> None:
         visits=modal_visits(job_id),
         render=render_in_sandbox,
     )
-    run_job(job_id, url, events_dict, store, stages)
+    with for_job(job_id):
+        run_job(job_id, url, events_dict, store, stages)

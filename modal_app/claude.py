@@ -159,8 +159,9 @@ class ClaudeClient:
         if job:
             with _by_job_lock:
                 _by_job.setdefault(job, Usage()).add(usage)
-        log.info(json.dumps({"event": "llm_call", "job": job, "role": role, "model": model, "stop": stop,
-                             "latency_s": round(latency_s, 2), **asdict(usage)}))
+        # stdout, so it shows in Modal's logs without logging config.
+        print(json.dumps({"event": "llm_call", "job": job, "role": role, "model": model, "stop": stop,
+                          "latency_s": round(latency_s, 2), **asdict(usage)}), flush=True)
 
 
 NESTING = 1
