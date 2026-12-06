@@ -1,0 +1,4 @@
+# The root .gitignore drops every out/; keep the spike overlays and numbers.
+!out/
+# Full-page screenshots are large; shoot.py recreates them.
+pages/
