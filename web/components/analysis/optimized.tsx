@@ -110,7 +110,7 @@ export function Optimized({ before, improved }: { before: string; improved: Page
       <button
         type="button"
         onClick={() => setFull(true)}
-        className="absolute top-sm right-sm z-10 flex h-[40px] items-center rounded-[20px] bg-primary px-sm font-body text-sm leading-sm text-on-primary shadow-[0_8px_24px_rgb(17_17_17/0.18)] tablet:top-md tablet:right-md"
+        className="absolute top-sm right-sm z-10 flex h-[40px] items-center rounded-[20px] bg-background px-sm font-body text-sm leading-sm text-foreground shadow-[0_0_0_1px_rgb(17_17_17/0.12),0_8px_24px_rgb(17_17_17/0.28)] tablet:top-md tablet:right-md"
       >
         Open full page
       </button>

@@ -72,16 +72,23 @@ function Crossfade({ sceneKey, children }: { sceneKey: string; children: ReactNo
     return () => clearTimeout(timer);
   }, [leaving]);
 
+  // One keyed list: the scene that leaves keeps its React instance (only its
+  // wrapper's class changes), so its animations don't restart as it fades.
+  const scenes = leaving ? [leaving, shown] : [shown];
   return (
     <div className="relative h-dvh w-full overflow-clip bg-background">
-      <div key={shown.key} className="absolute inset-0">
-        {shown.node}
-      </div>
-      {leaving && (
-        <div key={`leaving-${leaving.key}`} aria-hidden className="pointer-events-none absolute inset-0 animate-fade-out">
-          {leaving.node}
-        </div>
-      )}
+      {scenes.map((scene) => {
+        const out = scene !== shown;
+        return (
+          <div
+            key={scene.key}
+            aria-hidden={out || undefined}
+            className={`absolute inset-0 ${out ? "pointer-events-none animate-fade-out" : ""}`}
+          >
+            {scene.node}
+          </div>
+        );
+      })}
     </div>
   );
 }
@@ -141,7 +148,7 @@ function Scene({
             src={step === "skeleton" ? null : captured!.fold}
             skeleton={layout!}
             mode={MODE[step]}
-            waiting={waiting && (step === "skeleton" || step === "sales-page")}
+            waiting={waiting}
             heat={step === "heat-map" || step === "visitor" ? attention : null}
             visitor={
               step === "visitor" && hero
