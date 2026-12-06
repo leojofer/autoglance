@@ -3,6 +3,7 @@
 import { memo, useMemo, useState, type CSSProperties, type ReactNode } from "react";
 import { blobs, fixationCells, foldCells } from "@/lib/analysis/heat";
 import type { CrowdHero, CrowdMerged, CrowdVisit, Friction } from "@/lib/schema.gen";
+import { PersonaFigure } from "./persona-figure";
 import { Stage } from "./stage";
 import { VisitorScene } from "./visitor-scene";
 
@@ -27,6 +28,7 @@ const Tile = memo(function Tile({
   thumb,
   fixations,
   avatar,
+  seed,
   label,
   width,
   delayMs = 0,
@@ -36,6 +38,7 @@ const Tile = memo(function Tile({
   thumb: string;
   fixations: CrowdVisit["fixations"];
   avatar: string;
+  seed: string | number;
   label: string;
   width: number;
   delayMs?: number;
@@ -84,12 +87,12 @@ const Tile = memo(function Tile({
         className="absolute bg-[#2A2626]"
         style={{ left: (SCENE.left + 438) * k, top: (SCENE.top + 654) * k, width: 120 * k, height: 90 * k }}
       />
-      <div
-        className="absolute leading-none"
-        style={{ left: SCENE.visitor.left * k, top: SCENE.visitor.top * k, fontSize: 160 * k }}
-      >
-        {avatar}
-      </div>
+      <PersonaFigure
+        avatar={avatar}
+        seed={seed}
+        className="absolute"
+        style={{ left: SCENE.visitor.left * k, top: SCENE.visitor.top * k, width: 160 * k, height: 170 * k }}
+      />
     </div>
   );
 });
@@ -100,6 +103,7 @@ function visitTile(visit: CrowdVisit, thumb: string, width: number, extra: Parti
       thumb={thumb}
       fixations={visit.fixations}
       avatar={visit.avatar}
+      seed={visit.i}
       label={visit.segment}
       width={width}
       {...extra}
@@ -147,6 +151,7 @@ function Grid({
                   thumb={thumb}
                   fixations={hero.scanpath}
                   avatar={hero.persona.avatar}
+                  seed={hero.persona.seed}
                   label={hero.persona.segment}
                   width={TILE.w}
                 />
@@ -217,6 +222,7 @@ export function Consolidate({
 }) {
   const heat = useMemo(() => foldCells(merged.grid), [merged.grid]);
   const avatar = hero?.persona.avatar ?? visits[0]?.avatar;
+  const seed = hero ? hero.persona.seed : visits[0]?.i;
 
   return (
     <Stage label="The crowd, merged into one heat map">
@@ -238,7 +244,7 @@ export function Consolidate({
           <VisitorScene
             src={fold}
             heat={heat}
-            visitor={avatar ? { avatar, label: "All 100 visitors" } : null}
+            visitor={avatar ? { avatar, seed, label: "All 100 visitors" } : null}
           />
         </div>
       </div>

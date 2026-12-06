@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import { FOLD, type HeatCell } from "@/lib/analysis/heat";
 import type { Fixation, PageLayout } from "@/lib/schema.gen";
 import { Cursor, HeatLayer, Monitor, Screenshot } from "./monitor";
+import { PersonaFigure } from "./persona-figure";
 import { Skeleton } from "./skeleton";
 
 /** Paper artboards 03–05, in artboard px. */
@@ -17,9 +18,11 @@ export const ASIDE_MONITOR = { left: ASIDE_LEFT, top: TOP, width: MONITOR.w };
 
 export interface SceneVisitor {
   avatar: string;
+  /** Varies the drawn figure's skin and shirt; stable per visitor. */
+  seed?: string | number;
   /** Who this is, for screen readers. */
   label: string;
-  /** Animated once, then the cursor rests beside the emoji. */
+  /** Animated once, then the cursor rests beside the figure. */
   scanpath?: Fixation[];
 }
 
@@ -108,9 +111,7 @@ function Visitor({ visitor }: { visitor: SceneVisitor }) {
       style={{ left: VISITOR.left, top: VISITOR.top }}
     >
       <Cursor ref={cursor} />
-      <div className="absolute top-[52px] left-[40px] font-[Inter,system-ui,sans-serif] text-[160px] leading-[170px] text-black">
-        {visitor.avatar}
-      </div>
+      <PersonaFigure avatar={visitor.avatar} seed={visitor.seed} className="absolute top-[52px] left-[40px] h-[170px] w-[160px]" />
     </div>
   );
 }

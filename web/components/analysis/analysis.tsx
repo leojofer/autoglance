@@ -162,6 +162,7 @@ function Scene({
               step === "visitor" && hero
                 ? {
                     avatar: hero.persona.avatar,
+                    seed: hero.persona.seed,
                     label: `${hero.persona.name}: ${hero.persona.bio}`,
                     scanpath: hero.scanpath,
                   }
