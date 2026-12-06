@@ -40,6 +40,8 @@ DATA_RULE = (
 
 
 class CrowdLLM(Protocol):
+    simulated: bool
+
     def infer_audience(self, tree: PageTree) -> AudienceGuess: ...
 
     def write_bios(self, personas: list[Persona]) -> list[tuple[str, str]]: ...
@@ -205,7 +207,10 @@ class OpenAICompatCrowdLLM:
     """Any OpenAI-compatible chat endpoint, e.g. vLLM serving DeepSeek on Modal.
 
     Env: CROWD_LLM_BASE_URL (…/v1), CROWD_LLM_MODEL, optional CROWD_LLM_API_KEY.
+    TODO(modal_app/llm/serve.py): point CROWD_LLM_BASE_URL at that deployment.
     """
+
+    simulated = False
 
     def __init__(
         self,
@@ -252,6 +257,8 @@ NAMES = ("Ava", "Ben", "Chen", "Dana", "Eli", "Farah", "Gus", "Hana", "Ivo", "Ju
 
 class FakeCrowdLLM:
     """Deterministic stand-in: the same inputs always give the same outputs."""
+
+    simulated = True
 
     def infer_audience(self, tree: PageTree) -> AudienceGuess:
         return AudienceGuess(

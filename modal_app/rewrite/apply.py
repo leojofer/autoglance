@@ -126,7 +126,16 @@ def apply_to_tree(tree: PageTree, ops: Sequence[Op]) -> PageTree:
                 sections[:] = [s for s in sections if s["id"] != op.id]
             case Remove():
                 detach(op.id)
-    return PageTree.model_validate(doc)
+    # A repeated primary CTA is a primary CTA too; a removed one is gone.
+    primary = doc["meta"]["primary_cta_ids"]
+    for op in ops:
+        if isinstance(op, Clone) and op.id in primary:
+            primary.append(ids[op.op_id][0])
+    improved = PageTree.model_validate(doc)
+    present = set(TreeIndex(improved).nodes)
+    return improved.model_copy(
+        update={"meta": improved.meta.model_copy(update={"primary_cta_ids": [i for i in primary if i in present]})}
+    )
 
 
 def _renumber(node: dict[str, Any], ids: Any) -> dict[str, Any]:

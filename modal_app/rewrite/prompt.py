@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import json
 from collections.abc import Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any
 
 from modal_app.rewrite.index import TreeIndex
@@ -49,6 +49,9 @@ class RewritePrompt:
     system: str
     user: str
     output_schema: dict[str, Any]
+    tree: PageTree = field(repr=False, compare=False)
+    friction: tuple[Friction, ...] = field(repr=False, compare=False)
+    """What the prompt was built from, for a stand-in model; never sent."""
 
 
 def build_prompt(
@@ -99,6 +102,8 @@ def build_prompt(
         system=SYSTEM,
         user="\n\n".join(parts),
         output_schema=RewriteOutput.model_json_schema(),
+        tree=tree,
+        friction=tuple(friction),
     )
 
 
