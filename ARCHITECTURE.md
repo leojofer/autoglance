@@ -214,12 +214,15 @@ Modal features used: `Sandbox`, `Cls` with multi-GPU, `@modal.concurrent`, memor
 ## Cloudflare layout
 
 ```
-cf/
-  web/       # Vite + React SPA (Workers static assets)
-  api/       # Worker: /api/jobs, /api/jobs/:id/events (SSE passthrough), /api/share/:id
+web/         # Next.js (App Router, bun) on Workers via @opennextjs/cloudflare
+             # pages: / (URL field), /a/[id] (the analysis sequence)
+             # route handlers replace the separate "api" Worker:
+             #   POST /api/jobs, GET /api/jobs/[id]/events (SSE passthrough), /api/share/[id]
              # bindings: D1, R2, Turnstile, rate limiter, MODAL_GATEWAY_URL, HMAC secret
-  preview/   # Worker on a separate domain: serves DOM snapshots from R2, strict CSP, sandboxed
+preview/     # Worker on a separate domain: serves DOM snapshots from R2, strict CSP, sandboxed
 ```
+
+The "web" and "api" Workers in the overview are one Next.js app.
 
 Flow: the browser calls `POST /api/jobs`. The Worker checks Turnstile and the rate limit, writes a D1 row and makes an HMAC-signed call to the Modal gateway. The browser then opens SSE through the Worker. Images load directly from R2 through the CDN. A disconnected browser loses nothing: it replays the log on reconnect, or reads `report.json` once the job is done. No webhook is needed because D1 holds no job status.
 
