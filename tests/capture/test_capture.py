@@ -118,6 +118,20 @@ def test_bundle_holds_what_the_page_loaded(captured):
             assert bundle.body(f"{base}/{file}")[0] == (PAGES / file).read_bytes()
 
 
+def test_video_players_become_posters(server, tmp_path):
+    events, err = run(f"{server.base}/video.html", tmp_path, allow_hosts=["127.0.0.1"])
+    assert err is None
+    tree = PageTree.model_validate_json((tmp_path / "tree.json").read_text())
+    videos = [n for n in nodes(tree) if n.role == "video"]
+    assert len(videos) == 2
+    html = (tmp_path / "snapshot.html").read_text()
+    assert "<iframe" not in html and "<video" not in html
+    yt, plain = (re.search(rf'<img[^>]*data-ag-id="{v.id}"[^>]*>', html)[0] for v in sorted(videos, key=lambda v: v.box.y))
+    assert 'src="https://i.ytimg.com/vi/YOLELC41vtk/hqdefault.jpg"' in yt
+    assert "position: absolute" in yt and "width: 100%" in yt, "fills its responsive wrapper"
+    assert 'src="data:image/svg+xml,' in plain and "aspect-ratio: 640 / 360" in plain
+
+
 def test_login_wall(server, tmp_path):
     events, err = run(f"{server.base}/login.html", tmp_path, allow_hosts=["127.0.0.1"])
     assert err and err.code == "login_wall"

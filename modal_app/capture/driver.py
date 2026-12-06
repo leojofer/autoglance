@@ -10,7 +10,7 @@ from urllib.parse import urljoin, urlsplit
 
 from PIL import Image
 from playwright.async_api import Error as PlaywrightError
-from playwright.async_api import Page, Playwright, Response, async_playwright
+from playwright.async_api import APIRequestContext, Page, Playwright, Response, async_playwright
 from playwright.async_api import TimeoutError as PlaywrightTimeout
 
 from modal_app.capture.assets import BUNDLE_NAME, Recorder
@@ -34,6 +34,7 @@ HERE = Path(__file__).parent
 COLLECT_JS = (HERE / "collect.js").read_text()
 SNAPSHOT_JS = (HERE / "snapshot.js").read_text()
 DECLUTTER_JS = (HERE / "declutter.js").read_text()
+VIDEOS_JS = (HERE / "videos.js").read_text()
 
 VIEWPORT = Size(w=1440, h=900)
 MOBILE = Size(w=390, h=844)
@@ -137,6 +138,8 @@ async def _capture(pw: Playwright, guard: EgressGuard, url: str, out: Path, log:
         tree = build_tree(raw, meta, VIEWPORT, page_size)
         (out / OUTPUTS.tree).write_text(tree.model_dump_json())
         log(PageLayout(viewport=VIEWPORT, page=page_size, blocks=layout_blocks(tree)))
+
+        await _replace_videos(pw, page, guard)
 
         await page.screenshot(path=out / OUTPUTS.fold, type="jpeg", quality=75)
         await _full_shot(page, out / OUTPUTS.full, VIEWPORT.w, page_size.h)
@@ -261,6 +264,42 @@ async def _settle(page: Page) -> None:
 async def _full_shot(page: Page, path: Path, width: float, height: float) -> None:
     clip = {"x": 0, "y": 0, "width": width, "height": min(height, MAX_SHOT_H)}
     await page.screenshot(path=path, type="jpeg", quality=70, full_page=True, clip=clip)
+
+
+# ---- videos ---------------------------------------------------------------
+
+VIMEO_OEMBED = "https://vimeo.com/api/oembed.json"
+
+
+async def _replace_videos(pw: Playwright, page: Page, guard: EgressGuard) -> None:
+    """Swap embedded players for still images (see videos.js). YouTube and
+    Vimeo get their public thumbnail; the page loads it, so it lands in the
+    asset bundle like any other image."""
+    found = await page.evaluate(VIDEOS_JS, None)
+    if not found:
+        return
+    posters: dict[str, str | None] = {}
+    vimeo = [v for v in found if v["provider"] == "vimeo"]
+    for v in found:
+        if v["provider"] == "youtube":
+            posters[v["key"]] = f"https://i.ytimg.com/vi/{v['id']}/hqdefault.jpg"
+    if vimeo:
+        req = await pw.request.new_context(proxy={"server": guard.server}, user_agent=USER_AGENT, timeout=FETCH_TIMEOUT_MS)
+        try:
+            for v in vimeo:
+                posters[v["key"]] = await _vimeo_thumbnail(req, v["id"])
+        finally:
+            await req.dispose()
+    await page.evaluate(VIDEOS_JS, posters)
+
+
+async def _vimeo_thumbnail(req: APIRequestContext, video_id: str) -> str | None:
+    try:
+        r = await req.get(VIMEO_OEMBED, params={"url": f"https://vimeo.com/{video_id}", "width": "1280"})
+        url = (await r.json()).get("thumbnail_url") if r.ok else None
+    except (PlaywrightError, ValueError):
+        return None
+    return url if isinstance(url, str) and url.startswith("https://") else None
 
 
 # ---- snapshot -------------------------------------------------------------
