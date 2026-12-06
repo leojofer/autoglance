@@ -1,6 +1,6 @@
 import demo from "@/fixtures/demo/events.ndjson";
 import unreachable from "@/fixtures/unreachable/events.ndjson";
-import type { Envelope } from "@/lib/schema.gen";
+import type { Envelope } from "@/lib/analysis/pending-events";
 import type { JobSource } from "./source";
 
 const FIXTURES = {
@@ -15,6 +15,12 @@ const DELAY_MS: Record<Envelope["event"]["t"], number> = {
   "page.found": 900,
   "page.layout": 1800,
   "page.captured": 4500,
+  "attention.map": 2500,
+  "crowd.hero": 3500,
+  "crowd.visit": 140,
+  "crowd.merged": 1800,
+  "page.improved": 9000,
+  results: 7000,
   error: 2500,
   done: 500,
 };

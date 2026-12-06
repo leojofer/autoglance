@@ -22,7 +22,17 @@ export interface Schema {
  */
 export interface Envelope {
   seq: number;
-  event: PageFound | PageLayout | PageCaptured | JobError | JobDone;
+  event:
+    | PageFound
+    | PageLayout
+    | PageCaptured
+    | AttentionMap
+    | CrowdHero
+    | CrowdVisit
+    | CrowdMerged
+    | Results
+    | JobError
+    | JobDone;
 }
 /**
  * This interface was referenced by `Schema`'s JSON-Schema
@@ -99,6 +109,184 @@ export interface PageCaptured {
   mobile: string;
   thumb: string;
   tree: string;
+}
+/**
+ * This interface was referenced by `Schema`'s JSON-Schema
+ * via the `definition` "AttentionMap".
+ */
+export interface AttentionMap {
+  t: "attention.map";
+  grid: FixationGrid;
+}
+/**
+ * Attention over the whole page as cols × rows cells, row-major, summing to 1.
+ *
+ * Cell (c, r) covers x in [c·page.w/cols, (c+1)·page.w/cols), likewise for y.
+ *
+ * This interface was referenced by `Schema`'s JSON-Schema
+ * via the `definition` "FixationGrid".
+ */
+export interface FixationGrid {
+  cols: number;
+  rows: number;
+  page: Size;
+  weights: number[];
+}
+/**
+ * This interface was referenced by `Schema`'s JSON-Schema
+ * via the `definition` "CrowdHero".
+ */
+export interface CrowdHero {
+  t: "crowd.hero";
+  persona: Persona;
+  scanpath: Fixation[];
+}
+/**
+ * This interface was referenced by `Schema`'s JSON-Schema
+ * via the `definition` "Persona".
+ */
+export interface Persona {
+  id: string;
+  seed: number;
+  segment: string;
+  context: PersonaContext;
+  behaviour: Behaviour;
+  knobs: Knobs;
+  name: string;
+  bio: string;
+  avatar: string;
+}
+/**
+ * This interface was referenced by `Schema`'s JSON-Schema
+ * via the `definition` "PersonaContext".
+ */
+export interface PersonaContext {
+  age_band: "18-24" | "25-34" | "35-44" | "45-54" | "55-64" | "65+";
+  device: "desktop" | "mobile";
+  viewport: Size;
+  connection: "slow" | "average" | "fast";
+}
+/**
+ * This interface was referenced by `Schema`'s JSON-Schema
+ * via the `definition` "Behaviour".
+ */
+export interface Behaviour {
+  intent_stage: "unaware" | "problem_aware" | "comparing" | "ready";
+  patience_s: number;
+  reading_style: "scanner" | "reader";
+  familiarity: number;
+  price_sensitivity: number;
+  trust_threshold: number;
+  propensity: number;
+}
+/**
+ * Simulation inputs derived from the traits. See ARCHITECTURE.md, Personas step 3.
+ *
+ * This interface was referenced by `Schema`'s JSON-Schema
+ * via the `definition` "Knobs".
+ */
+export interface Knobs {
+  step_budget: number;
+  scanpath_len: number;
+  dwell_text: number;
+  dwell_image: number;
+  prior_convert: number;
+  needs_to_see: string[];
+  legibility_penalty: number;
+}
+/**
+ * This interface was referenced by `Schema`'s JSON-Schema
+ * via the `definition` "Fixation".
+ */
+export interface Fixation {
+  x: number;
+  y: number;
+  duration_ms: number;
+}
+/**
+ * This interface was referenced by `Schema`'s JSON-Schema
+ * via the `definition` "CrowdVisit".
+ */
+export interface CrowdVisit {
+  t: "crowd.visit";
+  i: number;
+  avatar: string;
+  segment: string;
+  fixations: Fixation[];
+  outcome: "converted" | "left" | "bounced";
+}
+/**
+ * This interface was referenced by `Schema`'s JSON-Schema
+ * via the `definition` "CrowdMerged".
+ */
+export interface CrowdMerged {
+  t: "crowd.merged";
+  grid: FixationGrid;
+  friction: Friction[];
+}
+/**
+ * This interface was referenced by `Schema`'s JSON-Schema
+ * via the `definition` "Friction".
+ */
+export interface Friction {
+  id: string;
+  kind: "cta_unseen" | "cta_ignored" | "depth_dropoff" | "price_unseen" | "segment_dropoff";
+  node_ids: string[];
+  share_of_visitors: number;
+  summary: string;
+}
+/**
+ * Numbers for exactly one op set; see ARCHITECTURE.md, State ownership.
+ *
+ * This interface was referenced by `Schema`'s JSON-Schema
+ * via the `definition` "Results".
+ */
+export interface Results {
+  t: "results";
+  op_ids: string[];
+  before: Metrics;
+  after: Metrics;
+  delta: Deltas;
+  ci: Intervals;
+}
+/**
+ * This interface was referenced by `Schema`'s JSON-Schema
+ * via the `definition` "Metrics".
+ */
+export interface Metrics {
+  conversion_rate: number;
+  revenue_per_visitor: number | null;
+  bounce_rate: number;
+}
+/**
+ * after − before, in the metric's own unit (rates as fractions, not points).
+ *
+ * This interface was referenced by `Schema`'s JSON-Schema
+ * via the `definition` "Deltas".
+ */
+export interface Deltas {
+  conversion_rate: number;
+  revenue_per_visitor: number | null;
+  bounce_rate: number;
+}
+/**
+ * 95% paired-bootstrap intervals of each delta.
+ *
+ * This interface was referenced by `Schema`'s JSON-Schema
+ * via the `definition` "Intervals".
+ */
+export interface Intervals {
+  conversion_rate: Interval;
+  revenue_per_visitor: Interval | null;
+  bounce_rate: Interval;
+}
+/**
+ * This interface was referenced by `Schema`'s JSON-Schema
+ * via the `definition` "Interval".
+ */
+export interface Interval {
+  lo: number;
+  hi: number;
 }
 /**
  * This interface was referenced by `Schema`'s JSON-Schema
@@ -247,89 +435,6 @@ export interface StyleRefs {
 }
 /**
  * This interface was referenced by `Schema`'s JSON-Schema
- * via the `definition` "CrowdHero".
- */
-export interface CrowdHero {
-  t: "crowd.hero";
-  persona: Persona;
-  scanpath: Fixation[];
-}
-/**
- * This interface was referenced by `Schema`'s JSON-Schema
- * via the `definition` "Persona".
- */
-export interface Persona {
-  id: string;
-  seed: number;
-  segment: string;
-  context: PersonaContext;
-  behaviour: Behaviour;
-  knobs: Knobs;
-  name: string;
-  bio: string;
-  avatar: string;
-}
-/**
- * This interface was referenced by `Schema`'s JSON-Schema
- * via the `definition` "PersonaContext".
- */
-export interface PersonaContext {
-  age_band: "18-24" | "25-34" | "35-44" | "45-54" | "55-64" | "65+";
-  device: "desktop" | "mobile";
-  viewport: Size;
-  connection: "slow" | "average" | "fast";
-}
-/**
- * This interface was referenced by `Schema`'s JSON-Schema
- * via the `definition` "Behaviour".
- */
-export interface Behaviour {
-  intent_stage: "unaware" | "problem_aware" | "comparing" | "ready";
-  patience_s: number;
-  reading_style: "scanner" | "reader";
-  familiarity: number;
-  price_sensitivity: number;
-  trust_threshold: number;
-  propensity: number;
-}
-/**
- * Simulation inputs derived from the traits. See ARCHITECTURE.md, Personas step 3.
- *
- * This interface was referenced by `Schema`'s JSON-Schema
- * via the `definition` "Knobs".
- */
-export interface Knobs {
-  step_budget: number;
-  scanpath_len: number;
-  dwell_text: number;
-  dwell_image: number;
-  prior_convert: number;
-  needs_to_see: string[];
-  legibility_penalty: number;
-}
-/**
- * This interface was referenced by `Schema`'s JSON-Schema
- * via the `definition` "Fixation".
- */
-export interface Fixation {
-  x: number;
-  y: number;
-  duration_ms: number;
-}
-/**
- * This interface was referenced by `Schema`'s JSON-Schema
- * via the `definition` "CrowdVisit".
- */
-export interface CrowdVisit {
-  t: "crowd.visit";
-  i: number;
-  avatar: string;
-  segment: string;
-  fixations: Fixation[];
-  outcome: "converted" | "left" | "bounced";
-}
-/**
- * This interface was referenced by `Schema`'s JSON-Schema
  * via the `definition` "AudienceGuess".
  */
 export interface AudienceGuess {
@@ -413,101 +518,6 @@ export interface ClickAction {
 export interface LeaveAction {
   kind: "leave";
   reason: string;
-}
-/**
- * Attention over the whole page as cols × rows cells, row-major, summing to 1.
- *
- * Cell (c, r) covers x in [c·page.w/cols, (c+1)·page.w/cols), likewise for y.
- *
- * This interface was referenced by `Schema`'s JSON-Schema
- * via the `definition` "FixationGrid".
- */
-export interface FixationGrid {
-  cols: number;
-  rows: number;
-  page: Size;
-  weights: number[];
-}
-/**
- * This interface was referenced by `Schema`'s JSON-Schema
- * via the `definition` "AttentionMap".
- */
-export interface AttentionMap {
-  t: "attention.map";
-  grid: FixationGrid;
-}
-/**
- * This interface was referenced by `Schema`'s JSON-Schema
- * via the `definition` "Friction".
- */
-export interface Friction {
-  id: string;
-  kind: "cta_unseen" | "cta_ignored" | "depth_dropoff" | "price_unseen" | "segment_dropoff";
-  node_ids: string[];
-  share_of_visitors: number;
-  summary: string;
-}
-/**
- * This interface was referenced by `Schema`'s JSON-Schema
- * via the `definition` "CrowdMerged".
- */
-export interface CrowdMerged {
-  t: "crowd.merged";
-  grid: FixationGrid;
-  friction: Friction[];
-}
-/**
- * after − before, in the metric's own unit (rates as fractions, not points).
- *
- * This interface was referenced by `Schema`'s JSON-Schema
- * via the `definition` "Deltas".
- */
-export interface Deltas {
-  conversion_rate: number;
-  revenue_per_visitor: number | null;
-  bounce_rate: number;
-}
-/**
- * This interface was referenced by `Schema`'s JSON-Schema
- * via the `definition` "Interval".
- */
-export interface Interval {
-  lo: number;
-  hi: number;
-}
-/**
- * 95% paired-bootstrap intervals of each delta.
- *
- * This interface was referenced by `Schema`'s JSON-Schema
- * via the `definition` "Intervals".
- */
-export interface Intervals {
-  conversion_rate: Interval;
-  revenue_per_visitor: Interval | null;
-  bounce_rate: Interval;
-}
-/**
- * This interface was referenced by `Schema`'s JSON-Schema
- * via the `definition` "Metrics".
- */
-export interface Metrics {
-  conversion_rate: number;
-  revenue_per_visitor: number | null;
-  bounce_rate: number;
-}
-/**
- * Numbers for exactly one op set; see ARCHITECTURE.md, State ownership.
- *
- * This interface was referenced by `Schema`'s JSON-Schema
- * via the `definition` "Results".
- */
-export interface Results {
-  t: "results";
-  op_ids: string[];
-  before: Metrics;
-  after: Metrics;
-  delta: Deltas;
-  ci: Intervals;
 }
 /**
  * This interface was referenced by `Schema`'s JSON-Schema

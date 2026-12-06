@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import type { Envelope } from "@/lib/schema.gen";
+import type { Envelope } from "@/lib/analysis/pending-events";
 import { createFixtureSource } from "./fixture-source";
 
 function fakeClock(start: number) {
