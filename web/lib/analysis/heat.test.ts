@@ -3,7 +3,7 @@ import demoLog from "@/fixtures/demo/events.ndjson";
 import type { JobEvent } from "@/lib/analysis/steps";
 import type { AttentionMap, CrowdVisit } from "@/lib/schema.gen";
 import { money, percent, points, relativeChange } from "./format";
-import { blobs, fixationCells, foldCells, HEAT_RED } from "./heat";
+import { blobs, fixationCells, foldCells, HEAT_COLOUR } from "./heat";
 
 const events: JobEvent[] = demoLog
   .split("\n")
@@ -26,15 +26,15 @@ describe("heat map", () => {
     const drawn = blobs(cells);
     expect(drawn.length).toBeGreaterThanOrEqual(1);
     expect(drawn.length).toBeLessThan(cells.length);
-    expect(drawn.at(-1)!.gradient).toContain("#E5172E 0%");
+    expect(drawn.at(-1)!.gradient).toContain(`${HEAT_COLOUR} 0%`);
   });
 
-  test("every blob is red: tiers differ in opacity only", () => {
+  test("every blob is one colour: tiers differ in opacity only", () => {
     const gradients = [...blobs(foldCells(attention.grid)), ...visits.flatMap((v) => blobs(fixationCells(v.fixations)))].map(
       (blob) => blob.gradient,
     );
     const colours = new Set(gradients.flatMap((g) => g.match(/#[0-9A-F]{6}/gi) ?? []).map((c) => c.toUpperCase()));
-    expect([...colours]).toEqual([HEAT_RED]);
+    expect([...colours]).toEqual([HEAT_COLOUR]);
   });
 
   test("a visitor's fixations bin into the fold by dwell", () => {

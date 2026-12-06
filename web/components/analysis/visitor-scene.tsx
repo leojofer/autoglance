@@ -12,7 +12,7 @@ const MONITOR = { w: 996, h: 754, screenInset: 18, screenScale: 960 / 1440 };
 const CENTRED_LEFT = (1440 - MONITOR.w) / 2;
 const ASIDE_LEFT = 72;
 const TOP = (900 - MONITOR.h) / 2;
-/** `gaze` is where the red dot rests in the visitor's box, beside the figure; it glides from there. */
+/** `gaze` is where the green dot rests in the visitor's box, beside the figure; it glides from there. */
 const VISITOR = { left: 1120, top: 300, gaze: 24 };
 /** The monitor's box in "aside" mode (05, and inside 07's merged scene), in artboard px. */
 export const ASIDE_MONITOR = { left: ASIDE_LEFT, top: TOP, width: MONITOR.w };
@@ -110,7 +110,7 @@ const TRAIL = Array.from({ length: 10 }, (_, i) => {
 });
 
 /**
- * A red dot that glides along the hero's scanpath, resting on each fixation
+ * A green dot that glides along the hero's scanpath, resting on each fixation
  * for its dwell, with a fading gradient trail behind it; then it settles back
  * beside the figure. The trail catches up and hides under the dot whenever it rests.
  */

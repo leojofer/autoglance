@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useMemo, useState, type CSSProperties, type ReactNode, type Ref } from "react";
-import { blobs as toBlobs, FOLD, HEAT_RED, type HeatCell } from "@/lib/analysis/heat";
+import { blobs as toBlobs, FOLD, HEAT_COLOUR, type HeatCell } from "@/lib/analysis/heat";
 
 /**
  * Paper's "Monitor": bezel, 16:10 screen and stand, drawn at 996 px wide and
@@ -84,10 +84,10 @@ export function HeatLayer({ cells, className = "opacity-85" }: { cells: HeatCell
 }
 
 /**
- * The visitor's gaze: a red dot, centred on its box's top-left corner so a
+ * The visitor's gaze: a lime-green dot, centred on its box's top-left corner so a
  * translate puts its centre exactly on a point. `size` is its diameter in px.
- * The lead dot is frosted glass: a translucent red fill over a blurred
- * backdrop, a soft blurred red core and a thin red border. A trail dot is a
+ * The lead dot is frosted glass: a translucent green fill over a blurred
+ * backdrop, a soft blurred green core and a thin green border. A trail dot is a
  * plain fading ghost.
  */
 export function GazeDot({
@@ -112,7 +112,7 @@ export function GazeDot({
         className={`pointer-events-none absolute top-0 left-0 rounded-full will-change-transform ${className}`}
         style={{
           ...box,
-          backgroundImage: `radial-gradient(circle at 50% 50% in oklab, ${HEAT_RED} 0%, ${HEAT_RED}99 45%, ${HEAT_RED}00 100%)`,
+          backgroundImage: `radial-gradient(circle at 50% 50% in oklab, ${HEAT_COLOUR} 0%, ${HEAT_COLOUR}99 45%, ${HEAT_COLOUR}00 100%)`,
           ...style,
         }}
       />
@@ -125,17 +125,17 @@ export function GazeDot({
       className={`pointer-events-none absolute top-0 left-0 overflow-clip rounded-full will-change-transform ${className}`}
       style={{
         ...box,
-        border: `2px solid ${HEAT_RED}D9`,
-        backgroundColor: `${HEAT_RED}33`,
+        border: `2px solid ${HEAT_COLOUR}D9`,
+        backgroundColor: `${HEAT_COLOUR}33`,
         backdropFilter: "blur(6px)",
         WebkitBackdropFilter: "blur(6px)",
-        boxShadow: `0 0 ${size * 0.5}px ${HEAT_RED}40`,
+        boxShadow: `0 0 ${size * 0.5}px ${HEAT_COLOUR}40`,
         ...style,
       }}
     >
       <div
         className="absolute inset-[22%] rounded-full"
-        style={{ backgroundColor: `${HEAT_RED}99`, filter: `blur(${size * 0.12}px)` }}
+        style={{ backgroundColor: `${HEAT_COLOUR}99`, filter: `blur(${size * 0.12}px)` }}
       />
     </div>
   );

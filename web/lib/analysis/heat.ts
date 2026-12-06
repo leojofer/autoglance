@@ -64,15 +64,15 @@ export interface Blob {
   gradient: string;
 }
 
-/** The heat map's one colour. Warmer only means more of it: the tiers differ in opacity, never in hue. */
-export const HEAT_RED = "#E5172E";
+/** The heat map's one colour, a darker #E4F222. Warmer only means more of it: the tiers differ in opacity, never in hue. */
+export const HEAT_COLOUR = "#ABB70B";
 
-/** Four red gradients, coolest to hottest: a faint wash up to a solid core. */
+/** Four lime-green gradients (#E4F222, darkened to read on white), coolest to hottest: a faint wash up to a solid core. */
 const RAMP = [
-  `${HEAT_RED}4D 0%, ${HEAT_RED}1F 58%, ${HEAT_RED}00 100%`,
-  `${HEAT_RED}8C 0%, ${HEAT_RED}4D 42%, ${HEAT_RED}1A 72%, ${HEAT_RED}00 100%`,
-  `${HEAT_RED}C7 0%, ${HEAT_RED}80 38%, ${HEAT_RED}33 68%, ${HEAT_RED}00 100%`,
-  `${HEAT_RED} 0%, ${HEAT_RED}E6 28%, ${HEAT_RED}99 52%, ${HEAT_RED}40 76%, ${HEAT_RED}00 100%`,
+  `${HEAT_COLOUR}4D 0%, ${HEAT_COLOUR}1F 58%, ${HEAT_COLOUR}00 100%`,
+  `${HEAT_COLOUR}8C 0%, ${HEAT_COLOUR}4D 42%, ${HEAT_COLOUR}1A 72%, ${HEAT_COLOUR}00 100%`,
+  `${HEAT_COLOUR}C7 0%, ${HEAT_COLOUR}80 38%, ${HEAT_COLOUR}33 68%, ${HEAT_COLOUR}00 100%`,
+  `${HEAT_COLOUR} 0%, ${HEAT_COLOUR}E6 28%, ${HEAT_COLOUR}99 52%, ${HEAT_COLOUR}40 76%, ${HEAT_COLOUR}00 100%`,
 ];
 const TIER_FLOOR = [0.1, 0.3, 0.5, 0.75];
 
