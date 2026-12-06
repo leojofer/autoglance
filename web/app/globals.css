@@ -97,6 +97,11 @@ body {
   --animate-from-merged: from-merged 900ms cubic-bezier(0.65, 0, 0.35, 1) both;
   --animate-settle-in: settle-in 900ms cubic-bezier(0.65, 0, 0.35, 1) both;
   --animate-fade-out: fade-out 600ms cubic-bezier(0.65, 0, 0.35, 1) both;
+  /* The opening wait: light drifting behind the wordmark and 01, and a sweep across the skeleton. */
+  --animate-wander-a: wander-a 17s ease-in-out infinite;
+  --animate-wander-b: wander-b 21s ease-in-out infinite;
+  --animate-wander-c: wander-c 13s ease-in-out infinite;
+  --animate-shimmer: shimmer 2400ms cubic-bezier(0.45, 0, 0.55, 1) infinite;
 
   @keyframes fade-in {
     from {
@@ -185,6 +190,36 @@ body {
   @keyframes fade-out {
     to {
       opacity: 0;
+    }
+  }
+
+  @keyframes wander-a {
+    50% {
+      transform: translate(38vw, 22vh) scale(1.15);
+    }
+  }
+
+  @keyframes wander-b {
+    50% {
+      transform: translate(-34vw, -18vh) scale(0.9);
+    }
+  }
+
+  @keyframes wander-c {
+    33% {
+      transform: translate(-16vw, 20vh);
+    }
+    66% {
+      transform: translate(14vw, -12vh) scale(1.1);
+    }
+  }
+
+  @keyframes shimmer {
+    from {
+      transform: translateX(-100%);
+    }
+    to {
+      transform: translateX(330%);
     }
   }
 

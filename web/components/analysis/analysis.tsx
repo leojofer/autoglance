@@ -5,6 +5,7 @@ import { Wordmark } from "@/components/brand";
 import { foldCells, type HeatCell } from "@/lib/analysis/heat";
 import type { AnalysisState } from "@/lib/analysis/reducer";
 import { STEPS, type StepId } from "@/lib/analysis/steps";
+import { Backdrop } from "./backdrop";
 import { Consolidate, CrowdGrid } from "./crowd";
 import { ErrorState } from "./error-state";
 import { Results } from "./results";
@@ -34,6 +35,17 @@ const LEAVE_MS = 600;
 export default function Analysis({ id }: { id: string }) {
   const { state, lost } = useJobEvents(id);
   const step = usePlayhead(id, state.reached);
+  const loading = !state.error && !lost && (step === null || !state.layout || step === "skeleton");
+  // The backdrop stays at one place in the tree, so its drift never restarts between the wordmark and 01.
+  return (
+    <>
+      <Sequence step={step} state={state} lost={lost} />
+      <Backdrop on={loading} />
+    </>
+  );
+}
+
+function Sequence({ step, state, lost }: { step: StepId | null; state: AnalysisState; lost: boolean }) {
   const attention = useMemo(() => state.attention && foldCells(state.attention.grid), [state.attention]);
 
   if (state.error) return <ErrorState code={state.error.code} />;

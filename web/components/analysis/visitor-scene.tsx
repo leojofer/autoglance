@@ -71,7 +71,7 @@ export function VisitorScene({
         <div
           className={`absolute inset-0 ${waiting ? "motion-safe:animate-[drift_7s_ease-in-out_infinite_alternate]" : ""}`}
         >
-          {skeleton && <Skeleton layout={skeleton} pulse={waiting && !src} />}
+          {skeleton && <Skeleton layout={skeleton} shimmer={!src} />}
           {src && <Screenshot src={src} fadeIn />}
         </div>
         <HeatLayer
