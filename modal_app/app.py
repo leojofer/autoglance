@@ -45,7 +45,7 @@ CAPTURE_MEMORY_MB = 2048
 CAPTURE_CPU = 2.0
 SANDBOX_OUT = "/tmp/capture"
 OUTPUT_FILES = (
-    "events.ndjson", "tree.json", "snapshot.html", "fold.jpg", "full.jpg", "mobile.jpg", "thumb.jpg",
+    "events.ndjson", "tree.json", "snapshot.html", "assets.tar", "fold.jpg", "full.jpg", "mobile.jpg", "thumb.jpg",
 )
 
 NON_PUBLIC_V4 = [

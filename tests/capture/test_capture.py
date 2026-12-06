@@ -9,9 +9,12 @@ import pytest
 from PIL import Image
 
 from modal_app.capture import driver
+from modal_app.capture.assets import Bundle
 from modal_app.capture.driver import CaptureFailed, capture
 from modal_app.capture.guard import EgressGuard
 from modal_app.schema import Envelope, PageTree
+
+PAGES = Path(__file__).parent / "pages"
 
 EXPECTED_ROLES = {
     "saas": ["header", "hero", "features", "social_proof", "pricing", "faq", "footer"],
@@ -101,6 +104,32 @@ def test_snapshot_is_static_and_self_contained(captured):
     if name == "saas":
         assert re.search(r'url\("http://127\.0\.0\.1:\d+/img/bg\.png"\)', html)
         assert re.search(r'src="http://127\.0\.0\.1:\d+/img/logo\.svg"', html)
+
+
+def test_bundle_holds_what_the_page_loaded(captured):
+    name, out, _ = captured
+    bundle = Bundle.load(out)
+    html = (out / "snapshot.html").read_text()
+    referenced = set(re.findall(r'(?:src="|url\(")(http[^"]+)"', html))
+    assert referenced and referenced <= set(bundle.assets), "everything the snapshot names is in the bundle"
+    if name == "saas":
+        base = re.search(r'src="(http://[^/]+)/img/logo\.svg"', html)[1]
+        for file in ("img/logo.svg", "img/bg.png", "styles.css"):
+            assert bundle.body(f"{base}/{file}")[0] == (PAGES / file).read_bytes()
+
+
+def test_video_players_become_posters(server, tmp_path):
+    events, err = run(f"{server.base}/video.html", tmp_path, allow_hosts=["127.0.0.1"])
+    assert err is None
+    tree = PageTree.model_validate_json((tmp_path / "tree.json").read_text())
+    videos = [n for n in nodes(tree) if n.role == "video"]
+    assert len(videos) == 2
+    html = (tmp_path / "snapshot.html").read_text()
+    assert "<iframe" not in html and "<video" not in html
+    yt, plain = (re.search(rf'<img[^>]*data-ag-id="{v.id}"[^>]*>', html)[0] for v in sorted(videos, key=lambda v: v.box.y))
+    assert 'src="https://i.ytimg.com/vi/YOLELC41vtk/hqdefault.jpg"' in yt
+    assert "position: absolute" in yt and "width: 100%" in yt, "fills its responsive wrapper"
+    assert 'src="data:image/svg+xml,' in plain and "aspect-ratio: 640 / 360" in plain
 
 
 def test_login_wall(server, tmp_path):

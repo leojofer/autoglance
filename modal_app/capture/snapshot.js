@@ -20,6 +20,18 @@
   const clone = document.documentElement.cloneNode(true);
   sheets.forEach((s) => s.ownerNode && s.ownerNode.removeAttribute("data-ag-sheet"));
 
+  // Pin each image to the file the browser picked (lazy loaders often leave
+  // it in currentSrc only), so render asks for a URL the asset bundle has.
+  const liveImgs = document.querySelectorAll("img");
+  clone.querySelectorAll("img").forEach((img, i) => {
+    const src = liveImgs[i] && liveImgs[i].currentSrc;
+    if (src) {
+      img.setAttribute("src", src);
+      img.removeAttribute("srcset");
+      img.removeAttribute("sizes");
+    }
+  });
+
   const pending = [];
   const sheetText = (s, i) => {
     const from = s.href || base;
@@ -72,15 +84,6 @@
       } else if (name === "loading") {
         el.removeAttribute(a.name);
       }
-    }
-  }
-  // Lazy loaders often leave the real image in currentSrc only.
-  const live = new Map([...document.querySelectorAll("img[data-ag-id]")].map((i) => [i.getAttribute("data-ag-id"), i]));
-  for (const img of clone.querySelectorAll("img[data-ag-id]")) {
-    const orig = live.get(img.getAttribute("data-ag-id"));
-    if (orig && orig.currentSrc) {
-      img.setAttribute("src", orig.currentSrc);
-      img.removeAttribute("srcset");
     }
   }
   clone.querySelectorAll("source[srcset]").forEach((s) => s.closest("picture") && s.remove());

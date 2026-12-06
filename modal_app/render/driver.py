@@ -9,8 +9,9 @@ from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
-from playwright.async_api import Route, async_playwright
+from playwright.async_api import async_playwright
 
+from modal_app.capture.assets import Bundle
 from modal_app.capture.driver import MOBILE, VIEWPORT, _full_shot, _quietly
 from modal_app.render.plan import compile_plan
 from modal_app.rewrite.apply import apply_to_tree
@@ -27,14 +28,21 @@ class InvalidOps(ValueError):
 
 
 async def render(
-    snapshot_html: str, tree: PageTree, ops: Sequence[Op], out_dir: Path | str, *, network: bool = False
+    snapshot_html: str,
+    tree: PageTree,
+    ops: Sequence[Op],
+    out_dir: Path | str,
+    *,
+    assets: Bundle | None = None,
+    network: bool = False,
 ) -> PageTree:
     """Write OUTPUT_FILES to `out_dir` and return the improved tree, its boxes
     measured in the rendered page.
 
-    With `network` off, every request the snapshot makes is refused, so remote
-    images and fonts don't load. Only turn it on where egress is already
-    limited to the public internet, or for local fixtures."""
+    With `network` off, the snapshot's requests are answered from `assets`,
+    the capture's bundle, and every other request is refused. Only turn
+    `network` on where egress is already limited to the public internet, or
+    for local fixtures."""
     _, rejected = validate(ops, tree)
     if rejected:
         raise InvalidOps("; ".join(f"{r.op_id}: {r.reason} ({r.detail})" for r in rejected))
@@ -50,7 +58,7 @@ async def render(
                 service_workers="block",
             )
             if not network:
-                await ctx.route("**/*", _refuse)
+                await ctx.route("**/*", (assets or Bundle()).serve)
             page = await ctx.new_page()
             await _quietly(page.set_content(snapshot_html, wait_until="load"), LOAD_TIMEOUT_S)
             measured = await page.evaluate(APPLY_JS, plan)
@@ -71,10 +79,6 @@ async def render(
     improved = _with_boxes(apply_to_tree(tree, ops), measured["boxes"], measured["page"])
     (out / "tree.json").write_text(improved.model_dump_json())
     return improved
-
-
-async def _refuse(route: Route) -> None:
-    await route.abort("blockedbyclient")
 
 
 def _with_boxes(tree: PageTree, boxes: dict[str, dict[str, float]], page: dict[str, float]) -> PageTree:

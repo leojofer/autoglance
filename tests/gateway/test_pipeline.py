@@ -4,7 +4,7 @@ from modal_app.joblog import read_after
 from modal_app.pipeline import run_job
 from modal_app.schema import Envelope, JobError, LayoutBlock, PageCaptured, PageFound, PageLayout, Size
 
-FILES = {name: name.encode() for name in ("fold.jpg", "full.jpg", "mobile.jpg", "thumb.jpg", "tree.json", "snapshot.html", "events.ndjson")}
+FILES = {name: name.encode() for name in ("fold.jpg", "full.jpg", "mobile.jpg", "thumb.jpg", "tree.json", "snapshot.html", "assets.tar", "events.ndjson")}
 CAPTURED = PageCaptured(fold="fold.jpg", full="full.jpg", mobile="mobile.jpg", thumb="thumb.jpg", tree="tree.json")
 LAYOUT = PageLayout(viewport=Size(w=1440, h=900), page=Size(w=1440, h=3000), blocks=[])
 
@@ -41,6 +41,7 @@ def test_a_capture_becomes_found_layout_captured_done_with_public_urls():
     report = json.loads(art.files["j/report.json"])
     assert report["captured"]["fold"] == "https://art/j/fold.jpg"
     assert "j/events.ndjson" not in art.files
+    assert art.files["j/assets.tar"] == b"assets.tar", "stored with the job for render"
 
 
 def test_a_capture_error_is_the_last_event():

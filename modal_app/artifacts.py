@@ -21,8 +21,9 @@ class ArtifactStore(Protocol):
         ...
 
 
-# Served files. Anything else in the volume (snapshot.html: hostile HTML) is
-# stored but never served from here.
+# Served files. Anything else in the volume (snapshot.html: hostile HTML;
+# assets.tar: the page's own images and fonts) is stored but never served
+# from here.
 SERVED_TYPES = {".jpg": "image/jpeg", ".json": "application/json"}
 KEY = re.compile(r"^(?P<job>[0-9a-f]{20})/(?P<file>[a-z]+(?P<ext>\.[a-z]+))$")
 

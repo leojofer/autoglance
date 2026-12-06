@@ -1,6 +1,7 @@
 """uv run python -m modal_app.render <capture dir> --ops ops.json --out <dir> [--network]
 
-<capture dir> holds snapshot.html and tree.json. ops.json is a RewriteOutput."""
+<capture dir> holds snapshot.html, tree.json and, if the capture wrote one,
+assets.tar. ops.json is a RewriteOutput."""
 
 import argparse
 import asyncio
@@ -8,6 +9,7 @@ import sys
 import time
 from pathlib import Path
 
+from modal_app.capture.assets import Bundle
 from modal_app.render.driver import InvalidOps, render
 from modal_app.schema import PageTree, RewriteOutput
 
@@ -24,7 +26,9 @@ def main() -> None:
     ops = RewriteOutput.model_validate_json(args.ops.read_text()).ops if args.ops else []
     start = time.monotonic()
     try:
-        asyncio.run(render((args.capture / "snapshot.html").read_text(), tree, ops, args.out, network=args.network))
+        snapshot = (args.capture / "snapshot.html").read_text()
+        assets = Bundle.load(args.capture)
+        asyncio.run(render(snapshot, tree, ops, args.out, assets=assets, network=args.network))
     except InvalidOps as e:
         print(f"invalid ops: {e}", file=sys.stderr)
         sys.exit(2)
