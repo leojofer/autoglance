@@ -33,7 +33,10 @@ export function Results({ results, fold }: { results: ResultsEvent; fold: string
                 {relativeChange(before.conversion_rate, delta.conversion_rate)}
               </span>
             </div>
-            <Label>up from {percent(before.conversion_rate)} before autoglance</Label>
+            <Label>
+              {delta.conversion_rate > 0 ? "up from" : delta.conversion_rate < 0 ? "down from" : "same as"}{" "}
+              {percent(before.conversion_rate)} before autoglance
+            </Label>
           </div>
           <div className="flex flex-col gap-[40px] tablet:flex-row">
             {revenue && (
