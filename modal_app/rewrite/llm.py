@@ -14,6 +14,7 @@ from typing import Protocol
 
 import httpx
 
+from modal_app.claude import ClaudeClient, cached
 from modal_app.rewrite.index import INTERACTIVE, TreeIndex
 from modal_app.rewrite.prompt import RewritePrompt, build_prompt
 from modal_app.rewrite.validate import validate
@@ -71,6 +72,22 @@ class OpenAICompatRewriteLLM:
         r = self.client.post(f"{self.base_url}/chat/completions", json=body)
         r.raise_for_status()
         return RewriteOutput.model_validate_json(r.json()["choices"][0]["message"]["content"])
+
+
+class ClaudeRewriteLLM:
+    """The rewrite on Claude's main model (modal_app/claude.py) at high effort."""
+
+    simulated = False
+
+    def __init__(self, claude: ClaudeClient) -> None:
+        self.claude = claude
+
+    def propose(self, prompt: RewritePrompt) -> RewriteOutput:
+        return self.claude.parse(
+            RewriteOutput, model=self.claude.model, system=[cached(prompt.system)],
+            messages=[{"role": "user", "content": prompt.user}],
+            role="rewrite", max_tokens=16000, effort="high", timeout_s=600,
+        )
 
 
 LONG_HEADLINE = 60

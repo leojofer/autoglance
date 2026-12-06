@@ -16,6 +16,7 @@ from typing import Literal, Protocol
 import httpx
 from pydantic import BaseModel, Field
 
+from modal_app.claude import ClaudeClient, from_openai
 from modal_app.schema import (
     AudienceGuess,
     ClickAction,
@@ -181,20 +182,22 @@ def step_prompt(
         "prior_convert up or down for what they saw; do not invent it from scratch. " + DATA_RULE
     )
     so_far = [{"viewport": s.viewport, "action": s.action.model_dump(), "p_convert": s.p_convert} for s in history]
-    text = (
+    visitor = (
         f"Visitor: {json.dumps(who, ensure_ascii=False)}\n"
         f"Steps so far: {json.dumps(so_far)}\n"
-        f"Fixations: {json.dumps([f.model_dump() for f in scanpath])}\n"
-        f"Viewport nodes:\n{page_data(compact(tree_slice, depth=1))}"
+        f"Fixations: {json.dumps([f.model_dump() for f in scanpath])}"
     )
     image = "data:image/jpeg;base64," + base64.b64encode(viewport_image).decode()
+    # The viewport (image and nodes) comes first: every visitor on this tile
+    # shares it, so it is a cacheable prefix; the visitor comes last.
     return [
         {"role": "system", "content": system},
         {
             "role": "user",
             "content": [
                 {"type": "image_url", "image_url": {"url": image}},
-                {"type": "text", "text": text},
+                {"type": "text", "text": f"Viewport nodes:\n{page_data(compact(tree_slice, depth=1))}"},
+                {"type": "text", "text": visitor},
             ],
         },
     ], StepDecision.model_json_schema()
@@ -249,6 +252,34 @@ class OpenAICompatCrowdLLM:
     def step(self, persona, viewport_image, scanpath, tree_slice, history) -> VisitStep:
         messages, schema = step_prompt(persona, viewport_image, scanpath, tree_slice, history)
         decision = StepDecision.model_validate_json(self._complete(messages, schema, "step", 300))
+        return decision.to_step(len(history))
+
+
+class ClaudeCrowdLLM:
+    """The crowd on Claude (modal_app/claude.py): visitor steps on the small,
+    fast model at low effort, audience and bios on the main one."""
+
+    simulated = False
+
+    def __init__(self, claude: ClaudeClient) -> None:
+        self.claude = claude
+
+    def infer_audience(self, tree: PageTree) -> AudienceGuess:
+        system, messages = from_openai(audience_prompt(tree)[0])
+        return self.claude.parse(AudienceGuess, model=self.claude.model, system=system, messages=messages,
+                                 role="audience", max_tokens=8000, effort="medium", timeout_s=180)
+
+    def write_bios(self, personas: list[Persona]) -> list[tuple[str, str]]:
+        system, messages = from_openai(bios_prompt(personas)[0])
+        out = self.claude.parse(Bios, model=self.claude.model, system=system, messages=messages,
+                                role="bios", max_tokens=16000, effort="low", timeout_s=300)
+        bios = {b.id: b for b in out.bios}
+        return [(bios[p.id].name, bios[p.id].bio) if p.id in bios else ("", "") for p in personas]
+
+    def step(self, persona, viewport_image, scanpath, tree_slice, history) -> VisitStep:
+        system, messages = from_openai(step_prompt(persona, viewport_image, scanpath, tree_slice, history)[0])
+        decision = self.claude.parse(StepDecision, model=self.claude.step_model, system=system, messages=messages,
+                                     role="step", max_tokens=2000, effort="low", timeout_s=60)
         return decision.to_step(len(history))
 
 

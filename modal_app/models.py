@@ -4,13 +4,15 @@ Unset env means a deterministic stand-in, and every event it produces is
 marked `simulated`. Real models plug in by env alone:
 
 - eyes:    EYES_CLS = "<app>:<Cls>", e.g. "autoglance-eyes-spike:EyesSnap" (modal_app/eyes/app.py)
-- crowd:   CROWD_LLM_BASE_URL + CROWD_LLM_MODEL    (TODO(modal_app/llm/serve.py))
-- rewrite: REWRITE_LLM_BASE_URL + REWRITE_LLM_MODEL (TODO(modal_app/llm/serve.py))
+- crowd and rewrite: ANTHROPIC_API_KEY (the `autoglance-llm` Secret) for Claude
+  (modal_app/claude.py); else CROWD_LLM_BASE_URL / REWRITE_LLM_BASE_URL for an
+  OpenAI-compatible endpoint
 """
 
 from __future__ import annotations
 
 import base64
+import functools
 import io
 import os
 import threading
@@ -21,10 +23,11 @@ from typing import Protocol
 
 from PIL import Image
 
-from modal_app.crowd.llm import CrowdLLM, FakeCrowdLLM, OpenAICompatCrowdLLM
+from modal_app.claude import ClaudeClient
+from modal_app.crowd.llm import ClaudeCrowdLLM, CrowdLLM, FakeCrowdLLM, OpenAICompatCrowdLLM
 from modal_app.crowd.sample import DESKTOP, MOBILE
 from modal_app.crowd.visit import FixationsFor, Tile, VisitPage, stub_fixations
-from modal_app.rewrite.llm import FakeRewriteLLM, OpenAICompatRewriteLLM, RewriteLLM
+from modal_app.rewrite.llm import ClaudeRewriteLLM, FakeRewriteLLM, OpenAICompatRewriteLLM, RewriteLLM
 from modal_app.schema import Device, Fixation, Persona
 
 PATHS_PER_TILE = 8
@@ -219,9 +222,19 @@ def eye_model() -> EyeModel:
     return ModalEyes(ref) if ref else StubEyes()
 
 
+@functools.cache
+def claude() -> ClaudeClient | None:
+    """One per process, so its concurrency cap covers the crowd and the rewrite."""
+    return ClaudeClient.from_env()
+
+
 def crowd_llm() -> CrowdLLM:
+    if c := claude():
+        return ClaudeCrowdLLM(c)
     return OpenAICompatCrowdLLM() if os.environ.get("CROWD_LLM_BASE_URL") else FakeCrowdLLM()
 
 
 def rewrite_llm() -> RewriteLLM:
+    if c := claude():
+        return ClaudeRewriteLLM(c)
     return OpenAICompatRewriteLLM() if os.environ.get("REWRITE_LLM_BASE_URL") else FakeRewriteLLM()
