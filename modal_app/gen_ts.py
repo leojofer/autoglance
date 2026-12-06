@@ -5,7 +5,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from modal_app.schema import Envelope, PageTree
+from modal_app.schema import Envelope, Friction, PageImproved, PageTree, Rejection, RewriteOutput
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "web" / "lib" / "schema.gen.ts"
@@ -21,7 +21,9 @@ def main() -> None:
         },
         "$defs": {},
     }
-    for model in (Envelope, PageTree):
+    # Not yet reachable from Envelope; emitted so the web app can use them.
+    rewrite = (PageImproved, RewriteOutput, Rejection, Friction)
+    for model in (Envelope, PageTree, *rewrite):
         s = model.model_json_schema(ref_template="#/$defs/{model}", mode="serialization")
         schema["$defs"].update(s.pop("$defs", {}))
         schema["$defs"][model.__name__] = s
