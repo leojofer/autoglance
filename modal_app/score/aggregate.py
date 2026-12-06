@@ -14,7 +14,7 @@ COMPACT_MAX = 10
 """Fixations kept per visitor for the 10×10 grid: a few hundred bytes."""
 TOP_FRICTION = 6
 MIN_SHARE = 0.05
-SEGMENT_GAP = 0.10
+SEGMENT_GAP = 0.08
 """A segment must leave this much more often than the crowd to be called out."""
 
 # How much each kind of friction tends to cost, relative to its share of visitors.
