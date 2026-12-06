@@ -178,6 +178,7 @@ function Scene({
       return (
         <Results
           before={captured!.fold}
+          tree={captured!.tree}
           improved={improved!}
           results={results}
           hasPrice={layout!.blocks.some((block) => block.role === "price")}
