@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import { FOLD, type HeatCell } from "@/lib/analysis/heat";
 import type { Fixation, PageLayout } from "@/lib/schema.gen";
-import { Cursor, HeatLayer, Monitor, Screenshot } from "./monitor";
+import { GazeDot, HeatLayer, Monitor, Screenshot } from "./monitor";
 import { Skeleton } from "./skeleton";
 
 /** Paper artboards 03–05, in artboard px. */
@@ -11,7 +11,8 @@ const MONITOR = { w: 996, h: 754, screenInset: 18, screenScale: 960 / 1440 };
 const CENTRED_LEFT = (1440 - MONITOR.w) / 2;
 const ASIDE_LEFT = 72;
 const TOP = (900 - MONITOR.h) / 2;
-const VISITOR = { left: 1120, top: 300, tip: 6 };
+/** `gaze` is where the red dot rests in the visitor's box, beside the emoji; it glides from there. */
+const VISITOR = { left: 1120, top: 300, gaze: 24 };
 /** The monitor's box in "aside" mode (05, and inside 07's merged scene), in artboard px. */
 export const ASIDE_MONITOR = { left: ASIDE_LEFT, top: TOP, width: MONITOR.w };
 
@@ -19,7 +20,7 @@ export interface SceneVisitor {
   avatar: string;
   /** Who this is, for screen readers. */
   label: string;
-  /** Animated once, then the cursor rests beside the emoji. */
+  /** Animated once, then the gaze dot rests beside the emoji. */
   scanpath?: Fixation[];
 }
 
@@ -85,21 +86,6 @@ export function VisitorScene({
 }
 
 function Visitor({ visitor }: { visitor: SceneVisitor }) {
-  const cursor = useRef<SVGSVGElement>(null);
-  const { scanpath } = visitor;
-
-  useEffect(() => {
-    const path = scanpath && aboveFold(scanpath);
-    if (!path?.length || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const animation = cursor.current?.animate(cursorKeyframes(path), {
-      duration: scanpathDuration(path),
-      delay: 900,
-      easing: "linear",
-      fill: "both",
-    });
-    return () => animation?.cancel();
-  }, [scanpath]);
-
   return (
     <div
       role="img"
@@ -107,11 +93,66 @@ function Visitor({ visitor }: { visitor: SceneVisitor }) {
       className="absolute h-[260px] w-[260px] motion-safe:animate-visitor-in"
       style={{ left: VISITOR.left, top: VISITOR.top }}
     >
-      <Cursor ref={cursor} />
+      <GlidingGaze scanpath={visitor.scanpath} />
       <div className="absolute top-[52px] left-[40px] font-[Inter,system-ui,sans-serif] text-[160px] leading-[170px] text-black">
         {visitor.avatar}
       </div>
     </div>
+  );
+}
+
+const LEAD_SIZE = 34;
+/** The trail: ghost dots running the same path a little later each, smaller and fainter, so they read as one soft streak. */
+const TRAIL = Array.from({ length: 10 }, (_, i) => {
+  const k = (i + 1) / 10;
+  return { lagMs: 26 * (i + 1), size: LEAD_SIZE * (1 - 0.6 * k), opacity: 0.5 * (1 - k) ** 1.4 };
+});
+
+/**
+ * A red dot that glides along the hero's scanpath, resting on each fixation
+ * for its dwell, with a fading gradient trail behind it; then it settles back
+ * beside the emoji. The trail catches up and hides under the dot whenever it rests.
+ */
+function GlidingGaze({ scanpath }: { scanpath?: Fixation[] }) {
+  const lead = useRef<HTMLDivElement>(null);
+  const trail = useRef<(HTMLDivElement | null)[]>([]);
+
+  useEffect(() => {
+    const path = scanpath && aboveFold(scanpath);
+    if (!path?.length || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const keyframes = gazeKeyframes(path);
+    const duration = scanpathDuration(path);
+    const animations = [lead.current, ...trail.current].map((dot, i) =>
+      dot?.animate(keyframes, {
+        duration,
+        delay: 900 + (i === 0 ? 0 : TRAIL[i - 1].lagMs),
+        easing: "linear",
+        fill: "both",
+      }),
+    );
+    return () => animations.forEach((animation) => animation?.cancel());
+  }, [scanpath]);
+
+  return (
+    <>
+      <div aria-hidden className="absolute inset-0" style={{ filter: "blur(3px)" }}>
+        {TRAIL.toReversed().map(({ size, opacity }, j) => {
+          const i = TRAIL.length - 1 - j;
+          return (
+            <GazeDot
+              key={i}
+              ref={(el) => {
+                trail.current[i] = el;
+              }}
+              size={size}
+              kind="trail"
+              style={{ left: VISITOR.gaze, top: VISITOR.gaze, opacity }}
+            />
+          );
+        })}
+      </div>
+      <GazeDot ref={lead} size={LEAD_SIZE} style={{ left: VISITOR.gaze, top: VISITOR.gaze }} />
+    </>
   );
 }
 
@@ -127,16 +168,16 @@ function scanpathDuration(scanpath: Fixation[]): number {
   return scanpath.reduce((sum, f) => sum + TRAVEL_MS + f.duration_ms, 0) + RETURN_MS;
 }
 
-/** The cursor glides to each fixation, rests there for its duration, then returns beside the emoji. */
-function cursorKeyframes(scanpath: Fixation[]): Keyframe[] {
+/** The gaze glides to each fixation, rests there for its duration, then returns beside the emoji. */
+function gazeKeyframes(scanpath: Fixation[]): Keyframe[] {
   const total = scanpathDuration(scanpath);
   const rest = "translate(0px, 0px)";
   const frames: Keyframe[] = [{ transform: rest, offset: 0, easing: "ease-in-out" }];
   let t = 0;
   for (const fixation of scanpath) {
     const { x, y } = fixation;
-    const dx = ASIDE_LEFT + MONITOR.screenInset + x * MONITOR.screenScale - VISITOR.left - VISITOR.tip;
-    const dy = TOP + MONITOR.screenInset + y * MONITOR.screenScale - VISITOR.top - VISITOR.tip;
+    const dx = ASIDE_LEFT + MONITOR.screenInset + x * MONITOR.screenScale - VISITOR.left - VISITOR.gaze;
+    const dy = TOP + MONITOR.screenInset + y * MONITOR.screenScale - VISITOR.top - VISITOR.gaze;
     const at = `translate(${dx}px, ${dy}px)`;
     t += TRAVEL_MS;
     frames.push({ transform: at, offset: t / total });
