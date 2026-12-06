@@ -4,9 +4,9 @@ from pathlib import Path
 import pytest
 
 from modal_app.crowd.llm import FakeCrowdLLM
-from modal_app.crowd.visit import VisitPage, from_table, visit_one
+from modal_app.crowd.visit import VisitPage, visit_one
 from modal_app.joblog import read_after
-from modal_app.models import StubEyes
+from modal_app.models import StubEyes, from_table
 from modal_app.pipeline import Stages, run_job
 from modal_app.rewrite.apply import apply_to_tree
 from modal_app.rewrite.llm import FakeRewriteLLM
@@ -43,8 +43,8 @@ def fake_capture(events, files=FILES, raises=None):
     return capture
 
 
-def local_visits(page: VisitPage, prefix, personas, table):
-    return ((i, visit_one(p, page, FakeCrowdLLM(), from_table(table))) for i, p in enumerate(personas))
+def local_visits(page: VisitPage, prefix, personas, tables):
+    return ((i, visit_one(p, page, FakeCrowdLLM(), from_table(t))) for i, (p, t) in enumerate(zip(personas, tables)))
 
 
 def fake_render(snapshot, tree_json, ops, assets):

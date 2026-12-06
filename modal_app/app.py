@@ -9,6 +9,7 @@ Run one capture from this machine with
 from __future__ import annotations
 
 import ipaddress
+import os
 from collections.abc import Callable
 from pathlib import Path
 
@@ -37,6 +38,10 @@ web_image = (
 """Gateway, pipeline and visit workers. The gateway imports the pipeline, so they share it."""
 
 ARTIFACTS_MOUNT = "/artifacts"
+
+model_env = modal.Secret.from_dict({"EYES_CLS": os.environ.get("AUTOGLANCE_EYES_CLS", "autoglance-eyes-spike:EyesSnap")})
+"""Which real models the pipeline uses; see modal_app/models.py. Read at deploy
+time: deploy with AUTOGLANCE_EYES_CLS= to run on the stub eyes."""
 
 events_dict = modal.Dict.from_name("autoglance-events", create_if_missing=True)
 """The event logs. Only `pipeline.run` writes a job's entries; see joblog.py."""

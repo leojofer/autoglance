@@ -3,28 +3,49 @@
 Unset env means a deterministic stand-in, and every event it produces is
 marked `simulated`. Real models plug in by env alone:
 
-- eyes:    EYES_URL  (TODO(modal_app/eyes/app.py): wire its Cls; see `eye_model`)
+- eyes:    EYES_CLS = "<app>:<Cls>", e.g. "autoglance-eyes-spike:EyesSnap" (modal_app/eyes/app.py)
 - crowd:   CROWD_LLM_BASE_URL + CROWD_LLM_MODEL    (TODO(modal_app/llm/serve.py))
 - rewrite: REWRITE_LLM_BASE_URL + REWRITE_LLM_MODEL (TODO(modal_app/llm/serve.py))
 """
 
 from __future__ import annotations
 
+import base64
 import os
+from collections.abc import Sequence
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import dataclass
 from typing import Protocol
 
 from modal_app.crowd.llm import CrowdLLM, FakeCrowdLLM, OpenAICompatCrowdLLM
-from modal_app.crowd.visit import Tile, stub_fixations
+from modal_app.crowd.sample import MOBILE
+from modal_app.crowd.visit import FixationsFor, Tile, VisitPage, stub_fixations
 from modal_app.rewrite.llm import FakeRewriteLLM, OpenAICompatRewriteLLM, RewriteLLM
-from modal_app.schema import Fixation
+from modal_app.schema import Device, Fixation, Persona
+
+PATHS_PER_TILE = 8
+"""Scanpaths sampled per tile; each visitor follows one, picked by their seed."""
+MAX_STEPS = 12
+"""The largest step budget sample.knobs gives anyone; no visitor sees a tile past it."""
+MAX_PATH_LEN = 12
+"""The longest scanpath_len sample.knobs gives anyone."""
+
+
+@dataclass(frozen=True)
+class Gaze:
+    """What the eye model predicts for one tile, in page px."""
+
+    scanpaths: list[list[Fixation]]
+    """Ordered fixations, several samples."""
+    density: list[Fixation]
+    """Attention mass as weighted points; `duration_ms` carries the weight."""
 
 
 class EyeModel(Protocol):
     simulated: bool
 
-    def fixations_for(self, tile: Tile) -> list[Fixation]:
-        """One sampled scanpath over the tile, in the tile's page px, in viewing order.
-        attention.map is the duration-weighted density of these over the desktop tiles."""
+    def look(self, tiles: Sequence[Tile], n: int) -> list[Gaze]:
+        """One Gaze per tile, n scanpaths each. Batched: one call per page, not per visitor."""
         ...
 
 
@@ -33,16 +54,107 @@ class StubEyes:
 
     simulated = True
 
-    def fixations_for(self, tile: Tile) -> list[Fixation]:
-        return stub_fixations(tile)
+    def look(self, tiles: Sequence[Tile], n: int) -> list[Gaze]:
+        out = []
+        for tile in tiles:
+            paths = [stub_fixations(tile, k) for k in range(n)]
+            out.append(Gaze(paths, [f for p in paths for f in p]))
+        return out
+
+
+class ModalEyes:
+    """The UEyes stack on Modal (modal_app/eyes/app.py): UMSI++ density and
+    DeepGaze scanpaths. One `page` call per device, both devices in parallel."""
+
+    simulated = False
+
+    def __init__(self, ref: str):
+        import modal
+
+        app_name, cls_name = ref.split(":")
+        self._cls = modal.Cls.from_name(app_name, cls_name)
+
+    def look(self, tiles: Sequence[Tile], n: int) -> list[Gaze]:
+        groups: dict[Device, list[int]] = {}
+        for i, tile in enumerate(tiles):
+            groups.setdefault(tile.device, []).append(i)
+        eyes = self._cls()
+
+        def call(indices: list[int]) -> list[dict]:
+            return eyes.page.remote([tiles[i].image for i in indices], n, MAX_PATH_LEN)["tiles"]
+
+        out: list[Gaze | None] = [None] * len(tiles)
+        with ThreadPoolExecutor(len(groups) or 1) as pool:
+            for indices, results in zip(groups.values(), pool.map(call, groups.values())):
+                for i, result in zip(indices, results):
+                    out[i] = gaze_from_eyes(result, tiles[i])
+        return out  # type: ignore[return-value]
+
+
+def gaze_from_eyes(result: dict, tile: Tile) -> Gaze:
+    """One tile of `Eyes.page`'s answer → page px. Its grid is uint8 cells of
+    `cell_px` tile px (modal_app/eyes/model.encode_grid); each cell becomes a
+    point at its centre weighted by its share."""
+    g = result["grid"]
+    cells = base64.b64decode(g["cells_b64"])
+    cell, scale = g["cell_px"], g["max_share"] / 255
+    density = []
+    for r in range(g["rows"]):
+        for c in range(g["cols"]):
+            v = cells[r * g["cols"] + c]
+            if v:
+                x = min((c + 0.5) * cell, tile.box.w)
+                y = min((r + 0.5) * cell, tile.box.h)
+                density.append(Fixation(x=tile.box.x + x, y=tile.box.y + y, duration_ms=v * scale))
+    paths = [
+        [Fixation(x=round(tile.box.x + x, 1), y=round(tile.box.y + y, 1), duration_ms=round(d)) for x, y, d in path]
+        for path in result["paths"]
+    ]
+    return Gaze(paths, density)
+
+
+def tile_key(device: Device, index: int) -> str:
+    return f"{device}:{index}"
+
+
+@dataclass(frozen=True)
+class Seen:
+    """The eye model's pass over one page: every tile a visitor can reach."""
+
+    gaze: dict[str, Gaze]
+    """tile_key → Gaze."""
+
+    def path(self, seed: int, device: Device) -> dict[str, list[Fixation]]:
+        """One scanpath per tile of `device`, the same sample index on every tile."""
+        return {
+            key: g.scanpaths[seed % len(g.scanpaths)]
+            for key, g in self.gaze.items()
+            if key.startswith(f"{device}:") and g.scanpaths
+        }
+
+    def for_persona(self, persona: Persona) -> dict[str, list[Fixation]]:
+        return self.path(persona.seed, persona.context.device)
+
+    def density(self, device: Device) -> list[Fixation]:
+        return [f for key, g in self.gaze.items() if key.startswith(f"{device}:") for f in g.density]
+
+
+def look(page: VisitPage, eyes: EyeModel, n: int = PATHS_PER_TILE) -> Seen:
+    tiles = [
+        page.tile(device, i, vh)
+        for device, vh in (("desktop", page.tree.viewport.h), ("mobile", MOBILE.h))
+        for i in range(min(MAX_STEPS, page.tile_count(device, vh)))
+    ]
+    return Seen({tile_key(t.device, t.index): g for t, g in zip(tiles, eyes.look(tiles, n))})
+
+
+def from_table(table: dict[str, list[Fixation]]) -> FixationsFor:
+    return lambda tile: table[tile_key(tile.device, tile.index)]
 
 
 def eye_model() -> EyeModel:
-    if os.environ.get("EYES_URL"):
-        # TODO(modal_app/eyes/app.py): call the UEyes Cls (DeepGaze++ scanpaths,
-        # UMSI++ density) once its interface lands, e.g. via modal.Cls.from_name.
-        raise NotImplementedError("EYES_URL is set but the eye model client is not wired yet")
-    return StubEyes()
+    ref = os.environ.get("EYES_CLS")
+    return ModalEyes(ref) if ref else StubEyes()
 
 
 def crowd_llm() -> CrowdLLM:

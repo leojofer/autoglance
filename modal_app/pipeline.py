@@ -22,13 +22,13 @@ from pathlib import Path
 
 import modal
 
-from modal_app.app import ARTIFACTS_MOUNT, app, artifacts_volume, capture_in_sandbox, events_dict, web_image
+from modal_app.app import ARTIFACTS_MOUNT, app, artifacts_volume, capture_in_sandbox, events_dict, model_env, web_image
 from modal_app.artifacts import ArtifactStore, VolumeArtifacts, serve_artifacts
 from modal_app.crowd.llm import CrowdLLM
 from modal_app.crowd.run import build_crowd
-from modal_app.crowd.visit import EyeTable, VisitPage, from_table, hero_event, look, score_visit, visit_one
+from modal_app.crowd.visit import VisitPage, hero_event, score_visit, visit_one
 from modal_app.joblog import EventLog, Store, read_after
-from modal_app.models import EyeModel, crowd_llm, eye_model, rewrite_llm
+from modal_app.models import EyeModel, Seen, crowd_llm, eye_model, from_table, look, rewrite_llm
 from modal_app.render.modal import render_in_sandbox
 from modal_app.rewrite.llm import RewriteLLM, rewrite
 from modal_app.schema import (
@@ -36,6 +36,7 @@ from modal_app.schema import (
     CrowdMerged,
     CrowdVisit,
     Envelope,
+    Fixation,
     JobDone,
     JobError,
     Op,
@@ -51,8 +52,10 @@ from modal_app.score.stats import page_price, score
 from modal_app.score.visits import Visit
 
 Capture = Callable[[str, Callable[[Envelope], None]], dict[str, bytes]]
-Visits = Callable[[VisitPage, str, list[Persona], EyeTable], Iterable[tuple[int, VisitResult]]]
-"""(page, its file prefix in the job, personas, eye table) → (persona index, result), in any order."""
+PathTable = dict[str, list[Fixation]]
+"""tile_key → the one scanpath a given visitor follows on that tile."""
+Visits = Callable[[VisitPage, str, list[Persona], list[PathTable]], Iterable[tuple[int, VisitResult]]]
+"""(page, its file prefix in the job, personas, each one's PathTable) → (persona index, result), in any order."""
 Render = Callable[[bytes, bytes, Sequence[Op], bytes | None], dict[str, bytes]]
 
 FLUSH_S = 0.25
@@ -64,7 +67,8 @@ AFTER = "after"
 PIPELINE_TIMEOUT_S = 600
 BUDGET_S = {
     # Roughly 3× ARCHITECTURE.md's upper estimate, so slow real models still fit.
-    "eyes": 30,
+    # Eyes measured ~13 s per page warm on an L4, ~20 s more cold (spikes/eyes/README.md).
+    "eyes": 90,
     "crowd": 60,
     "visits": 150,
     "rewrite": 120,
@@ -148,18 +152,20 @@ def analyse(job_id: str, files: dict[str, bytes], log: EventLog, artifacts: Arti
     eyes_sim, crowd_sim = stages.eyes.simulated, stages.crowd.simulated
 
     with ThreadPoolExecutor(2) as pool:
-        eyes_job = pool.submit(timed, t, "eyes", look, page, stages.eyes.fixations_for)
+        eyes_job = pool.submit(timed, t, "eyes", look, page, stages.eyes)
         crowd_job = pool.submit(timed, t, "crowd", build_crowd, tree, stages.crowd, CROWD_SIZE, CROWD_SEED)
         with stage("eyes", {}):
-            table = eyes_job.result(timeout=BUDGET_S["eyes"])
-        log.append(AttentionMap(grid=attention_grid(page, table), simulated=eyes_sim))
+            seen = eyes_job.result(timeout=BUDGET_S["eyes"])
+        log.append(AttentionMap(grid=attention_grid(page, seen), simulated=eyes_sim))
         with stage("crowd", {}):
             _, personas, hero = crowd_job.result(timeout=BUDGET_S["crowd"])
-    log.append(hero_event(hero, page, from_table(table)).model_copy(update={"simulated": eyes_sim or crowd_sim}))
+    hero_paths = from_table(seen.path(hero.seed, "desktop"))
+    log.append(hero_event(hero, page, hero_paths).model_copy(update={"simulated": eyes_sim or crowd_sim}))
 
     before: list[Visit] = []
     with stage("visits", t):
-        arrivals = within(BUDGET_S["visits"], stages.visits(page, "", personas, table))
+        tables = [seen.for_persona(p) for p in personas]
+        arrivals = within(BUDGET_S["visits"], stages.visits(page, "", personas, tables))
         for batch in batched(arrivals, FLUSH_S):
             events = []
             for i, result in batch:
@@ -188,9 +194,10 @@ def analyse(job_id: str, files: dict[str, bytes], log: EventLog, artifacts: Arti
 
     with stage("revisit", t):
         improved = VisitPage.of(out["tree.json"], out["full.jpg"], out["mobile.jpg"])
-        after_table = look(improved, stages.eyes.fixations_for)
+        after_seen = look(improved, stages.eyes)
+        after_tables = [after_seen.for_persona(p) for p in personas]
         after = [score_visit(personas[i], r, improved)
-                 for i, r in within(BUDGET_S["revisit"], stages.visits(improved, AFTER, personas, after_table))]
+                 for i, r in within(BUDGET_S["revisit"], stages.visits(improved, AFTER, personas, after_tables))]
         results = score(before, after, op_ids=[op.op_id for op in ops], price_before=page_price(tree),
                         price_after=page_price(improved.tree), seed=CROWD_SEED)
     log.append(results.model_copy(update={"simulated": eyes_sim or crowd_sim or stages.rewrite.simulated}))
@@ -246,10 +253,9 @@ def within(budget_s: float, items: Iterable) -> Iterator:
             raise TimeoutError(f"over its {budget_s:.0f} s budget")
 
 
-def attention_grid(page: VisitPage, table: EyeTable):
-    """Duration-weighted density of the eye model's fixations over the desktop tiles."""
-    fixations = [f for key, fs in table.items() if key.startswith("desktop:") for f in fs]
-    return fixation_grid(fixations, page.tree.page)
+def attention_grid(page: VisitPage, seen: Seen):
+    """The eye model's density over the desktop tiles, on the page-wide grid."""
+    return fixation_grid(seen.density("desktop"), page.tree.page)
 
 
 def publish(job_id: str, captured: PageCaptured, files: dict[str, bytes], artifacts: ArtifactStore) -> PageCaptured:
@@ -301,20 +307,20 @@ def _crowd_llm() -> CrowdLLM:
 
 @app.function(image=web_image, volumes={ARTIFACTS_MOUNT: artifacts_volume}, timeout=VISIT_TIMEOUT_S, retries=1)
 @modal.concurrent(max_inputs=25)
-def visit(i: int, persona: Persona, job_id: str, prefix: str, table: EyeTable) -> tuple[int, VisitResult]:
+def visit(i: int, persona: Persona, table: PathTable, job_id: str, prefix: str) -> tuple[int, VisitResult]:
     """One visitor's pass over one page. Pure given its inputs: `visit_one`."""
     return i, visit_one(persona, _page(job_id, prefix), _crowd_llm(), from_table(table))
 
 
 def modal_visits(job_id: str) -> Visits:
-    def visits(page: VisitPage, prefix: str, personas: list[Persona], table: EyeTable):
-        kwargs = {"job_id": job_id, "prefix": prefix, "table": table}
-        return visit.map(range(len(personas)), personas, kwargs=kwargs, order_outputs=False)
+    def visits(page: VisitPage, prefix: str, personas: list[Persona], tables: list[PathTable]):
+        kwargs = {"job_id": job_id, "prefix": prefix}
+        return visit.map(range(len(personas)), personas, tables, kwargs=kwargs, order_outputs=False)
 
     return visits
 
 
-@app.function(image=web_image, timeout=PIPELINE_TIMEOUT_S, retries=0)
+@app.function(image=web_image, timeout=PIPELINE_TIMEOUT_S, retries=0, secrets=[model_env])
 def run(job_id: str, url: str) -> None:
     store = VolumeArtifacts(artifacts_volume, serve_artifacts.get_web_url())
     stages = Stages(

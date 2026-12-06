@@ -17,7 +17,6 @@ from pathlib import Path
 from PIL import Image
 
 from modal_app.crowd.llm import CrowdLLM
-from modal_app.crowd.sample import MOBILE
 from modal_app.schema import (
     Box,
     ClickAction,
@@ -174,9 +173,9 @@ def visit_one(persona: Persona, page: VisitPage, llm: CrowdLLM, fixations_for: F
     return VisitResult(persona_id=persona.id, steps=steps, outcome=outcome, fixations=fixations)
 
 
-def stub_fixations(tile: Tile) -> list[Fixation]:
-    """Stand-in for the eye model: an F-shaped, top-heavy scanpath, seeded by tile."""
-    rng = random.Random(f"{tile.device}:{tile.index}")
+def stub_fixations(tile: Tile, k: int = 0) -> list[Fixation]:
+    """Stand-in for the eye model: an F-shaped, top-heavy scanpath, seeded by tile and path k."""
+    rng = random.Random(f"{tile.device}:{tile.index}" + (f":{k}" if k else ""))
     b = tile.box
     out = []
     for j in range(12):
@@ -197,30 +196,6 @@ def hero_event(hero: Persona, page: VisitPage, fixations_for: FixationsFor) -> C
     tile = page.tile("desktop", 0, page.tree.viewport.h)
     scanpath = personalize(fixations_for(tile), hero, page.tree_slice(tile), page, "desktop")
     return CrowdHero(persona=hero, scanpath=scanpath)
-
-
-def tile_key(device: Device, index: int) -> str:
-    return f"{device}:{index}"
-
-
-EyeTable = dict[str, list[Fixation]]
-"""tile_key → the eye model's scanpath on that tile. Computed once per page,
-so a hundred visitors cost one eye pass, not a hundred."""
-
-MAX_STEPS = 12
-"""The largest step budget sample.knobs gives anyone; no visitor sees a tile past it."""
-
-
-def look(page: VisitPage, fixations_for: FixationsFor) -> EyeTable:
-    out: EyeTable = {}
-    for device, vh in (("desktop", page.tree.viewport.h), ("mobile", MOBILE.h)):
-        for i in range(min(MAX_STEPS, page.tile_count(device, vh))):
-            out[tile_key(device, i)] = fixations_for(page.tile(device, i, vh))
-    return out
-
-
-def from_table(table: EyeTable) -> FixationsFor:
-    return lambda tile: table[tile_key(tile.device, tile.index)]
 
 
 def to_desktop(page: VisitPage, device: Device, fixations: list[Fixation]) -> list[Fixation]:
