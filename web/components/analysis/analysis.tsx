@@ -1,19 +1,37 @@
 "use client";
 
-import { useMemo } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Wordmark } from "@/components/brand";
-import { foldCells } from "@/lib/analysis/heat";
+import { foldCells, type HeatCell } from "@/lib/analysis/heat";
 import type { AnalysisState } from "@/lib/analysis/reducer";
-import type { StepId } from "@/lib/analysis/steps";
+import { STEPS, type StepId } from "@/lib/analysis/steps";
 import { Consolidate, CrowdGrid } from "./crowd";
 import { ErrorState } from "./error-state";
 import { Optimized } from "./optimized";
-import { PageFrame } from "./page-frame";
 import { Results } from "./results";
 import { SimulatedTag } from "./simulated-tag";
 import { Stage } from "./stage";
 import { useJobEvents, usePlayhead } from "./use-analysis";
-import { VisitorScene } from "./visitor-scene";
+import { VisitorScene, type SceneMode } from "./visitor-scene";
+import { WaitingHint } from "./waiting-hint";
+
+/**
+ * Steps that share one scene element. Within a scene, steps change by
+ * animating the same nodes; between scenes, the old one fades out over the
+ * new one, so there is never a hard cut or a blank frame.
+ */
+const SCENE: Record<StepId, string> = {
+  skeleton: "page",
+  "sales-page": "page",
+  monitor: "page",
+  "heat-map": "page",
+  visitor: "page",
+  crowd: "crowd",
+  consolidate: "consolidate",
+  optimized: "optimized",
+  results: "results",
+};
+const LEAVE_MS = 600;
 
 export default function Analysis({ id }: { id: string }) {
   const { state, lost } = useJobEvents(id);
@@ -23,12 +41,48 @@ export default function Analysis({ id }: { id: string }) {
   if (state.error) return <ErrorState code={state.error.code} />;
   if (lost) return <ErrorState code="internal" />;
   if (step === null || !state.layout) return <Wordmark className="animate-breathe" />;
+  const waiting = STEPS.findIndex((s) => s.id === step) === state.reached && !state.results;
 
   return (
     <>
-      <Scene step={step} state={state} attention={attention} />
+      <Crossfade sceneKey={SCENE[step]}>
+        <Scene step={step} state={state} attention={attention} waiting={waiting} />
+      </Crossfade>
       {isSimulated(step, state) && <SimulatedTag />}
+      {waiting && <WaitingHint step={step} />}
     </>
+  );
+}
+
+/** Keeps the previous scene on screen, fading out, while the next one animates in. */
+function Crossfade({ sceneKey, children }: { sceneKey: string; children: ReactNode }) {
+  const [shown, setShown] = useState({ key: sceneKey, node: children });
+  const [leaving, setLeaving] = useState<{ key: string; node: ReactNode } | null>(null);
+
+  if (shown.key !== sceneKey) {
+    setLeaving(shown);
+    setShown({ key: sceneKey, node: children });
+  } else if (shown.node !== children) {
+    setShown({ key: sceneKey, node: children });
+  }
+
+  useEffect(() => {
+    if (!leaving) return;
+    const timer = setTimeout(() => setLeaving(null), LEAVE_MS);
+    return () => clearTimeout(timer);
+  }, [leaving]);
+
+  return (
+    <div className="relative h-dvh w-full overflow-clip bg-background">
+      <div key={shown.key} className="absolute inset-0">
+        {shown.node}
+      </div>
+      {leaving && (
+        <div key={`leaving-${leaving.key}`} aria-hidden className="pointer-events-none absolute inset-0 animate-fade-out">
+          {leaving.node}
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -54,31 +108,41 @@ function isSimulated(step: StepId, state: AnalysisState): boolean {
   }
 }
 
+const MODE: Partial<Record<StepId, SceneMode>> = {
+  skeleton: "full",
+  "sales-page": "full",
+  monitor: "monitor",
+  "heat-map": "monitor",
+  visitor: "aside",
+};
+
 function Scene({
   step,
   state,
   attention,
+  waiting,
 }: {
   step: StepId;
   state: AnalysisState;
-  attention: ReturnType<typeof foldCells> | null;
+  attention: HeatCell[] | null;
+  waiting: boolean;
 }) {
-  const { captured, hero, visits, merged, improved, results } = state;
+  const { layout, captured, hero, visits, merged, improved, results } = state;
   switch (step) {
     case "skeleton":
-      return <PageFrame layout={state.layout!} captured={null} />;
     case "sales-page":
-      return <PageFrame layout={state.layout!} captured={captured} />;
     case "monitor":
     case "heat-map":
     case "visitor":
-      // One element across 03–05, so the monitor glides aside instead of remounting.
+      // One element across 01–05: the page becomes a monitor, gets its heat map, then moves aside for the visitor.
       return (
         <Stage label="Where people look first">
           <VisitorScene
-            src={captured!.fold}
-            zoomIn
-            heat={step === "monitor" ? null : attention}
+            src={step === "skeleton" ? null : captured!.fold}
+            skeleton={layout!}
+            mode={MODE[step]}
+            waiting={waiting && (step === "skeleton" || step === "sales-page")}
+            heat={step === "heat-map" || step === "visitor" ? attention : null}
             visitor={
               step === "visitor" && hero
                 ? {
@@ -92,11 +156,11 @@ function Scene({
         </Stage>
       );
     case "crowd":
-      return <CrowdGrid thumb={captured!.thumb} visits={visits} />;
+      return <CrowdGrid thumb={captured!.thumb} visits={visits} hero={hero} />;
     case "consolidate":
       return <Consolidate thumb={captured!.thumb} fold={captured!.fold} visits={visits} merged={merged!} hero={hero} />;
     case "optimized":
-      return <Optimized improved={improved!} />;
+      return <Optimized before={captured!.fold} improved={improved!} />;
     case "results":
       return <Results results={results!} fold={improved?.fold ?? captured!.fold} />;
   }

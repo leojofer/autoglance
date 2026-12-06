@@ -19,7 +19,7 @@ export function Results({ results, fold }: { results: ResultsEvent; fold: string
   return (
     <main className="flex min-h-dvh w-full items-center justify-center bg-background px-sm py-md tablet:px-[80px]">
       <div className="flex w-full max-w-[1280px] flex-col items-center gap-md lg:flex-row lg:justify-between lg:gap-gutter">
-        <Monitor className="w-full max-w-[664px] shrink-0 motion-safe:animate-fade-in">
+        <Monitor className="w-full max-w-[664px] shrink-0 motion-safe:animate-settle-in">
           <Screenshot src={fold} />
         </Monitor>
         <div className="flex w-full max-w-[544px] min-w-0 flex-col gap-[40px] motion-safe:animate-stats-in lg:basis-0 lg:grow">

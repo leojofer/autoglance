@@ -17,7 +17,8 @@ const DELAY_MS: Record<Envelope["event"]["t"], number> = {
   "page.captured": 4500,
   "attention.map": 2500,
   "crowd.hero": 3500,
-  "crowd.visit": 140,
+  // Live visits arrive in bursts; the grid staggers them itself (crowd.tsx).
+  "crowd.visit": 20,
   "crowd.merged": 1800,
   "page.improved": 9000,
   results: 7000,

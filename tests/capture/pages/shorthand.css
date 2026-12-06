@@ -1,0 +1,3 @@
+:root { --title-font: 700 72px/1.1 sans-serif; }
+/* A var() shorthand overridden by one of its own longhands: the CSSOM serializes the shorthand as empty longhands. */
+.title { font: var(--title-font); font-feature-settings: "ss01"; }

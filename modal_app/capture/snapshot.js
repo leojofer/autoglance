@@ -32,15 +32,30 @@
     }
   });
 
+  // Prefer each sheet's original text: the CSSOM serializes a shorthand set
+  // from var() (`font: var(--title)`) as empty longhands, losing the rule.
+  // Linked sheets are fetched by Python; the CSSOM text is the fallback when
+  // that fetch fails, and the only source for rules a script inserted.
   const pending = [];
-  const sheetText = (s, i) => {
-    const from = s.href || base;
+  const cssomText = (s) => {
     try {
-      return fixCssUrls([...s.cssRules].map((r) => r.cssText).join("\n"), from);
+      return fixCssUrls([...s.cssRules].map((r) => r.cssText).join("\n"), s.href || base);
     } catch {
-      pending.push({ key: `/*ag-sheet-${i}*/`, href: s.href });
+      return "";
+    }
+  };
+  const sheetText = (s, i) => {
+    if (s.href) {
+      pending.push({ key: `/*ag-sheet-${i}*/`, href: s.href, fallback: cssomText(s) });
       return `/*ag-sheet-${i}*/`;
     }
+    const own = s.ownerNode && s.ownerNode.tagName === "STYLE" ? s.ownerNode.textContent : "";
+    let ruleCount = 0;
+    try {
+      ruleCount = s.cssRules.length;
+    } catch {}
+    // A CSS-in-JS sheet fills an empty <style> through insertRule.
+    return own.trim() && ruleCount > 0 ? fixCssUrls(own, base) : cssomText(s);
   };
 
   for (const el of clone.querySelectorAll("[data-ag-sheet]")) {

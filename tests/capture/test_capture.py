@@ -217,3 +217,25 @@ def test_a_display_contents_wrapper_does_not_hide_the_page(server, tmp_path):
     texts = {n.text for n in nodes(tree)}
     assert "Everything lives inside a display: contents wrapper" in texts
     assert "Start free" in texts
+
+
+def test_the_snapshot_keeps_rules_whose_shorthand_comes_from_var(server, tmp_path):
+    from playwright.async_api import async_playwright
+
+    from modal_app.capture.assets import Bundle
+
+    _, err = run(f"{server.base}/shorthand.html", tmp_path, allow_hosts=["127.0.0.1"])
+    assert err is None
+
+    async def sizes() -> list[str]:
+        async with async_playwright() as pw:
+            browser = await pw.chromium.launch()
+            ctx = await browser.new_context(viewport={"width": 1440, "height": 900})
+            await ctx.route("**/*", Bundle.load(tmp_path).serve)
+            page = await ctx.new_page()
+            await page.set_content((tmp_path / "snapshot.html").read_text(), wait_until="load")
+            out = await page.evaluate("() => ['.title', '.lede'].map(s => getComputedStyle(document.querySelector(s)).fontSize)")
+            await browser.close()
+            return out
+
+    assert asyncio.run(sizes()) == ["72px", "28px"]
