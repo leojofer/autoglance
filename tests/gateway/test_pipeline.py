@@ -208,3 +208,19 @@ def test_batched_groups_a_burst_streams_a_trickle_and_raises_what_the_source_rai
         for batch in batched(trickle(), 0.05):
             seen.append(batch)
     assert seen == [[1], [2]]
+
+
+def test_the_eye_model_is_warmed_from_job_start_until_the_end():
+    calls = []
+
+    class Eyes(StubEyes):
+        def warm(self):
+            calls.append("warm")
+            return lambda: calls.append("stop")
+
+        def look(self, tiles, n):
+            calls.append("look")
+            return super().look(tiles, n)
+
+    run(fake_capture([PageFound(title="X"), LAYOUT, CAPTURED]), eyes=Eyes())
+    assert calls == ["warm", "look", "look", "stop"]

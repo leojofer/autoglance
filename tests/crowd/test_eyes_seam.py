@@ -44,8 +44,11 @@ def test_the_real_model_is_called_once_per_device_with_every_tile():
     class Cls:
         page = Page()
 
+    import threading
+
     eyes = ModalEyes.__new__(ModalEyes)
     eyes._cls = lambda: Cls()
+    eyes._busy = threading.Event()
     page = VisitPage.load(CAPTURE)
     seen = look(page, eyes, n=8)
     assert sorted(calls) == [(10, 8, 12), (12, 8, 12)]

@@ -13,7 +13,8 @@ from __future__ import annotations
 import base64
 import io
 import os
-from collections.abc import Sequence
+import threading
+from collections.abc import Callable, Sequence
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from typing import Protocol
@@ -30,6 +31,9 @@ PATHS_PER_TILE = 8
 """Scanpaths sampled per tile; each visitor follows one, picked by their seed."""
 MAX_STEPS = 12
 """The largest step budget sample.knobs gives anyone; no visitor sees a tile past it."""
+WARM_EVERY_S = 4
+WARM_CONTAINERS = 2
+"""One per device: `look` calls desktop and mobile in parallel."""
 MAX_PATH_LEN = 12
 """The longest scanpath_len sample.knobs gives anyone."""
 
@@ -47,6 +51,11 @@ class Gaze:
 class EyeModel(Protocol):
     simulated: bool
 
+    def warm(self) -> Callable[[], None]:
+        """Start getting ready for `look`; returns a stop function. Called at job
+        start, so a cold model loads while the page is still being captured."""
+        ...
+
     def look(self, tiles: Sequence[Tile], n: int) -> list[Gaze]:
         """One Gaze per tile, n scanpaths each. Batched: one call per page, not per visitor."""
         ...
@@ -56,6 +65,9 @@ class StubEyes:
     """An F-shaped, top-heavy scanpath per tile. Not a gaze model."""
 
     simulated = True
+
+    def warm(self) -> Callable[[], None]:
+        return lambda: None
 
     def look(self, tiles: Sequence[Tile], n: int) -> list[Gaze]:
         out = []
@@ -76,8 +88,37 @@ class ModalEyes:
 
         app_name, cls_name = ref.split(":")
         self._cls = modal.Cls.from_name(app_name, cls_name)
+        self._busy = threading.Event()
+
+    def warm(self) -> Callable[[], None]:
+        """Keep one container per device up for the whole job. The eye app
+        scales down after 10 s idle, and capture and render each take longer
+        than that, so one wake-up call isn't enough: ping with an empty page
+        every WARM_EVERY_S until stopped, pausing while a real `look` runs."""
+        stop = threading.Event()
+        eyes = self._cls()
+
+        def ping() -> None:
+            while not stop.is_set():
+                if not self._busy.is_set():
+                    try:
+                        eyes.page.remote([], 1, 1)
+                    except Exception as e:  # warming is best effort; `look` reports real failures
+                        print(f"eyes warm-up failed: {type(e).__name__}: {e}")
+                stop.wait(WARM_EVERY_S)
+
+        for _ in range(WARM_CONTAINERS):
+            threading.Thread(target=ping, daemon=True).start()
+        return stop.set
 
     def look(self, tiles: Sequence[Tile], n: int) -> list[Gaze]:
+        self._busy.set()
+        try:
+            return self._look(tiles, n)
+        finally:
+            self._busy.clear()
+
+    def _look(self, tiles: Sequence[Tile], n: int) -> list[Gaze]:
         groups: dict[Device, list[int]] = {}
         for i, tile in enumerate(tiles):
             groups.setdefault(tile.device, []).append(i)

@@ -120,6 +120,7 @@ def run_job(job_id: str, url: str, store: Store, artifacts: ArtifactStore, stage
             log.append(env.event)
 
     started = time.monotonic()
+    stop_warming = stages.eyes.warm()
     try:
         with stage("capture", stages.timings):
             files = stages.capture(url, on_event)
@@ -136,6 +137,7 @@ def run_job(job_id: str, url: str, store: Store, artifacts: ArtifactStore, stage
         if not log.ended:
             log.append(JobError(code="internal", message=f"{type(e).__name__}: {e}"[:500]))
     finally:
+        stop_warming()
         stages.timings["total"] = round(time.monotonic() - started, 2)
         print(json.dumps({"job": job_id, "timings_s": stages.timings}))
         report = fold(job_id, url, read_after(store, job_id, -1))
