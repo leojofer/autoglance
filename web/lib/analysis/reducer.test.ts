@@ -1,0 +1,76 @@
+import { describe, expect, test } from "bun:test";
+import demoLog from "@/fixtures/demo/events.ndjson";
+import unreachableLog from "@/fixtures/unreachable/events.ndjson";
+import type { Envelope } from "@/lib/schema.gen";
+import { INITIAL, parseEnvelope, reduce, type AnalysisState } from "./reducer";
+
+const envelopes = (ndjson: string) =>
+  ndjson
+    .split("\n")
+    .filter(Boolean)
+    .map((line) => parseEnvelope(line)!);
+
+const demo = envelopes(demoLog);
+const run = (events: Envelope[], from: AnalysisState = INITIAL) => events.reduce(reduce, from);
+
+describe("reduce", () => {
+  test("the demo log reaches the sales page with layout and screenshots", () => {
+    const state = run(demo);
+    expect(state.seq).toBe(3);
+    expect(state.found?.title).toContain("Halden");
+    expect(state.layout?.blocks.length).toBeGreaterThan(0);
+    expect(state.captured?.fold).toBe("/fixtures/demo/fold.webp");
+    expect(state.reached).toBe(1);
+    expect(state.error).toBeNull();
+  });
+
+  test("page.found alone reaches no step; page.layout reaches the skeleton", () => {
+    expect(run(demo.slice(0, 1)).reached).toBe(-1);
+    expect(run(demo.slice(0, 2)).reached).toBe(0);
+  });
+
+  test("resuming from a mid-stream seq ends in the same state as one pass", () => {
+    const resumed = run(demo.slice(2), run(demo.slice(0, 2)));
+    expect(resumed).toEqual(run(demo));
+  });
+
+  test("a duplicate seq is ignored", () => {
+    const once = run(demo);
+    expect(reduce(once, demo[2])).toBe(once);
+    expect(run([demo[0], demo[1], demo[1], demo[2]])).toEqual(once);
+  });
+
+  test("an out-of-order lower seq is ignored", () => {
+    const state = run([demo[0], demo[2], demo[1]]);
+    expect(state.seq).toBe(3);
+    expect(state.layout).toBeNull();
+    expect(state.captured).not.toBeNull();
+  });
+
+  test("an error is terminal", () => {
+    const failed = run(envelopes(unreachableLog));
+    expect(failed.error?.code).toBe("unreachable");
+    const after = reduce(failed, { seq: 9, event: demo[1].event });
+    expect(after).toBe(failed);
+  });
+
+  test("an error mid-stream keeps what arrived before it", () => {
+    const state = run([
+      demo[0],
+      demo[1],
+      { seq: 3, event: { t: "error", code: "timeout", message: "load timed out" } },
+    ]);
+    expect(state.layout).not.toBeNull();
+    expect(state.error?.code).toBe("timeout");
+    expect(state.reached).toBe(0);
+  });
+});
+
+describe("parseEnvelope", () => {
+  test("rejects malformed and unknown payloads", () => {
+    expect(parseEnvelope("not json")).toBeNull();
+    expect(parseEnvelope('{"seq":"1","event":{"t":"page.found"}}')).toBeNull();
+    expect(parseEnvelope('{"seq":1,"event":{"t":"crowd.visit"}}')).toBeNull();
+    expect(parseEnvelope('{"seq":1,"event":{"t":"page.found","title":"x","favicon":null}}')).not.toBeNull();
+  });
+});
