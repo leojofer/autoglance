@@ -166,6 +166,9 @@ def test_sliver_above_the_header_joins_the_header_not_the_hero():
         raw(6, 0, "section", y=97, h=600),
         raw(7, 6, "h1", "The wallet", y=200, h=60),
         raw(8, 6, "p", "Holds twelve cards.", y=280),
+        raw(9, 0, "footer", y=700, h=300),
+        raw(10, 9, "p", "© Ridge", y=720),
+        raw(11, 9, "a", "Privacy", y=760),
     ]
     tree = build_tree(nodes, META, VIEWPORT, Size(w=1440, h=1000))
-    assert [(s.id, s.role) for s in tree.sections] == [("n1", "header"), ("n6", "hero")]
+    assert [(s.id, s.role) for s in tree.sections] == [("n1", "header"), ("n6", "hero"), ("n9", "footer")]
