@@ -189,8 +189,15 @@ class JobError(Model):
     message: str
 
 
+class JobDone(Model):
+    """The pipeline's last event. `report` is the folded log, written just before it."""
+
+    t: Literal["done"] = "done"
+    report: str
+
+
 JobEvent = Annotated[
-    Union[PageFound, PageLayout, PageCaptured, JobError], Field(discriminator="t")
+    Union[PageFound, PageLayout, PageCaptured, JobError, JobDone], Field(discriminator="t")
 ]
 
 
@@ -199,3 +206,14 @@ class Envelope(Model):
 
     seq: int
     event: JobEvent
+
+
+class Report(Model):
+    """report.json: a finished job's event log folded into its final state."""
+
+    id: str
+    url: str
+    found: PageFound | None = None
+    layout: PageLayout | None = None
+    captured: PageCaptured | None = None
+    error: JobError | None = None

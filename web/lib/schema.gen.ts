@@ -18,7 +18,7 @@ export interface Schema {
  */
 export interface Envelope {
   seq: number;
-  event: PageFound | PageLayout | PageCaptured | JobError;
+  event: PageFound | PageLayout | PageCaptured | JobError | JobDone;
 }
 /**
  * This interface was referenced by `Schema`'s JSON-Schema
@@ -104,6 +104,16 @@ export interface JobError {
   t: "error";
   code: "unreachable" | "blocked" | "login_wall" | "timeout" | "internal";
   message: string;
+}
+/**
+ * The pipeline's last event. `report` is the folded log, written just before it.
+ *
+ * This interface was referenced by `Schema`'s JSON-Schema
+ * via the `definition` "JobDone".
+ */
+export interface JobDone {
+  t: "done";
+  report: string;
 }
 /**
  * This interface was referenced by `Schema`'s JSON-Schema

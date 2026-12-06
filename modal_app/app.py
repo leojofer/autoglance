@@ -1,5 +1,8 @@
-"""Modal app. Capture runs the same CLI as locally, inside a fresh Sandbox.
+"""Modal app: images, storage handles, and the capture Sandbox.
 
+Deploy everything (gateway, pipeline, artifacts) with
+    uv run modal deploy -m modal_app.deploy
+Run one capture from this machine with
     uv run modal run -m modal_app.app --url https://example.com --out out/modal
 """
 
@@ -23,6 +26,19 @@ capture_image = (
     # collect.js, snapshot.js and declutter.js ship with the package.
     .add_local_python_source("modal_app", ignore=["**/__pycache__/**"])
 )
+
+web_image = (
+    modal.Image.debian_slim(python_version="3.13")
+    .uv_pip_install("fastapi[standard]==0.165.2", "pydantic==2.14.4")
+    .add_local_python_source("modal_app", ignore=["**/__pycache__/**"])
+)
+
+events_dict = modal.Dict.from_name("autoglance-events", create_if_missing=True)
+"""The event logs. Only `pipeline.run` writes a job's entries; see joblog.py."""
+jobs_dict = modal.Dict.from_name("autoglance-jobs", create_if_missing=True)
+"""job_id -> {url, call_id, created_at}. Only the gateway writes it, once per job."""
+artifacts_volume = modal.Volume.from_name("autoglance-artifacts", create_if_missing=True)
+gateway_secret = modal.Secret.from_name("autoglance-gateway", required_keys=["AUTOGLANCE_GATEWAY_SECRET"])
 
 CAPTURE_TIMEOUT_S = 90
 CAPTURE_MEMORY_MB = 2048

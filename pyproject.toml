@@ -11,6 +11,8 @@ dependencies = [
 
 [dependency-groups]
 dev = [
+    "fastapi>=0.165.2",
+    "httpx>=0.29.0",
     "pytest>=8",
 ]
 
