@@ -28,7 +28,7 @@ def reasons(tree: PageTree, *raw: dict) -> list[str]:
 
 def test_hand_written_set_is_valid(tree):
     hand = RewriteOutput.model_validate_json(OPS.read_text()).ops
-    valid, rejected = validate(hand, tree)
+    valid, rejected = validate(hand, tree, require_source=True)
     assert rejected == []
     assert valid == hand
 
@@ -75,6 +75,25 @@ def test_every_subset_of_valid_ops_is_valid(tree):
 )
 def test_rejects(tree, raw, reason):
     assert reasons(tree, raw) == [reason]
+
+
+@pytest.mark.parametrize(
+    "source_id, reason",
+    [
+        ("nng-how-users-read", None),
+        ("made-up-2024", "unknown_source"),
+        ("fitts-1954", "unfit_source"),  # a reaction-time law says nothing about wording
+    ],
+)
+def test_a_cited_source_must_exist_and_back_the_op(tree, source_id, reason):
+    raw = {"op": "replace_text", "id": "n36", "text": "New headline", "source_id": source_id}
+    assert reasons(tree, raw) == ([reason] if reason else [])
+
+
+def test_a_source_is_required_only_when_asked(tree):
+    uncited = ops({"op": "replace_text", "id": "n36", "text": "New headline"})
+    assert validate(uncited, tree)[1] == []
+    assert [r.reason for r in validate(uncited, tree, require_source=True)[1]] == ["missing_source"]
 
 
 def test_rejection_names_the_op(tree):

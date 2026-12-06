@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 
 from modal_app.rewrite.prompt import build_prompt
+from modal_app.rewrite.sources import CATALOGUE
 from modal_app.schema import Friction, PageTree, Rejection, RewriteOutput
 
 ROOT = Path(__file__).parents[2]
@@ -68,5 +69,22 @@ def test_retry_carries_rejections():
 
 def test_output_schema_is_the_op_list():
     schema = build_prompt(tree(), FRICTION).output_schema
-    assert schema == RewriteOutput.model_json_schema()
+    plain = RewriteOutput.model_json_schema()
+    assert schema["properties"] == plain["properties"]
     assert set(schema["$defs"]) >= {"ReplaceText", "Restyle", "Move", "Clone", "Insert", "Remove"}
+
+
+def test_each_op_must_cite_a_source_that_backs_its_kind():
+    schema = build_prompt(tree(), FRICTION).output_schema
+    for name in ("ReplaceText", "Restyle", "Move", "Clone", "Insert", "Remove"):
+        op = schema["$defs"][name]
+        kind = op["properties"]["op"]["const"]
+        assert "source_id" in op["required"]
+        ids = op["properties"]["source_id"]["enum"]
+        assert ids and ids == [e.source.id for e in CATALOGUE if kind in e.backs]
+
+
+def test_the_system_prompt_lists_every_source_by_id():
+    system = build_prompt(tree(), FRICTION).system
+    for e in CATALOGUE:
+        assert f"- {e.source.id} (" in system

@@ -477,10 +477,31 @@ class CloneOverrides(Model):
     style: StyleRefs = Field(default_factory=StyleRefs)
 
 
+SourceId = Annotated[str, Field(pattern=r"^[a-z0-9]+(-[a-z0-9]+)*$", max_length=40)]
+"""An id in the curated catalogue, modal_app/rewrite/sources.py."""
+
+
+class Source(Model):
+    """A published study or article a change cites. Only ever copied from the
+    curated catalogue, never written by a model, so it can't be made up."""
+
+    id: SourceId
+    title: str
+    authors: str
+    publisher: str
+    """The journal, proceedings or site it appeared in."""
+    year: int
+    url: str
+    finding: OneLine
+    """What it found, in one plain line, as checked against the source."""
+
+
 class _Op(Model):
     op_id: OpId
     rationale: OneLine
     friction_id: FrictionId | None = None
+    source_id: SourceId | None = None
+    """The catalogue source that backs this change. The rewrite requires one."""
 
 
 class ReplaceText(_Op):
@@ -543,6 +564,9 @@ RejectReason = Literal[
     "not_text_leaf",
     "unknown_role",
     "unknown_href",
+    "missing_source",
+    "unknown_source",
+    "unfit_source",
 ]
 
 
@@ -561,6 +585,8 @@ class PageImproved(Model):
     full: str
     preview: str
     """The live improved page. The improved fold until the preview Worker exists."""
+    sources: list[Source] = []
+    """Every source the ops cite, once each, copied from the catalogue."""
     simulated: bool = False
     """True when a stand-in model (not the real eye model or LLM) produced it."""
 

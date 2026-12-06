@@ -1,17 +1,17 @@
 {"ops": [
-  {"op": "replace_text", "op_id": "o1", "id": "n36", "text": "Organize your digital life and unlock your creative potential",
+  {"op": "replace_text", "op_id": "o1", "source_id": "nng-f-pattern", "id": "n36", "text": "Organize your digital life and unlock your creative potential",
    "rationale": "The headline buries the promise behind a long clause.", "friction_id": "f1"},
-  {"op": "move", "op_id": "o2", "id": "n39", "after_id": "n36",
+  {"op": "move", "op_id": "o2", "source_id": "nng-scrolling-attention", "id": "n39", "after_id": "n36",
    "rationale": "Put the CTA right under the headline so it is seen before the scroll.", "friction_id": "f2"},
-  {"op": "restyle", "op_id": "o3", "id": "n39", "token_refs": {"typography": "t11", "radius": "r1"},
+  {"op": "restyle", "op_id": "o3", "source_id": "nng-flat-ui", "id": "n39", "token_refs": {"typography": "t11", "radius": "r1"},
    "rationale": "A larger, rounder accent button reads as the main action.", "friction_id": "f2"},
-  {"op": "insert", "op_id": "o4", "after_id": "n39",
+  {"op": "insert", "op_id": "o4", "source_id": "nng-social-proof", "after_id": "n39",
    "block": {"role": "paragraph", "like": "n124", "text": "Join over 25,000 people who have built a Second Brain",
              "style": {"color": "c8", "typography": "t13"}},
    "rationale": "Visitors look for proof before they sign up.", "friction_id": "f3"},
-  {"op": "clone", "op_id": "o5", "id": "n39", "after_id": "n180",
+  {"op": "clone", "op_id": "o5", "source_id": "nng-social-proof", "id": "n39", "after_id": "n180",
    "overrides": {"text": "Get the free Quickstart Guide"},
    "rationale": "Offer the next step right after the testimonials convince.", "friction_id": "f3"},
-  {"op": "remove", "op_id": "o6", "id": "n1",
+  {"op": "remove", "op_id": "o6", "source_id": "nng-minimalist-design", "id": "n1",
    "rationale": "The book banner pulls attention away from the guide.", "friction_id": "f4"}
 ]}

@@ -8,6 +8,7 @@ from __future__ import annotations
 from collections.abc import Iterator, Sequence
 
 from modal_app.rewrite.index import INTERACTIVE, TreeIndex
+from modal_app.rewrite.sources import SOURCES
 from modal_app.schema import (
     Clone,
     Insert,
@@ -39,9 +40,15 @@ class _Reject(Exception):
         self.detail = detail
 
 
-def validate(ops: Sequence[Op], tree: PageTree) -> tuple[list[Op], list[Rejection]]:
+def validate(
+    ops: Sequence[Op], tree: PageTree, *, require_source: bool = False
+) -> tuple[list[Op], list[Rejection]]:
     """Return the ops that may be applied, in their given order, and why the
-    others may not. A subset of the valid ops is itself valid."""
+    others may not. A subset of the valid ops is itself valid.
+
+    A cited source must be in the catalogue and back the op's kind. With
+    `require_source`, as the rewrite asks, an op that cites nothing is
+    rejected too; rendering doesn't care where a change came from."""
     idx = TreeIndex(tree)
     rejected: dict[int, Rejection] = {}
 
@@ -55,6 +62,7 @@ def validate(ops: Sequence[Op], tree: PageTree) -> tuple[list[Op], list[Rejectio
             continue
         seen.add(op.op_id)
         try:
+            _check_source(op, require_source)
             _check(op, idx)
         except _Reject as r:
             reject(i, r.reason, r.detail)
@@ -108,6 +116,18 @@ def _blocks(b: InsertBlock) -> Iterator[InsertBlock]:
 
 
 # ---- single-op checks -----------------------------------------------------
+
+
+def _check_source(op: Op, required: bool) -> None:
+    if op.source_id is None:
+        if required:
+            raise _Reject("missing_source", "cite the source_id of the study that backs this change")
+        return
+    entry = SOURCES.get(op.source_id)
+    if entry is None:
+        raise _Reject("unknown_source", f"{op.source_id} is not one of the listed sources")
+    if op.op not in entry.backs:
+        raise _Reject("unfit_source", f"{op.source_id} backs {', '.join(sorted(entry.backs))}, not {op.op}")
 
 
 def _check(op: Op, idx: TreeIndex) -> None:
