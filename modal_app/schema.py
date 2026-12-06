@@ -199,3 +199,152 @@ class Envelope(Model):
 
     seq: int
     event: JobEvent
+
+
+# ---- crowd ----------------------------------------------------------------
+# Personas, visits and the crowd.* events. Owned by modal_app/crowd/.
+# crowd.hero and crowd.visit are exported here but not yet in the Envelope union.
+
+Unit = Annotated[float, Field(ge=0, le=1)]
+
+IntentStage = Literal["unaware", "problem_aware", "comparing", "ready"]
+AgeBand = Literal["18-24", "25-34", "35-44", "45-54", "55-64", "65+"]
+Device = Literal["desktop", "mobile"]
+Connection = Literal["slow", "average", "fast"]
+ReadingStyle = Literal["scanner", "reader"]
+
+
+class Range(Model):
+    lo: float
+    hi: float
+
+
+class Segment(Model):
+    name: str
+    weight: Unit
+    """Share of the crowd. Weights are normalised when sampling."""
+    intent_stage: IntentStage
+    patience_s: Range
+    """Attention budget in seconds."""
+    scanner_share: Unit
+    """Reading style mix: the share of scanners; the rest are readers."""
+    familiarity: Unit
+    price_sensitivity: Unit
+    trust_threshold: Unit
+    base_propensity: Unit
+
+
+class AudienceGuess(Model):
+    category: str
+    market: Literal["b2b", "b2c"]
+    price_point: Literal["free", "low", "mid", "high"]
+    language: str
+    """BCP 47, e.g. `en`."""
+    country: str
+    """ISO 3166-1 alpha-2, e.g. `US`."""
+    segments: list[Segment] = Field(min_length=3, max_length=6)
+
+
+class PersonaContext(Model):
+    age_band: AgeBand
+    device: Device
+    viewport: Size
+    connection: Connection
+
+
+class Behaviour(Model):
+    intent_stage: IntentStage
+    patience_s: float
+    reading_style: ReadingStyle
+    familiarity: Unit
+    price_sensitivity: Unit
+    trust_threshold: Unit
+    propensity: Unit
+
+
+class Knobs(Model):
+    """Simulation inputs derived from the traits. See ARCHITECTURE.md, Personas step 3."""
+
+    step_budget: int
+    """Most viewports this person looks at."""
+    scanpath_len: int
+    """Most fixations per viewport, fed to the eye model."""
+    dwell_text: float
+    dwell_image: float
+    """Multipliers on fixation duration over text and over images."""
+    prior_convert: Unit
+    """The P(convert) the LLM adjusts, rather than inventing a number."""
+    needs_to_see: list[str]
+    legibility_penalty: Unit
+    """How much small text and low contrast cost this person."""
+
+
+class Persona(Model):
+    id: str
+    """`p000`…, stable within one crowd."""
+    seed: int
+    segment: str
+    context: PersonaContext
+    behaviour: Behaviour
+    knobs: Knobs
+    name: str = ""
+    bio: str = ""
+    avatar: str
+    """One emoji, from age band and segment."""
+
+
+class Fixation(Model):
+    x: float
+    y: float
+    """Page px, origin at the page's top-left (mobile page px for mobile visitors)."""
+    duration_ms: float
+
+
+class ScrollAction(Model):
+    kind: Literal["scroll"] = "scroll"
+
+
+class ClickAction(Model):
+    kind: Literal["click"] = "click"
+    node_id: NodeId
+
+
+class LeaveAction(Model):
+    kind: Literal["leave"] = "leave"
+    reason: str
+
+
+VisitAction = Annotated[Union[ScrollAction, ClickAction, LeaveAction], Field(discriminator="kind")]
+
+VisitOutcome = Literal["converted", "left", "bounced"]
+
+
+class VisitStep(Model):
+    viewport: int
+    """Index of the viewport tile, 0 = above the fold."""
+    action: VisitAction
+    monologue: str
+    p_convert: Unit
+
+
+class VisitResult(Model):
+    persona_id: str
+    steps: list[VisitStep]
+    outcome: VisitOutcome
+    """bounced = left on the first viewport; converted = clicked a call to action."""
+    fixations: list[Fixation]
+
+
+class CrowdHero(Model):
+    t: Literal["crowd.hero"] = "crowd.hero"
+    persona: Persona
+    scanpath: list[Fixation]
+
+
+class CrowdVisit(Model):
+    t: Literal["crowd.visit"] = "crowd.visit"
+    i: int
+    avatar: str
+    segment: str
+    fixations: list[Fixation]
+    outcome: VisitOutcome
