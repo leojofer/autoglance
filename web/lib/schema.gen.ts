@@ -9,6 +9,10 @@
 export interface Schema {
   envelope?: Envelope;
   pageTree?: PageTree;
+  crowdHero?: CrowdHero;
+  crowdVisit?: CrowdVisit;
+  audienceGuess?: AudienceGuess;
+  visitResult?: VisitResult;
 }
 /**
  * One line of the event log. `seq` is the SSE id.
@@ -240,6 +244,175 @@ export interface StyleRefs {
   background: string | null;
   typography: string | null;
   radius: string | null;
+}
+/**
+ * This interface was referenced by `Schema`'s JSON-Schema
+ * via the `definition` "CrowdHero".
+ */
+export interface CrowdHero {
+  t: "crowd.hero";
+  persona: Persona;
+  scanpath: Fixation[];
+}
+/**
+ * This interface was referenced by `Schema`'s JSON-Schema
+ * via the `definition` "Persona".
+ */
+export interface Persona {
+  id: string;
+  seed: number;
+  segment: string;
+  context: PersonaContext;
+  behaviour: Behaviour;
+  knobs: Knobs;
+  name: string;
+  bio: string;
+  avatar: string;
+}
+/**
+ * This interface was referenced by `Schema`'s JSON-Schema
+ * via the `definition` "PersonaContext".
+ */
+export interface PersonaContext {
+  age_band: "18-24" | "25-34" | "35-44" | "45-54" | "55-64" | "65+";
+  device: "desktop" | "mobile";
+  viewport: Size;
+  connection: "slow" | "average" | "fast";
+}
+/**
+ * This interface was referenced by `Schema`'s JSON-Schema
+ * via the `definition` "Behaviour".
+ */
+export interface Behaviour {
+  intent_stage: "unaware" | "problem_aware" | "comparing" | "ready";
+  patience_s: number;
+  reading_style: "scanner" | "reader";
+  familiarity: number;
+  price_sensitivity: number;
+  trust_threshold: number;
+  propensity: number;
+}
+/**
+ * Simulation inputs derived from the traits. See ARCHITECTURE.md, Personas step 3.
+ *
+ * This interface was referenced by `Schema`'s JSON-Schema
+ * via the `definition` "Knobs".
+ */
+export interface Knobs {
+  step_budget: number;
+  scanpath_len: number;
+  dwell_text: number;
+  dwell_image: number;
+  prior_convert: number;
+  needs_to_see: string[];
+  legibility_penalty: number;
+}
+/**
+ * This interface was referenced by `Schema`'s JSON-Schema
+ * via the `definition` "Fixation".
+ */
+export interface Fixation {
+  x: number;
+  y: number;
+  duration_ms: number;
+}
+/**
+ * This interface was referenced by `Schema`'s JSON-Schema
+ * via the `definition` "CrowdVisit".
+ */
+export interface CrowdVisit {
+  t: "crowd.visit";
+  i: number;
+  avatar: string;
+  segment: string;
+  fixations: Fixation[];
+  outcome: "converted" | "left" | "bounced";
+}
+/**
+ * This interface was referenced by `Schema`'s JSON-Schema
+ * via the `definition` "AudienceGuess".
+ */
+export interface AudienceGuess {
+  category: string;
+  market: "b2b" | "b2c";
+  price_point: "free" | "low" | "mid" | "high";
+  language: string;
+  country: string;
+  /**
+   * @minItems 3
+   * @maxItems 6
+   */
+  segments:
+    | [Segment, Segment, Segment]
+    | [Segment, Segment, Segment, Segment]
+    | [Segment, Segment, Segment, Segment, Segment]
+    | [Segment, Segment, Segment, Segment, Segment, Segment];
+}
+/**
+ * This interface was referenced by `Schema`'s JSON-Schema
+ * via the `definition` "Segment".
+ */
+export interface Segment {
+  name: string;
+  weight: number;
+  intent_stage: "unaware" | "problem_aware" | "comparing" | "ready";
+  patience_s: Range;
+  scanner_share: number;
+  familiarity: number;
+  price_sensitivity: number;
+  trust_threshold: number;
+  base_propensity: number;
+}
+/**
+ * This interface was referenced by `Schema`'s JSON-Schema
+ * via the `definition` "Range".
+ */
+export interface Range {
+  lo: number;
+  hi: number;
+}
+/**
+ * This interface was referenced by `Schema`'s JSON-Schema
+ * via the `definition` "VisitResult".
+ */
+export interface VisitResult {
+  persona_id: string;
+  steps: VisitStep[];
+  outcome: "converted" | "left" | "bounced";
+  fixations: Fixation[];
+}
+/**
+ * This interface was referenced by `Schema`'s JSON-Schema
+ * via the `definition` "VisitStep".
+ */
+export interface VisitStep {
+  viewport: number;
+  action: ScrollAction | ClickAction | LeaveAction;
+  monologue: string;
+  p_convert: number;
+}
+/**
+ * This interface was referenced by `Schema`'s JSON-Schema
+ * via the `definition` "ScrollAction".
+ */
+export interface ScrollAction {
+  kind: "scroll";
+}
+/**
+ * This interface was referenced by `Schema`'s JSON-Schema
+ * via the `definition` "ClickAction".
+ */
+export interface ClickAction {
+  kind: "click";
+  node_id: string;
+}
+/**
+ * This interface was referenced by `Schema`'s JSON-Schema
+ * via the `definition` "LeaveAction".
+ */
+export interface LeaveAction {
+  kind: "leave";
+  reason: string;
 }
 /**
  * Attention over the whole page as cols × rows cells, row-major, summing to 1.

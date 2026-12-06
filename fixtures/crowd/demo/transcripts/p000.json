@@ -1,0 +1,262 @@
+{
+ "persona_id": "p000",
+ "steps": [
+  {
+   "viewport": 0,
+   "action": {
+    "kind": "click",
+    "node_id": "n5"
+   },
+   "monologue": "Okay, \"Tiago's new book Life in Perspective is OUT NOW!\" sold me.",
+   "p_convert": 0.724
+  },
+  {
+   "viewport": 1,
+   "action": {
+    "kind": "scroll"
+   },
+   "monologue": "Hm, \"How many times have you tried to remember something importan\". Let's see more.",
+   "p_convert": 0.776
+  },
+  {
+   "viewport": 2,
+   "action": {
+    "kind": "scroll"
+   },
+   "monologue": "Hm, \"Now, it’s time to acknowledge that we can’t “use our head” t\". Let's see more.",
+   "p_convert": 0.797
+  },
+  {
+   "viewport": 3,
+   "action": {
+    "kind": "click",
+    "node_id": "n103"
+   },
+   "monologue": "Okay, \"The Building a Second Brain system helps you harness the ful\" sold me.",
+   "p_convert": 0.848
+  }
+ ],
+ "outcome": "converted",
+ "fixations": [
+  {
+   "x": 935.4,
+   "y": 92.5,
+   "duration_ms": 424.0
+  },
+  {
+   "x": 140.7,
+   "y": 148.7,
+   "duration_ms": 395.0
+  },
+  {
+   "x": 285.2,
+   "y": 244.3,
+   "duration_ms": 245.0
+  },
+  {
+   "x": 245.6,
+   "y": 303.0,
+   "duration_ms": 329.0
+  },
+  {
+   "x": 375.3,
+   "y": 384.4,
+   "duration_ms": 417.0
+  },
+  {
+   "x": 316.0,
+   "y": 449.5,
+   "duration_ms": 573.0
+  },
+  {
+   "x": 859.3,
+   "y": 537.5,
+   "duration_ms": 225.0
+  },
+  {
+   "x": 282.5,
+   "y": 605.9,
+   "duration_ms": 363.0
+  },
+  {
+   "x": 77.1,
+   "y": 657.1,
+   "duration_ms": 356.0
+  },
+  {
+   "x": 336.3,
+   "y": 733.8,
+   "duration_ms": 273.0
+  },
+  {
+   "x": 145.6,
+   "y": 833.0,
+   "duration_ms": 487.0
+  },
+  {
+   "x": 1080.7,
+   "y": 995.7,
+   "duration_ms": 372.0
+  },
+  {
+   "x": 441.0,
+   "y": 1082.0,
+   "duration_ms": 239.0
+  },
+  {
+   "x": 558.2,
+   "y": 1155.7,
+   "duration_ms": 575.0
+  },
+  {
+   "x": 933.6,
+   "y": 1231.4,
+   "duration_ms": 547.0
+  },
+  {
+   "x": 288.1,
+   "y": 1298.3,
+   "duration_ms": 483.0
+  },
+  {
+   "x": 547.0,
+   "y": 1364.4,
+   "duration_ms": 277.0
+  },
+  {
+   "x": 984.4,
+   "y": 1417.6,
+   "duration_ms": 312.0
+  },
+  {
+   "x": 127.6,
+   "y": 1498.1,
+   "duration_ms": 286.0
+  },
+  {
+   "x": 88.8,
+   "y": 1590.3,
+   "duration_ms": 248.0
+  },
+  {
+   "x": 1166.3,
+   "y": 1653.8,
+   "duration_ms": 521.0
+  },
+  {
+   "x": 120.9,
+   "y": 1713.2,
+   "duration_ms": 412.0
+  },
+  {
+   "x": 392.5,
+   "y": 1879.4,
+   "duration_ms": 466.0
+  },
+  {
+   "x": 352.7,
+   "y": 1982.2,
+   "duration_ms": 610.0
+  },
+  {
+   "x": 753.8,
+   "y": 2041.3,
+   "duration_ms": 578.0
+  },
+  {
+   "x": 281.8,
+   "y": 2108.9,
+   "duration_ms": 379.0
+  },
+  {
+   "x": 517.9,
+   "y": 2187.8,
+   "duration_ms": 466.0
+  },
+  {
+   "x": 423.5,
+   "y": 2234.3,
+   "duration_ms": 321.0
+  },
+  {
+   "x": 557.7,
+   "y": 2344.0,
+   "duration_ms": 384.0
+  },
+  {
+   "x": 316.6,
+   "y": 2395.7,
+   "duration_ms": 342.0
+  },
+  {
+   "x": 172.8,
+   "y": 2491.6,
+   "duration_ms": 259.0
+  },
+  {
+   "x": 209.9,
+   "y": 2546.9,
+   "duration_ms": 249.0
+  },
+  {
+   "x": 152.8,
+   "y": 2626.5,
+   "duration_ms": 375.0
+  },
+  {
+   "x": 476.7,
+   "y": 2780.1,
+   "duration_ms": 224.0
+  },
+  {
+   "x": 569.9,
+   "y": 2848.4,
+   "duration_ms": 580.0
+  },
+  {
+   "x": 751.6,
+   "y": 2942.5,
+   "duration_ms": 358.0
+  },
+  {
+   "x": 1155.0,
+   "y": 3027.8,
+   "duration_ms": 435.0
+  },
+  {
+   "x": 80.0,
+   "y": 3063.3,
+   "duration_ms": 626.0
+  },
+  {
+   "x": 288.9,
+   "y": 3154.1,
+   "duration_ms": 441.0
+  },
+  {
+   "x": 1276.7,
+   "y": 3217.8,
+   "duration_ms": 363.0
+  },
+  {
+   "x": 279.6,
+   "y": 3285.4,
+   "duration_ms": 470.0
+  },
+  {
+   "x": 94.2,
+   "y": 3369.4,
+   "duration_ms": 608.0
+  },
+  {
+   "x": 920.1,
+   "y": 3428.2,
+   "duration_ms": 314.0
+  },
+  {
+   "x": 194.5,
+   "y": 3515.1,
+   "duration_ms": 538.0
+  }
+ ]
+}

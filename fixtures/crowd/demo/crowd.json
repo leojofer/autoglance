@@ -1,0 +1,3821 @@
+{
+ "seed": 0,
+ "audience": {
+  "category": "online course: Building a Second Brain",
+  "market": "b2c",
+  "price_point": "mid",
+  "language": "en",
+  "country": "US",
+  "segments": [
+   {
+    "name": "ready-to-buy fan",
+    "weight": 0.12,
+    "intent_stage": "ready",
+    "patience_s": {
+     "lo": 20.0,
+     "hi": 60.0
+    },
+    "scanner_share": 0.7,
+    "familiarity": 0.8,
+    "price_sensitivity": 0.3,
+    "trust_threshold": 0.3,
+    "base_propensity": 0.35
+   },
+   {
+    "name": "price comparer",
+    "weight": 0.3,
+    "intent_stage": "comparing",
+    "patience_s": {
+     "lo": 15.0,
+     "hi": 45.0
+    },
+    "scanner_share": 0.6,
+    "familiarity": 0.3,
+    "price_sensitivity": 0.85,
+    "trust_threshold": 0.6,
+    "base_propensity": 0.12
+   },
+   {
+    "name": "skeptical first-timer",
+    "weight": 0.38,
+    "intent_stage": "problem_aware",
+    "patience_s": {
+     "lo": 10.0,
+     "hi": 40.0
+    },
+    "scanner_share": 0.4,
+    "familiarity": 0.1,
+    "price_sensitivity": 0.6,
+    "trust_threshold": 0.85,
+    "base_propensity": 0.08
+   },
+   {
+    "name": "browsing from an ad",
+    "weight": 0.2,
+    "intent_stage": "unaware",
+    "patience_s": {
+     "lo": 4.0,
+     "hi": 15.0
+    },
+    "scanner_share": 0.9,
+    "familiarity": 0.05,
+    "price_sensitivity": 0.5,
+    "trust_threshold": 0.5,
+    "base_propensity": 0.05
+   }
+  ]
+ },
+ "hero_id": "p062",
+ "personas": [
+  {
+   "id": "p000",
+   "seed": 3531565421,
+   "segment": "ready-to-buy fan",
+   "context": {
+    "age_band": "55-64",
+    "device": "desktop",
+    "viewport": {
+     "w": 1440.0,
+     "h": 900.0
+    },
+    "connection": "slow"
+   },
+   "behaviour": {
+    "intent_stage": "ready",
+    "patience_s": 41.3,
+    "reading_style": "reader",
+    "familiarity": 0.855,
+    "price_sensitivity": 0.171,
+    "trust_threshold": 0.165,
+    "propensity": 0.395
+   },
+   "knobs": {
+    "step_budget": 7,
+    "scanpath_len": 11,
+    "dwell_text": 1.4,
+    "dwell_image": 0.8,
+    "prior_convert": 0.7110000000000001,
+    "needs_to_see": [],
+    "legibility_penalty": 0.3
+   },
+   "name": "Nia",
+   "bio": "55-64, on desktop. A ready-to-buy fan who reads every word.",
+   "avatar": "👨‍🦳"
+  },
+  {
+   "id": "p001",
+   "seed": 658000255,
+   "segment": "ready-to-buy fan",
+   "context": {
+    "age_band": "18-24",
+    "device": "desktop",
+    "viewport": {
+     "w": 1440.0,
+     "h": 900.0
+    },
+    "connection": "slow"
+   },
+   "behaviour": {
+    "intent_stage": "ready",
+    "patience_s": 52.2,
+    "reading_style": "scanner",
+    "familiarity": 0.863,
+    "price_sensitivity": 0.18,
+    "trust_threshold": 0.36,
+    "propensity": 0.332
+   },
+   "knobs": {
+    "step_budget": 9,
+    "scanpath_len": 12,
+    "dwell_text": 0.6,
+    "dwell_image": 1.3,
+    "prior_convert": 0.5976,
+    "needs_to_see": [],
+    "legibility_penalty": 0.0
+   },
+   "name": "Dana",
+   "bio": "18-24, on desktop. A ready-to-buy fan who skims.",
+   "avatar": "🧑"
+  },
+  {
+   "id": "p002",
+   "seed": 38012385,
+   "segment": "ready-to-buy fan",
+   "context": {
+    "age_band": "25-34",
+    "device": "mobile",
+    "viewport": {
+     "w": 390.0,
+     "h": 844.0
+    },
+    "connection": "slow"
+   },
+   "behaviour": {
+    "intent_stage": "ready",
+    "patience_s": 48.0,
+    "reading_style": "reader",
+    "familiarity": 0.815,
+    "price_sensitivity": 0.469,
+    "trust_threshold": 0.223,
+    "propensity": 0.311
+   },
+   "knobs": {
+    "step_budget": 8,
+    "scanpath_len": 12,
+    "dwell_text": 1.4,
+    "dwell_image": 0.8,
+    "prior_convert": 0.5598,
+    "needs_to_see": [],
+    "legibility_penalty": 0.0
+   },
+   "name": "Farah",
+   "bio": "25-34, on mobile. A ready-to-buy fan who reads every word.",
+   "avatar": "🧑"
+  },
+  {
+   "id": "p003",
+   "seed": 3197143759,
+   "segment": "ready-to-buy fan",
+   "context": {
+    "age_band": "25-34",
+    "device": "mobile",
+    "viewport": {
+     "w": 390.0,
+     "h": 844.0
+    },
+    "connection": "fast"
+   },
+   "behaviour": {
+    "intent_stage": "ready",
+    "patience_s": 37.2,
+    "reading_style": "scanner",
+    "familiarity": 0.918,
+    "price_sensitivity": 0.406,
+    "trust_threshold": 0.19,
+    "propensity": 0.381
+   },
+   "knobs": {
+    "step_budget": 6,
+    "scanpath_len": 10,
+    "dwell_text": 0.6,
+    "dwell_image": 1.3,
+    "prior_convert": 0.6858000000000001,
+    "needs_to_see": [],
+    "legibility_penalty": 0.0
+   },
+   "name": "Farah",
+   "bio": "25-34, on mobile. A ready-to-buy fan who skims.",
+   "avatar": "🧑"
+  },
+  {
+   "id": "p004",
+   "seed": 769733805,
+   "segment": "ready-to-buy fan",
+   "context": {
+    "age_band": "25-34",
+    "device": "desktop",
+    "viewport": {
+     "w": 1440.0,
+     "h": 900.0
+    },
+    "connection": "fast"
+   },
+   "behaviour": {
+    "intent_stage": "ready",
+    "patience_s": 31.6,
+    "reading_style": "reader",
+    "familiarity": 0.79,
+    "price_sensitivity": 0.086,
+    "trust_threshold": 0.178,
+    "propensity": 0.324
+   },
+   "knobs": {
+    "step_budget": 5,
+    "scanpath_len": 9,
+    "dwell_text": 1.4,
+    "dwell_image": 0.8,
+    "prior_convert": 0.5832,
+    "needs_to_see": [],
+    "legibility_penalty": 0.0
+   },
+   "name": "Ben",
+   "bio": "25-34, on desktop. A ready-to-buy fan who reads every word.",
+   "avatar": "🧑"
+  },
+  {
+   "id": "p005",
+   "seed": 1532290213,
+   "segment": "ready-to-buy fan",
+   "context": {
+    "age_band": "45-54",
+    "device": "desktop",
+    "viewport": {
+     "w": 1440.0,
+     "h": 900.0
+    },
+    "connection": "fast"
+   },
+   "behaviour": {
+    "intent_stage": "ready",
+    "patience_s": 50.8,
+    "reading_style": "scanner",
+    "familiarity": 0.763,
+    "price_sensitivity": 0.265,
+    "trust_threshold": 0.228,
+    "propensity": 0.252
+   },
+   "knobs": {
+    "step_budget": 8,
+    "scanpath_len": 12,
+    "dwell_text": 0.6,
+    "dwell_image": 1.3,
+    "prior_convert": 0.4536,
+    "needs_to_see": [],
+    "legibility_penalty": 0.15
+   },
+   "name": "Nia",
+   "bio": "45-54, on desktop. A ready-to-buy fan who skims.",
+   "avatar": "🧔‍♂️"
+  },
+  {
+   "id": "p006",
+   "seed": 3508194401,
+   "segment": "ready-to-buy fan",
+   "context": {
+    "age_band": "25-34",
+    "device": "desktop",
+    "viewport": {
+     "w": 1440.0,
+     "h": 900.0
+    },
+    "connection": "fast"
+   },
+   "behaviour": {
+    "intent_stage": "ready",
+    "patience_s": 51.7,
+    "reading_style": "reader",
+    "familiarity": 0.574,
+    "price_sensitivity": 0.295,
+    "trust_threshold": 0.351,
+    "propensity": 0.247
+   },
+   "knobs": {
+    "step_budget": 9,
+    "scanpath_len": 12,
+    "dwell_text": 1.4,
+    "dwell_image": 0.8,
+    "prior_convert": 0.4446,
+    "needs_to_see": [],
+    "legibility_penalty": 0.0
+   },
+   "name": "Farah",
+   "bio": "25-34, on desktop. A ready-to-buy fan who reads every word.",
+   "avatar": "🧑"
+  },
+  {
+   "id": "p007",
+   "seed": 18156089,
+   "segment": "ready-to-buy fan",
+   "context": {
+    "age_band": "35-44",
+    "device": "desktop",
+    "viewport": {
+     "w": 1440.0,
+     "h": 900.0
+    },
+    "connection": "average"
+   },
+   "behaviour": {
+    "intent_stage": "ready",
+    "patience_s": 38.3,
+    "reading_style": "reader",
+    "familiarity": 0.891,
+    "price_sensitivity": 0.28,
+    "trust_threshold": 0.267,
+    "propensity": 0.309
+   },
+   "knobs": {
+    "step_budget": 6,
+    "scanpath_len": 11,
+    "dwell_text": 1.4,
+    "dwell_image": 0.8,
+    "prior_convert": 0.5562,
+    "needs_to_see": [],
+    "legibility_penalty": 0.0
+   },
+   "name": "Hana",
+   "bio": "35-44, on desktop. A ready-to-buy fan who reads every word.",
+   "avatar": "🧔"
+  },
+  {
+   "id": "p008",
+   "seed": 2815764431,
+   "segment": "ready-to-buy fan",
+   "context": {
+    "age_band": "55-64",
+    "device": "desktop",
+    "viewport": {
+     "w": 1440.0,
+     "h": 900.0
+    },
+    "connection": "slow"
+   },
+   "behaviour": {
+    "intent_stage": "ready",
+    "patience_s": 34.5,
+    "reading_style": "reader",
+    "familiarity": 0.774,
+    "price_sensitivity": 0.258,
+    "trust_threshold": 0.275,
+    "propensity": 0.375
+   },
+   "knobs": {
+    "step_budget": 6,
+    "scanpath_len": 10,
+    "dwell_text": 1.4,
+    "dwell_image": 0.8,
+    "prior_convert": 0.675,
+    "needs_to_see": [],
+    "legibility_penalty": 0.3
+   },
+   "name": "Lena",
+   "bio": "55-64, on desktop. A ready-to-buy fan who reads every word.",
+   "avatar": "👨‍🦳"
+  },
+  {
+   "id": "p009",
+   "seed": 3064751120,
+   "segment": "ready-to-buy fan",
+   "context": {
+    "age_band": "25-34",
+    "device": "desktop",
+    "viewport": {
+     "w": 1440.0,
+     "h": 900.0
+    },
+    "connection": "average"
+   },
+   "behaviour": {
+    "intent_stage": "ready",
+    "patience_s": 37.8,
+    "reading_style": "scanner",
+    "familiarity": 0.812,
+    "price_sensitivity": 0.21,
+    "trust_threshold": 0.245,
+    "propensity": 0.355
+   },
+   "knobs": {
+    "step_budget": 6,
+    "scanpath_len": 11,
+    "dwell_text": 0.6,
+    "dwell_image": 1.3,
+    "prior_convert": 0.639,
+    "needs_to_see": [],
+    "legibility_penalty": 0.0
+   },
+   "name": "Eli",
+   "bio": "25-34, on desktop. A ready-to-buy fan who skims.",
+   "avatar": "🧑"
+  },
+  {
+   "id": "p010",
+   "seed": 3497871420,
+   "segment": "ready-to-buy fan",
+   "context": {
+    "age_band": "65+",
+    "device": "desktop",
+    "viewport": {
+     "w": 1440.0,
+     "h": 900.0
+    },
+    "connection": "average"
+   },
+   "behaviour": {
+    "intent_stage": "ready",
+    "patience_s": 59.0,
+    "reading_style": "reader",
+    "familiarity": 0.808,
+    "price_sensitivity": 0.291,
+    "trust_threshold": 0.272,
+    "propensity": 0.32
+   },
+   "knobs": {
+    "step_budget": 10,
+    "scanpath_len": 12,
+    "dwell_text": 1.4,
+    "dwell_image": 0.8,
+    "prior_convert": 0.5760000000000001,
+    "needs_to_see": [],
+    "legibility_penalty": 0.5
+   },
+   "name": "Ivo",
+   "bio": "65+, on desktop. A ready-to-buy fan who reads every word.",
+   "avatar": "👴"
+  },
+  {
+   "id": "p011",
+   "seed": 2044771739,
+   "segment": "ready-to-buy fan",
+   "context": {
+    "age_band": "25-34",
+    "device": "desktop",
+    "viewport": {
+     "w": 1440.0,
+     "h": 900.0
+    },
+    "connection": "fast"
+   },
+   "behaviour": {
+    "intent_stage": "ready",
+    "patience_s": 55.6,
+    "reading_style": "scanner",
+    "familiarity": 0.838,
+    "price_sensitivity": 0.301,
+    "trust_threshold": 0.247,
+    "propensity": 0.378
+   },
+   "knobs": {
+    "step_budget": 9,
+    "scanpath_len": 12,
+    "dwell_text": 0.6,
+    "dwell_image": 1.3,
+    "prior_convert": 0.6804,
+    "needs_to_see": [],
+    "legibility_penalty": 0.0
+   },
+   "name": "Dana",
+   "bio": "25-34, on desktop. A ready-to-buy fan who skims.",
+   "avatar": "🧑"
+  },
+  {
+   "id": "p012",
+   "seed": 2506977488,
+   "segment": "ready-to-buy fan",
+   "context": {
+    "age_band": "25-34",
+    "device": "mobile",
+    "viewport": {
+     "w": 390.0,
+     "h": 844.0
+    },
+    "connection": "fast"
+   },
+   "behaviour": {
+    "intent_stage": "ready",
+    "patience_s": 55.4,
+    "reading_style": "scanner",
+    "familiarity": 0.639,
+    "price_sensitivity": 0.184,
+    "trust_threshold": 0.267,
+    "propensity": 0.4
+   },
+   "knobs": {
+    "step_budget": 9,
+    "scanpath_len": 12,
+    "dwell_text": 0.6,
+    "dwell_image": 1.3,
+    "prior_convert": 0.7200000000000001,
+    "needs_to_see": [],
+    "legibility_penalty": 0.0
+   },
+   "name": "Ivo",
+   "bio": "25-34, on mobile. A ready-to-buy fan who skims.",
+   "avatar": "🧑"
+  },
+  {
+   "id": "p013",
+   "seed": 917898109,
+   "segment": "price comparer",
+   "context": {
+    "age_band": "65+",
+    "device": "mobile",
+    "viewport": {
+     "w": 390.0,
+     "h": 844.0
+    },
+    "connection": "fast"
+   },
+   "behaviour": {
+    "intent_stage": "comparing",
+    "patience_s": 19.5,
+    "reading_style": "scanner",
+    "familiarity": 0.491,
+    "price_sensitivity": 0.885,
+    "trust_threshold": 0.523,
+    "propensity": 0.158
+   },
+   "knobs": {
+    "step_budget": 3,
+    "scanpath_len": 7,
+    "dwell_text": 0.6,
+    "dwell_image": 1.3,
+    "prior_convert": 0.158,
+    "needs_to_see": [
+     "a clear price",
+     "proof it is worth the money"
+    ],
+    "legibility_penalty": 0.5
+   },
+   "name": "Jun",
+   "bio": "65+, on mobile. A price comparer who skims.",
+   "avatar": "👴"
+  },
+  {
+   "id": "p014",
+   "seed": 3078690271,
+   "segment": "price comparer",
+   "context": {
+    "age_band": "55-64",
+    "device": "mobile",
+    "viewport": {
+     "w": 390.0,
+     "h": 844.0
+    },
+    "connection": "fast"
+   },
+   "behaviour": {
+    "intent_stage": "comparing",
+    "patience_s": 34.1,
+    "reading_style": "scanner",
+    "familiarity": 0.269,
+    "price_sensitivity": 0.81,
+    "trust_threshold": 0.534,
+    "propensity": 0.185
+   },
+   "knobs": {
+    "step_budget": 6,
+    "scanpath_len": 10,
+    "dwell_text": 0.6,
+    "dwell_image": 1.3,
+    "prior_convert": 0.185,
+    "needs_to_see": [
+     "a clear price",
+     "proof it is worth the money"
+    ],
+    "legibility_penalty": 0.3
+   },
+   "name": "Nia",
+   "bio": "55-64, on mobile. A price comparer who skims.",
+   "avatar": "👨‍🦲"
+  },
+  {
+   "id": "p015",
+   "seed": 2878884396,
+   "segment": "price comparer",
+   "context": {
+    "age_band": "25-34",
+    "device": "desktop",
+    "viewport": {
+     "w": 1440.0,
+     "h": 900.0
+    },
+    "connection": "fast"
+   },
+   "behaviour": {
+    "intent_stage": "comparing",
+    "patience_s": 26.1,
+    "reading_style": "reader",
+    "familiarity": 0.331,
+    "price_sensitivity": 0.805,
+    "trust_threshold": 0.662,
+    "propensity": 0.118
+   },
+   "knobs": {
+    "step_budget": 4,
+    "scanpath_len": 8,
+    "dwell_text": 1.4,
+    "dwell_image": 0.8,
+    "prior_convert": 0.118,
+    "needs_to_see": [
+     "testimonials or reviews from people like them",
+     "a clear price",
+     "proof it is worth the money"
+    ],
+    "legibility_penalty": 0.0
+   },
+   "name": "Kai",
+   "bio": "25-34, on desktop. A price comparer who reads every word.",
+   "avatar": "👨"
+  },
+  {
+   "id": "p016",
+   "seed": 4060697747,
+   "segment": "price comparer",
+   "context": {
+    "age_band": "55-64",
+    "device": "mobile",
+    "viewport": {
+     "w": 390.0,
+     "h": 844.0
+    },
+    "connection": "average"
+   },
+   "behaviour": {
+    "intent_stage": "comparing",
+    "patience_s": 43.3,
+    "reading_style": "scanner",
+    "familiarity": 0.158,
+    "price_sensitivity": 0.971,
+    "trust_threshold": 0.577,
+    "propensity": 0.136
+   },
+   "knobs": {
+    "step_budget": 7,
+    "scanpath_len": 12,
+    "dwell_text": 0.6,
+    "dwell_image": 1.3,
+    "prior_convert": 0.136,
+    "needs_to_see": [
+     "a clear price",
+     "proof it is worth the money"
+    ],
+    "legibility_penalty": 0.3
+   },
+   "name": "Ben",
+   "bio": "55-64, on mobile. A price comparer who skims.",
+   "avatar": "👨‍🦲"
+  },
+  {
+   "id": "p017",
+   "seed": 3301126929,
+   "segment": "price comparer",
+   "context": {
+    "age_band": "55-64",
+    "device": "mobile",
+    "viewport": {
+     "w": 390.0,
+     "h": 844.0
+    },
+    "connection": "fast"
+   },
+   "behaviour": {
+    "intent_stage": "comparing",
+    "patience_s": 17.2,
+    "reading_style": "reader",
+    "familiarity": 0.199,
+    "price_sensitivity": 0.833,
+    "trust_threshold": 0.607,
+    "propensity": 0.18
+   },
+   "knobs": {
+    "step_budget": 3,
+    "scanpath_len": 6,
+    "dwell_text": 1.4,
+    "dwell_image": 0.8,
+    "prior_convert": 0.18,
+    "needs_to_see": [
+     "testimonials or reviews from people like them",
+     "a clear price",
+     "proof it is worth the money"
+    ],
+    "legibility_penalty": 0.3
+   },
+   "name": "Jun",
+   "bio": "55-64, on mobile. A price comparer who reads every word.",
+   "avatar": "👨‍🦲"
+  },
+  {
+   "id": "p018",
+   "seed": 3088321107,
+   "segment": "price comparer",
+   "context": {
+    "age_band": "35-44",
+    "device": "mobile",
+    "viewport": {
+     "w": 390.0,
+     "h": 844.0
+    },
+    "connection": "fast"
+   },
+   "behaviour": {
+    "intent_stage": "comparing",
+    "patience_s": 28.8,
+    "reading_style": "scanner",
+    "familiarity": 0.22,
+    "price_sensitivity": 0.899,
+    "trust_threshold": 0.737,
+    "propensity": 0.017
+   },
+   "knobs": {
+    "step_budget": 5,
+    "scanpath_len": 9,
+    "dwell_text": 0.6,
+    "dwell_image": 1.3,
+    "prior_convert": 0.017,
+    "needs_to_see": [
+     "testimonials or reviews from people like them",
+     "a clear price",
+     "proof it is worth the money"
+    ],
+    "legibility_penalty": 0.0
+   },
+   "name": "Lena",
+   "bio": "35-44, on mobile. A price comparer who skims.",
+   "avatar": "👨"
+  },
+  {
+   "id": "p019",
+   "seed": 1703177865,
+   "segment": "price comparer",
+   "context": {
+    "age_band": "55-64",
+    "device": "desktop",
+    "viewport": {
+     "w": 1440.0,
+     "h": 900.0
+    },
+    "connection": "average"
+   },
+   "behaviour": {
+    "intent_stage": "comparing",
+    "patience_s": 16.4,
+    "reading_style": "reader",
+    "familiarity": 0.265,
+    "price_sensitivity": 0.967,
+    "trust_threshold": 0.563,
+    "propensity": 0.146
+   },
+   "knobs": {
+    "step_budget": 3,
+    "scanpath_len": 6,
+    "dwell_text": 1.4,
+    "dwell_image": 0.8,
+    "prior_convert": 0.146,
+    "needs_to_see": [
+     "a clear price",
+     "proof it is worth the money"
+    ],
+    "legibility_penalty": 0.3
+   },
+   "name": "Lena",
+   "bio": "55-64, on desktop. A price comparer who reads every word.",
+   "avatar": "👨‍🦲"
+  },
+  {
+   "id": "p020",
+   "seed": 736762341,
+   "segment": "price comparer",
+   "context": {
+    "age_band": "65+",
+    "device": "desktop",
+    "viewport": {
+     "w": 1440.0,
+     "h": 900.0
+    },
+    "connection": "fast"
+   },
+   "behaviour": {
+    "intent_stage": "comparing",
+    "patience_s": 23.5,
+    "reading_style": "reader",
+    "familiarity": 0.163,
+    "price_sensitivity": 0.855,
+    "trust_threshold": 0.597,
+    "propensity": 0.174
+   },
+   "knobs": {
+    "step_budget": 4,
+    "scanpath_len": 8,
+    "dwell_text": 1.4,
+    "dwell_image": 0.8,
+    "prior_convert": 0.174,
+    "needs_to_see": [
+     "a clear price",
+     "proof it is worth the money"
+    ],
+    "legibility_penalty": 0.5
+   },
+   "name": "Hana",
+   "bio": "65+, on desktop. A price comparer who reads every word.",
+   "avatar": "👴"
+  },
+  {
+   "id": "p021",
+   "seed": 3803983189,
+   "segment": "price comparer",
+   "context": {
+    "age_band": "45-54",
+    "device": "mobile",
+    "viewport": {
+     "w": 390.0,
+     "h": 844.0
+    },
+    "connection": "slow"
+   },
+   "behaviour": {
+    "intent_stage": "comparing",
+    "patience_s": 24.6,
+    "reading_style": "scanner",
+    "familiarity": 0.342,
+    "price_sensitivity": 0.802,
+    "trust_threshold": 0.667,
+    "propensity": 0.064
+   },
+   "knobs": {
+    "step_budget": 4,
+    "scanpath_len": 8,
+    "dwell_text": 0.6,
+    "dwell_image": 1.3,
+    "prior_convert": 0.064,
+    "needs_to_see": [
+     "testimonials or reviews from people like them",
+     "a clear price",
+     "proof it is worth the money"
+    ],
+    "legibility_penalty": 0.15
+   },
+   "name": "Nia",
+   "bio": "45-54, on mobile. A price comparer who skims.",
+   "avatar": "👨‍🦳"
+  },
+  {
+   "id": "p022",
+   "seed": 1774564581,
+   "segment": "price comparer",
+   "context": {
+    "age_band": "65+",
+    "device": "desktop",
+    "viewport": {
+     "w": 1440.0,
+     "h": 900.0
+    },
+    "connection": "average"
+   },
+   "behaviour": {
+    "intent_stage": "comparing",
+    "patience_s": 35.6,
+    "reading_style": "scanner",
+    "familiarity": 0.24,
+    "price_sensitivity": 0.87,
+    "trust_threshold": 0.703,
+    "propensity": 0.102
+   },
+   "knobs": {
+    "step_budget": 6,
+    "scanpath_len": 10,
+    "dwell_text": 0.6,
+    "dwell_image": 1.3,
+    "prior_convert": 0.102,
+    "needs_to_see": [
+     "testimonials or reviews from people like them",
+     "a clear price",
+     "proof it is worth the money"
+    ],
+    "legibility_penalty": 0.5
+   },
+   "name": "Nia",
+   "bio": "65+, on desktop. A price comparer who skims.",
+   "avatar": "👴"
+  },
+  {
+   "id": "p023",
+   "seed": 3857112123,
+   "segment": "price comparer",
+   "context": {
+    "age_band": "45-54",
+    "device": "desktop",
+    "viewport": {
+     "w": 1440.0,
+     "h": 900.0
+    },
+    "connection": "average"
+   },
+   "behaviour": {
+    "intent_stage": "comparing",
+    "patience_s": 42.0,
+    "reading_style": "scanner",
+    "familiarity": 0.236,
+    "price_sensitivity": 0.985,
+    "trust_threshold": 0.452,
+    "propensity": 0.044
+   },
+   "knobs": {
+    "step_budget": 7,
+    "scanpath_len": 11,
+    "dwell_text": 0.6,
+    "dwell_image": 1.3,
+    "prior_convert": 0.044,
+    "needs_to_see": [
+     "a clear price",
+     "proof it is worth the money"
+    ],
+    "legibility_penalty": 0.15
+   },
+   "name": "Lena",
+   "bio": "45-54, on desktop. A price comparer who skims.",
+   "avatar": "👨‍🦳"
+  },
+  {
+   "id": "p024",
+   "seed": 2393375907,
+   "segment": "price comparer",
+   "context": {
+    "age_band": "55-64",
+    "device": "desktop",
+    "viewport": {
+     "w": 1440.0,
+     "h": 900.0
+    },
+    "connection": "average"
+   },
+   "behaviour": {
+    "intent_stage": "comparing",
+    "patience_s": 25.7,
+    "reading_style": "reader",
+    "familiarity": 0.383,
+    "price_sensitivity": 0.716,
+    "trust_threshold": 0.666,
+    "propensity": 0.042
+   },
+   "knobs": {
+    "step_budget": 4,
+    "scanpath_len": 8,
+    "dwell_text": 1.4,
+    "dwell_image": 0.8,
+    "prior_convert": 0.042,
+    "needs_to_see": [
+     "testimonials or reviews from people like them",
+     "a clear price"
+    ],
+    "legibility_penalty": 0.3
+   },
+   "name": "Nia",
+   "bio": "55-64, on desktop. A price comparer who reads every word.",
+   "avatar": "👨‍🦲"
+  },
+  {
+   "id": "p025",
+   "seed": 1366120505,
+   "segment": "price comparer",
+   "context": {
+    "age_band": "55-64",
+    "device": "desktop",
+    "viewport": {
+     "w": 1440.0,
+     "h": 900.0
+    },
+    "connection": "average"
+   },
+   "behaviour": {
+    "intent_stage": "comparing",
+    "patience_s": 16.3,
+    "reading_style": "scanner",
+    "familiarity": 0.369,
+    "price_sensitivity": 0.836,
+    "trust_threshold": 0.645,
+    "propensity": 0.108
+   },
+   "knobs": {
+    "step_budget": 3,
+    "scanpath_len": 6,
+    "dwell_text": 0.6,
+    "dwell_image": 1.3,
+    "prior_convert": 0.108,
+    "needs_to_see": [
+     "testimonials or reviews from people like them",
+     "a clear price",
+     "proof it is worth the money"
+    ],
+    "legibility_penalty": 0.3
+   },
+   "name": "Ben",
+   "bio": "55-64, on desktop. A price comparer who skims.",
+   "avatar": "👨‍🦲"
+  },
+  {
+   "id": "p026",
+   "seed": 416183865,
+   "segment": "price comparer",
+   "context": {
+    "age_band": "35-44",
+    "device": "desktop",
+    "viewport": {
+     "w": 1440.0,
+     "h": 900.0
+    },
+    "connection": "fast"
+   },
+   "behaviour": {
+    "intent_stage": "comparing",
+    "patience_s": 26.4,
+    "reading_style": "reader",
+    "familiarity": 0.278,
+    "price_sensitivity": 0.869,
+    "trust_threshold": 0.57,
+    "propensity": 0.093
+   },
+   "knobs": {
+    "step_budget": 4,
+    "scanpath_len": 8,
+    "dwell_text": 1.4,
+    "dwell_image": 0.8,
+    "prior_convert": 0.093,
+    "needs_to_see": [
+     "a clear price",
+     "proof it is worth the money"
+    ],
+    "legibility_penalty": 0.0
+   },
+   "name": "Nia",
+   "bio": "35-44, on desktop. A price comparer who reads every word.",
+   "avatar": "👨"
+  },
+  {
+   "id": "p027",
+   "seed": 628195354,
+   "segment": "price comparer",
+   "context": {
+    "age_band": "55-64",
+    "device": "mobile",
+    "viewport": {
+     "w": 390.0,
+     "h": 844.0
+    },
+    "connection": "average"
+   },
+   "behaviour": {
+    "intent_stage": "comparing",
+    "patience_s": 26.9,
+    "reading_style": "reader",
+    "familiarity": 0.391,
+    "price_sensitivity": 0.974,
+    "trust_threshold": 0.583,
+    "propensity": 0.089
+   },
+   "knobs": {
+    "step_budget": 4,
+    "scanpath_len": 8,
+    "dwell_text": 1.4,
+    "dwell_image": 0.8,
+    "prior_convert": 0.089,
+    "needs_to_see": [
+     "a clear price",
+     "proof it is worth the money"
+    ],
+    "legibility_penalty": 0.3
+   },
+   "name": "Kai",
+   "bio": "55-64, on mobile. A price comparer who reads every word.",
+   "avatar": "👨‍🦲"
+  },
+  {
+   "id": "p028",
+   "seed": 2198659696,
+   "segment": "price comparer",
+   "context": {
+    "age_band": "65+",
+    "device": "mobile",
+    "viewport": {
+     "w": 390.0,
+     "h": 844.0
+    },
+    "connection": "fast"
+   },
+   "behaviour": {
+    "intent_stage": "comparing",
+    "patience_s": 40.0,
+    "reading_style": "reader",
+    "familiarity": 0.29,
+    "price_sensitivity": 0.852,
+    "trust_threshold": 0.562,
+    "propensity": 0.091
+   },
+   "knobs": {
+    "step_budget": 7,
+    "scanpath_len": 11,
+    "dwell_text": 1.4,
+    "dwell_image": 0.8,
+    "prior_convert": 0.091,
+    "needs_to_see": [
+     "a clear price",
+     "proof it is worth the money"
+    ],
+    "legibility_penalty": 0.5
+   },
+   "name": "Chen",
+   "bio": "65+, on mobile. A price comparer who reads every word.",
+   "avatar": "👴"
+  },
+  {
+   "id": "p029",
+   "seed": 3756959153,
+   "segment": "price comparer",
+   "context": {
+    "age_band": "55-64",
+    "device": "mobile",
+    "viewport": {
+     "w": 390.0,
+     "h": 844.0
+    },
+    "connection": "average"
+   },
+   "behaviour": {
+    "intent_stage": "comparing",
+    "patience_s": 26.1,
+    "reading_style": "scanner",
+    "familiarity": 0.315,
+    "price_sensitivity": 0.765,
+    "trust_threshold": 0.385,
+    "propensity": 0.123
+   },
+   "knobs": {
+    "step_budget": 4,
+    "scanpath_len": 8,
+    "dwell_text": 0.6,
+    "dwell_image": 1.3,
+    "prior_convert": 0.123,
+    "needs_to_see": [
+     "a clear price",
+     "proof it is worth the money"
+    ],
+    "legibility_penalty": 0.3
+   },
+   "name": "Dana",
+   "bio": "55-64, on mobile. A price comparer who skims.",
+   "avatar": "👨‍🦲"
+  },
+  {
+   "id": "p030",
+   "seed": 4241988887,
+   "segment": "price comparer",
+   "context": {
+    "age_band": "45-54",
+    "device": "mobile",
+    "viewport": {
+     "w": 390.0,
+     "h": 844.0
+    },
+    "connection": "average"
+   },
+   "behaviour": {
+    "intent_stage": "comparing",
+    "patience_s": 26.9,
+    "reading_style": "scanner",
+    "familiarity": 0.225,
+    "price_sensitivity": 0.758,
+    "trust_threshold": 0.591,
+    "propensity": 0.176
+   },
+   "knobs": {
+    "step_budget": 4,
+    "scanpath_len": 8,
+    "dwell_text": 0.6,
+    "dwell_image": 1.3,
+    "prior_convert": 0.176,
+    "needs_to_see": [
+     "a clear price",
+     "proof it is worth the money"
+    ],
+    "legibility_penalty": 0.15
+   },
+   "name": "Dana",
+   "bio": "45-54, on mobile. A price comparer who skims.",
+   "avatar": "👨‍🦳"
+  },
+  {
+   "id": "p031",
+   "seed": 2389234596,
+   "segment": "price comparer",
+   "context": {
+    "age_band": "35-44",
+    "device": "desktop",
+    "viewport": {
+     "w": 1440.0,
+     "h": 900.0
+    },
+    "connection": "fast"
+   },
+   "behaviour": {
+    "intent_stage": "comparing",
+    "patience_s": 33.0,
+    "reading_style": "reader",
+    "familiarity": 0.306,
+    "price_sensitivity": 0.786,
+    "trust_threshold": 0.726,
+    "propensity": 0.041
+   },
+   "knobs": {
+    "step_budget": 6,
+    "scanpath_len": 10,
+    "dwell_text": 1.4,
+    "dwell_image": 0.8,
+    "prior_convert": 0.041,
+    "needs_to_see": [
+     "testimonials or reviews from people like them",
+     "a clear price",
+     "proof it is worth the money"
+    ],
+    "legibility_penalty": 0.0
+   },
+   "name": "Ava",
+   "bio": "35-44, on desktop. A price comparer who reads every word.",
+   "avatar": "👨"
+  },
+  {
+   "id": "p032",
+   "seed": 3022760310,
+   "segment": "price comparer",
+   "context": {
+    "age_band": "18-24",
+    "device": "desktop",
+    "viewport": {
+     "w": 1440.0,
+     "h": 900.0
+    },
+    "connection": "average"
+   },
+   "behaviour": {
+    "intent_stage": "comparing",
+    "patience_s": 34.4,
+    "reading_style": "reader",
+    "familiarity": 0.321,
+    "price_sensitivity": 0.787,
+    "trust_threshold": 0.611,
+    "propensity": 0.186
+   },
+   "knobs": {
+    "step_budget": 6,
+    "scanpath_len": 10,
+    "dwell_text": 1.4,
+    "dwell_image": 0.8,
+    "prior_convert": 0.186,
+    "needs_to_see": [
+     "testimonials or reviews from people like them",
+     "a clear price",
+     "proof it is worth the money"
+    ],
+    "legibility_penalty": 0.0
+   },
+   "name": "Kai",
+   "bio": "18-24, on desktop. A price comparer who reads every word.",
+   "avatar": "👨"
+  },
+  {
+   "id": "p033",
+   "seed": 2365999774,
+   "segment": "price comparer",
+   "context": {
+    "age_band": "55-64",
+    "device": "mobile",
+    "viewport": {
+     "w": 390.0,
+     "h": 844.0
+    },
+    "connection": "average"
+   },
+   "behaviour": {
+    "intent_stage": "comparing",
+    "patience_s": 38.6,
+    "reading_style": "scanner",
+    "familiarity": 0.146,
+    "price_sensitivity": 0.723,
+    "trust_threshold": 0.452,
+    "propensity": 0.183
+   },
+   "knobs": {
+    "step_budget": 6,
+    "scanpath_len": 11,
+    "dwell_text": 0.6,
+    "dwell_image": 1.3,
+    "prior_convert": 0.183,
+    "needs_to_see": [
+     "a clear price"
+    ],
+    "legibility_penalty": 0.3
+   },
+   "name": "Mo",
+   "bio": "55-64, on mobile. A price comparer who skims.",
+   "avatar": "👨‍🦲"
+  },
+  {
+   "id": "p034",
+   "seed": 3099281492,
+   "segment": "price comparer",
+   "context": {
+    "age_band": "25-34",
+    "device": "desktop",
+    "viewport": {
+     "w": 1440.0,
+     "h": 900.0
+    },
+    "connection": "average"
+   },
+   "behaviour": {
+    "intent_stage": "comparing",
+    "patience_s": 15.6,
+    "reading_style": "scanner",
+    "familiarity": 0.365,
+    "price_sensitivity": 1.0,
+    "trust_threshold": 0.546,
+    "propensity": 0.071
+   },
+   "knobs": {
+    "step_budget": 3,
+    "scanpath_len": 6,
+    "dwell_text": 0.6,
+    "dwell_image": 1.3,
+    "prior_convert": 0.071,
+    "needs_to_see": [
+     "a clear price",
+     "proof it is worth the money"
+    ],
+    "legibility_penalty": 0.0
+   },
+   "name": "Gus",
+   "bio": "25-34, on desktop. A price comparer who skims.",
+   "avatar": "👨"
+  },
+  {
+   "id": "p035",
+   "seed": 3275485846,
+   "segment": "price comparer",
+   "context": {
+    "age_band": "35-44",
+    "device": "desktop",
+    "viewport": {
+     "w": 1440.0,
+     "h": 900.0
+    },
+    "connection": "fast"
+   },
+   "behaviour": {
+    "intent_stage": "comparing",
+    "patience_s": 23.7,
+    "reading_style": "scanner",
+    "familiarity": 0.127,
+    "price_sensitivity": 0.816,
+    "trust_threshold": 0.393,
+    "propensity": 0.072
+   },
+   "knobs": {
+    "step_budget": 4,
+    "scanpath_len": 8,
+    "dwell_text": 0.6,
+    "dwell_image": 1.3,
+    "prior_convert": 0.072,
+    "needs_to_see": [
+     "a clear price",
+     "proof it is worth the money"
+    ],
+    "legibility_penalty": 0.0
+   },
+   "name": "Kai",
+   "bio": "35-44, on desktop. A price comparer who skims.",
+   "avatar": "👨"
+  },
+  {
+   "id": "p036",
+   "seed": 3541875399,
+   "segment": "price comparer",
+   "context": {
+    "age_band": "25-34",
+    "device": "mobile",
+    "viewport": {
+     "w": 390.0,
+     "h": 844.0
+    },
+    "connection": "average"
+   },
+   "behaviour": {
+    "intent_stage": "comparing",
+    "patience_s": 18.2,
+    "reading_style": "scanner",
+    "familiarity": 0.402,
+    "price_sensitivity": 0.81,
+    "trust_threshold": 0.578,
+    "propensity": 0.15
+   },
+   "knobs": {
+    "step_budget": 3,
+    "scanpath_len": 7,
+    "dwell_text": 0.6,
+    "dwell_image": 1.3,
+    "prior_convert": 0.15,
+    "needs_to_see": [
+     "a clear price",
+     "proof it is worth the money"
+    ],
+    "legibility_penalty": 0.0
+   },
+   "name": "Nia",
+   "bio": "25-34, on mobile. A price comparer who skims.",
+   "avatar": "👨"
+  },
+  {
+   "id": "p037",
+   "seed": 937444383,
+   "segment": "price comparer",
+   "context": {
+    "age_band": "55-64",
+    "device": "desktop",
+    "viewport": {
+     "w": 1440.0,
+     "h": 900.0
+    },
+    "connection": "fast"
+   },
+   "behaviour": {
+    "intent_stage": "comparing",
+    "patience_s": 26.9,
+    "reading_style": "reader",
+    "familiarity": 0.442,
+    "price_sensitivity": 0.767,
+    "trust_threshold": 0.655,
+    "propensity": 0.149
+   },
+   "knobs": {
+    "step_budget": 4,
+    "scanpath_len": 8,
+    "dwell_text": 1.4,
+    "dwell_image": 0.8,
+    "prior_convert": 0.149,
+    "needs_to_see": [
+     "testimonials or reviews from people like them",
+     "a clear price",
+     "proof it is worth the money"
+    ],
+    "legibility_penalty": 0.3
+   },
+   "name": "Ben",
+   "bio": "55-64, on desktop. A price comparer who reads every word.",
+   "avatar": "👨‍🦲"
+  },
+  {
+   "id": "p038",
+   "seed": 3758175494,
+   "segment": "price comparer",
+   "context": {
+    "age_band": "45-54",
+    "device": "mobile",
+    "viewport": {
+     "w": 390.0,
+     "h": 844.0
+    },
+    "connection": "fast"
+   },
+   "behaviour": {
+    "intent_stage": "comparing",
+    "patience_s": 31.4,
+    "reading_style": "scanner",
+    "familiarity": 0.165,
+    "price_sensitivity": 0.939,
+    "trust_threshold": 0.59,
+    "propensity": 0.181
+   },
+   "knobs": {
+    "step_budget": 5,
+    "scanpath_len": 9,
+    "dwell_text": 0.6,
+    "dwell_image": 1.3,
+    "prior_convert": 0.181,
+    "needs_to_see": [
+     "a clear price",
+     "proof it is worth the money"
+    ],
+    "legibility_penalty": 0.15
+   },
+   "name": "Kai",
+   "bio": "45-54, on mobile. A price comparer who skims.",
+   "avatar": "👨‍🦳"
+  },
+  {
+   "id": "p039",
+   "seed": 2043396453,
+   "segment": "price comparer",
+   "context": {
+    "age_band": "45-54",
+    "device": "desktop",
+    "viewport": {
+     "w": 1440.0,
+     "h": 900.0
+    },
+    "connection": "average"
+   },
+   "behaviour": {
+    "intent_stage": "comparing",
+    "patience_s": 16.4,
+    "reading_style": "reader",
+    "familiarity": 0.247,
+    "price_sensitivity": 0.805,
+    "trust_threshold": 0.544,
+    "propensity": 0.055
+   },
+   "knobs": {
+    "step_budget": 3,
+    "scanpath_len": 6,
+    "dwell_text": 1.4,
+    "dwell_image": 0.8,
+    "prior_convert": 0.055,
+    "needs_to_see": [
+     "a clear price",
+     "proof it is worth the money"
+    ],
+    "legibility_penalty": 0.15
+   },
+   "name": "Hana",
+   "bio": "45-54, on desktop. A price comparer who reads every word.",
+   "avatar": "👨‍🦳"
+  },
+  {
+   "id": "p040",
+   "seed": 177801136,
+   "segment": "price comparer",
+   "context": {
+    "age_band": "55-64",
+    "device": "desktop",
+    "viewport": {
+     "w": 1440.0,
+     "h": 900.0
+    },
+    "connection": "average"
+   },
+   "behaviour": {
+    "intent_stage": "comparing",
+    "patience_s": 28.1,
+    "reading_style": "reader",
+    "familiarity": 0.3,
+    "price_sensitivity": 0.772,
+    "trust_threshold": 0.433,
+    "propensity": 0.186
+   },
+   "knobs": {
+    "step_budget": 5,
+    "scanpath_len": 9,
+    "dwell_text": 1.4,
+    "dwell_image": 0.8,
+    "prior_convert": 0.186,
+    "needs_to_see": [
+     "a clear price",
+     "proof it is worth the money"
+    ],
+    "legibility_penalty": 0.3
+   },
+   "name": "Chen",
+   "bio": "55-64, on desktop. A price comparer who reads every word.",
+   "avatar": "👨‍🦲"
+  },
+  {
+   "id": "p041",
+   "seed": 3837284839,
+   "segment": "price comparer",
+   "context": {
+    "age_band": "65+",
+    "device": "desktop",
+    "viewport": {
+     "w": 1440.0,
+     "h": 900.0
+    },
+    "connection": "fast"
+   },
+   "behaviour": {
+    "intent_stage": "comparing",
+    "patience_s": 32.0,
+    "reading_style": "reader",
+    "familiarity": 0.227,
+    "price_sensitivity": 0.851,
+    "trust_threshold": 0.668,
+    "propensity": 0.181
+   },
+   "knobs": {
+    "step_budget": 5,
+    "scanpath_len": 9,
+    "dwell_text": 1.4,
+    "dwell_image": 0.8,
+    "prior_convert": 0.181,
+    "needs_to_see": [
+     "testimonials or reviews from people like them",
+     "a clear price",
+     "proof it is worth the money"
+    ],
+    "legibility_penalty": 0.5
+   },
+   "name": "Dana",
+   "bio": "65+, on desktop. A price comparer who reads every word.",
+   "avatar": "👴"
+  },
+  {
+   "id": "p042",
+   "seed": 3408260083,
+   "segment": "price comparer",
+   "context": {
+    "age_band": "25-34",
+    "device": "mobile",
+    "viewport": {
+     "w": 390.0,
+     "h": 844.0
+    },
+    "connection": "slow"
+   },
+   "behaviour": {
+    "intent_stage": "comparing",
+    "patience_s": 30.0,
+    "reading_style": "scanner",
+    "familiarity": 0.15,
+    "price_sensitivity": 0.845,
+    "trust_threshold": 0.648,
+    "propensity": 0.073
+   },
+   "knobs": {
+    "step_budget": 5,
+    "scanpath_len": 9,
+    "dwell_text": 0.6,
+    "dwell_image": 1.3,
+    "prior_convert": 0.073,
+    "needs_to_see": [
+     "testimonials or reviews from people like them",
+     "a clear price",
+     "proof it is worth the money"
+    ],
+    "legibility_penalty": 0.0
+   },
+   "name": "Lena",
+   "bio": "25-34, on mobile. A price comparer who skims.",
+   "avatar": "👨"
+  },
+  {
+   "id": "p043",
+   "seed": 3839721557,
+   "segment": "skeptical first-timer",
+   "context": {
+    "age_band": "25-34",
+    "device": "desktop",
+    "viewport": {
+     "w": 1440.0,
+     "h": 900.0
+    },
+    "connection": "average"
+   },
+   "behaviour": {
+    "intent_stage": "problem_aware",
+    "patience_s": 35.6,
+    "reading_style": "reader",
+    "familiarity": 0.0,
+    "price_sensitivity": 0.731,
+    "trust_threshold": 0.882,
+    "propensity": 0.0
+   },
+   "knobs": {
+    "step_budget": 6,
+    "scanpath_len": 10,
+    "dwell_text": 1.4,
+    "dwell_image": 0.8,
+    "prior_convert": 0.0,
+    "needs_to_see": [
+     "testimonials or reviews from people like them",
+     "a guarantee or refund policy",
+     "a clear price"
+    ],
+    "legibility_penalty": 0.0
+   },
+   "name": "Hana",
+   "bio": "25-34, on desktop. A skeptical first-timer who reads every word.",
+   "avatar": "👨"
+  },
+  {
+   "id": "p044",
+   "seed": 2586047149,
+   "segment": "skeptical first-timer",
+   "context": {
+    "age_band": "18-24",
+    "device": "mobile",
+    "viewport": {
+     "w": 390.0,
+     "h": 844.0
+    },
+    "connection": "slow"
+   },
+   "behaviour": {
+    "intent_stage": "problem_aware",
+    "patience_s": 25.0,
+    "reading_style": "scanner",
+    "familiarity": 0.0,
+    "price_sensitivity": 0.626,
+    "trust_threshold": 0.877,
+    "propensity": 0.0
+   },
+   "knobs": {
+    "step_budget": 4,
+    "scanpath_len": 8,
+    "dwell_text": 0.6,
+    "dwell_image": 1.3,
+    "prior_convert": 0.0,
+    "needs_to_see": [
+     "testimonials or reviews from people like them",
+     "a guarantee or refund policy",
+     "a clear price"
+    ],
+    "legibility_penalty": 0.0
+   },
+   "name": "Hana",
+   "bio": "18-24, on mobile. A skeptical first-timer who skims.",
+   "avatar": "👨"
+  },
+  {
+   "id": "p045",
+   "seed": 434403493,
+   "segment": "skeptical first-timer",
+   "context": {
+    "age_band": "25-34",
+    "device": "mobile",
+    "viewport": {
+     "w": 390.0,
+     "h": 844.0
+    },
+    "connection": "slow"
+   },
+   "behaviour": {
+    "intent_stage": "problem_aware",
+    "patience_s": 31.1,
+    "reading_style": "scanner",
+    "familiarity": 0.07,
+    "price_sensitivity": 0.604,
+    "trust_threshold": 0.812,
+    "propensity": 0.112
+   },
+   "knobs": {
+    "step_budget": 5,
+    "scanpath_len": 9,
+    "dwell_text": 0.6,
+    "dwell_image": 1.3,
+    "prior_convert": 0.0672,
+    "needs_to_see": [
+     "testimonials or reviews from people like them",
+     "a guarantee or refund policy",
+     "a clear price"
+    ],
+    "legibility_penalty": 0.0
+   },
+   "name": "Nia",
+   "bio": "25-34, on mobile. A skeptical first-timer who skims.",
+   "avatar": "👨"
+  },
+  {
+   "id": "p046",
+   "seed": 1377793915,
+   "segment": "skeptical first-timer",
+   "context": {
+    "age_band": "25-34",
+    "device": "desktop",
+    "viewport": {
+     "w": 1440.0,
+     "h": 900.0
+    },
+    "connection": "average"
+   },
+   "behaviour": {
+    "intent_stage": "problem_aware",
+    "patience_s": 30.7,
+    "reading_style": "reader",
+    "familiarity": 0.022,
+    "price_sensitivity": 0.603,
+    "trust_threshold": 0.884,
+    "propensity": 0.087
+   },
+   "knobs": {
+    "step_budget": 5,
+    "scanpath_len": 9,
+    "dwell_text": 1.4,
+    "dwell_image": 0.8,
+    "prior_convert": 0.052199999999999996,
+    "needs_to_see": [
+     "testimonials or reviews from people like them",
+     "a guarantee or refund policy",
+     "a clear price"
+    ],
+    "legibility_penalty": 0.0
+   },
+   "name": "Ben",
+   "bio": "25-34, on desktop. A skeptical first-timer who reads every word.",
+   "avatar": "👨"
+  },
+  {
+   "id": "p047",
+   "seed": 4069015246,
+   "segment": "skeptical first-timer",
+   "context": {
+    "age_band": "55-64",
+    "device": "mobile",
+    "viewport": {
+     "w": 390.0,
+     "h": 844.0
+    },
+    "connection": "fast"
+   },
+   "behaviour": {
+    "intent_stage": "problem_aware",
+    "patience_s": 29.3,
+    "reading_style": "reader",
+    "familiarity": 0.025,
+    "price_sensitivity": 0.408,
+    "trust_threshold": 0.549,
+    "propensity": 0.098
+   },
+   "knobs": {
+    "step_budget": 5,
+    "scanpath_len": 9,
+    "dwell_text": 1.4,
+    "dwell_image": 0.8,
+    "prior_convert": 0.0588,
+    "needs_to_see": [],
+    "legibility_penalty": 0.3
+   },
+   "name": "Chen",
+   "bio": "55-64, on mobile. A skeptical first-timer who reads every word.",
+   "avatar": "👩‍🦳"
+  },
+  {
+   "id": "p048",
+   "seed": 1641661113,
+   "segment": "skeptical first-timer",
+   "context": {
+    "age_band": "55-64",
+    "device": "desktop",
+    "viewport": {
+     "w": 1440.0,
+     "h": 900.0
+    },
+    "connection": "fast"
+   },
+   "behaviour": {
+    "intent_stage": "problem_aware",
+    "patience_s": 22.7,
+    "reading_style": "scanner",
+    "familiarity": 0.0,
+    "price_sensitivity": 0.519,
+    "trust_threshold": 0.896,
+    "propensity": 0.107
+   },
+   "knobs": {
+    "step_budget": 4,
+    "scanpath_len": 8,
+    "dwell_text": 0.6,
+    "dwell_image": 1.3,
+    "prior_convert": 0.0642,
+    "needs_to_see": [
+     "testimonials or reviews from people like them",
+     "a guarantee or refund policy",
+     "a clear price"
+    ],
+    "legibility_penalty": 0.3
+   },
+   "name": "Ben",
+   "bio": "55-64, on desktop. A skeptical first-timer who skims.",
+   "avatar": "👩‍🦳"
+  },
+  {
+   "id": "p049",
+   "seed": 2190595450,
+   "segment": "skeptical first-timer",
+   "context": {
+    "age_band": "65+",
+    "device": "desktop",
+    "viewport": {
+     "w": 1440.0,
+     "h": 900.0
+    },
+    "connection": "fast"
+   },
+   "behaviour": {
+    "intent_stage": "problem_aware",
+    "patience_s": 12.8,
+    "reading_style": "reader",
+    "familiarity": 0.115,
+    "price_sensitivity": 0.587,
+    "trust_threshold": 0.87,
+    "propensity": 0.085
+   },
+   "knobs": {
+    "step_budget": 2,
+    "scanpath_len": 6,
+    "dwell_text": 1.4,
+    "dwell_image": 0.8,
+    "prior_convert": 0.051000000000000004,
+    "needs_to_see": [
+     "testimonials or reviews from people like them",
+     "a guarantee or refund policy",
+     "a clear price"
+    ],
+    "legibility_penalty": 0.5
+   },
+   "name": "Ivo",
+   "bio": "65+, on desktop. A skeptical first-timer who reads every word.",
+   "avatar": "👵"
+  },
+  {
+   "id": "p050",
+   "seed": 3530447983,
+   "segment": "skeptical first-timer",
+   "context": {
+    "age_band": "35-44",
+    "device": "mobile",
+    "viewport": {
+     "w": 390.0,
+     "h": 844.0
+    },
+    "connection": "fast"
+   },
+   "behaviour": {
+    "intent_stage": "problem_aware",
+    "patience_s": 12.4,
+    "reading_style": "scanner",
+    "familiarity": 0.0,
+    "price_sensitivity": 0.59,
+    "trust_threshold": 0.86,
+    "propensity": 0.139
+   },
+   "knobs": {
+    "step_budget": 2,
+    "scanpath_len": 5,
+    "dwell_text": 0.6,
+    "dwell_image": 1.3,
+    "prior_convert": 0.0834,
+    "needs_to_see": [
+     "testimonials or reviews from people like them",
+     "a guarantee or refund policy",
+     "a clear price"
+    ],
+    "legibility_penalty": 0.0
+   },
+   "name": "Nia",
+   "bio": "35-44, on mobile. A skeptical first-timer who skims.",
+   "avatar": "👨"
+  },
+  {
+   "id": "p051",
+   "seed": 4072356440,
+   "segment": "skeptical first-timer",
+   "context": {
+    "age_band": "45-54",
+    "device": "desktop",
+    "viewport": {
+     "w": 1440.0,
+     "h": 900.0
+    },
+    "connection": "fast"
+   },
+   "behaviour": {
+    "intent_stage": "problem_aware",
+    "patience_s": 15.8,
+    "reading_style": "reader",
+    "familiarity": 0.071,
+    "price_sensitivity": 0.578,
+    "trust_threshold": 0.89,
+    "propensity": 0.135
+   },
+   "knobs": {
+    "step_budget": 3,
+    "scanpath_len": 6,
+    "dwell_text": 1.4,
+    "dwell_image": 0.8,
+    "prior_convert": 0.081,
+    "needs_to_see": [
+     "testimonials or reviews from people like them",
+     "a guarantee or refund policy",
+     "a clear price"
+    ],
+    "legibility_penalty": 0.15
+   },
+   "name": "Mo",
+   "bio": "45-54, on desktop. A skeptical first-timer who reads every word.",
+   "avatar": "👨‍🦳"
+  },
+  {
+   "id": "p052",
+   "seed": 1613042887,
+   "segment": "skeptical first-timer",
+   "context": {
+    "age_band": "65+",
+    "device": "desktop",
+    "viewport": {
+     "w": 1440.0,
+     "h": 900.0
+    },
+    "connection": "average"
+   },
+   "behaviour": {
+    "intent_stage": "problem_aware",
+    "patience_s": 32.0,
+    "reading_style": "scanner",
+    "familiarity": 0.113,
+    "price_sensitivity": 0.664,
+    "trust_threshold": 0.901,
+    "propensity": 0.009
+   },
+   "knobs": {
+    "step_budget": 5,
+    "scanpath_len": 9,
+    "dwell_text": 0.6,
+    "dwell_image": 1.3,
+    "prior_convert": 0.005399999999999999,
+    "needs_to_see": [
+     "testimonials or reviews from people like them",
+     "a guarantee or refund policy",
+     "a clear price"
+    ],
+    "legibility_penalty": 0.5
+   },
+   "name": "Ben",
+   "bio": "65+, on desktop. A skeptical first-timer who skims.",
+   "avatar": "👵"
+  },
+  {
+   "id": "p053",
+   "seed": 1263965913,
+   "segment": "skeptical first-timer",
+   "context": {
+    "age_band": "45-54",
+    "device": "desktop",
+    "viewport": {
+     "w": 1440.0,
+     "h": 900.0
+    },
+    "connection": "fast"
+   },
+   "behaviour": {
+    "intent_stage": "problem_aware",
+    "patience_s": 12.2,
+    "reading_style": "reader",
+    "familiarity": 0.0,
+    "price_sensitivity": 0.766,
+    "trust_threshold": 0.832,
+    "propensity": 0.0
+   },
+   "knobs": {
+    "step_budget": 2,
+    "scanpath_len": 5,
+    "dwell_text": 1.4,
+    "dwell_image": 0.8,
+    "prior_convert": 0.0,
+    "needs_to_see": [
+     "testimonials or reviews from people like them",
+     "a guarantee or refund policy",
+     "a clear price",
+     "proof it is worth the money"
+    ],
+    "legibility_penalty": 0.15
+   },
+   "name": "Hana",
+   "bio": "45-54, on desktop. A skeptical first-timer who reads every word.",
+   "avatar": "👨‍🦳"
+  },
+  {
+   "id": "p054",
+   "seed": 2411873452,
+   "segment": "skeptical first-timer",
+   "context": {
+    "age_band": "65+",
+    "device": "mobile",
+    "viewport": {
+     "w": 390.0,
+     "h": 844.0
+    },
+    "connection": "average"
+   },
+   "behaviour": {
+    "intent_stage": "problem_aware",
+    "patience_s": 26.3,
+    "reading_style": "reader",
+    "familiarity": 0.046,
+    "price_sensitivity": 0.701,
+    "trust_threshold": 0.897,
+    "propensity": 0.05
+   },
+   "knobs": {
+    "step_budget": 4,
+    "scanpath_len": 8,
+    "dwell_text": 1.4,
+    "dwell_image": 0.8,
+    "prior_convert": 0.03,
+    "needs_to_see": [
+     "testimonials or reviews from people like them",
+     "a guarantee or refund policy",
+     "a clear price"
+    ],
+    "legibility_penalty": 0.5
+   },
+   "name": "Chen",
+   "bio": "65+, on mobile. A skeptical first-timer who reads every word.",
+   "avatar": "👵"
+  },
+  {
+   "id": "p055",
+   "seed": 1896122130,
+   "segment": "skeptical first-timer",
+   "context": {
+    "age_band": "45-54",
+    "device": "mobile",
+    "viewport": {
+     "w": 390.0,
+     "h": 844.0
+    },
+    "connection": "average"
+   },
+   "behaviour": {
+    "intent_stage": "problem_aware",
+    "patience_s": 21.7,
+    "reading_style": "scanner",
+    "familiarity": 0.127,
+    "price_sensitivity": 0.548,
+    "trust_threshold": 0.695,
+    "propensity": 0.044
+   },
+   "knobs": {
+    "step_budget": 4,
+    "scanpath_len": 7,
+    "dwell_text": 0.6,
+    "dwell_image": 1.3,
+    "prior_convert": 0.026399999999999996,
+    "needs_to_see": [
+     "testimonials or reviews from people like them",
+     "a clear price"
+    ],
+    "legibility_penalty": 0.15
+   },
+   "name": "Ava",
+   "bio": "45-54, on mobile. A skeptical first-timer who skims.",
+   "avatar": "👨‍🦳"
+  },
+  {
+   "id": "p056",
+   "seed": 502609686,
+   "segment": "skeptical first-timer",
+   "context": {
+    "age_band": "45-54",
+    "device": "desktop",
+    "viewport": {
+     "w": 1440.0,
+     "h": 900.0
+    },
+    "connection": "average"
+   },
+   "behaviour": {
+    "intent_stage": "problem_aware",
+    "patience_s": 13.4,
+    "reading_style": "reader",
+    "familiarity": 0.222,
+    "price_sensitivity": 0.694,
+    "trust_threshold": 0.688,
+    "propensity": 0.124
+   },
+   "knobs": {
+    "step_budget": 2,
+    "scanpath_len": 6,
+    "dwell_text": 1.4,
+    "dwell_image": 0.8,
+    "prior_convert": 0.0744,
+    "needs_to_see": [
+     "testimonials or reviews from people like them",
+     "a clear price"
+    ],
+    "legibility_penalty": 0.15
+   },
+   "name": "Mo",
+   "bio": "45-54, on desktop. A skeptical first-timer who reads every word.",
+   "avatar": "👨‍🦳"
+  },
+  {
+   "id": "p057",
+   "seed": 4155629978,
+   "segment": "skeptical first-timer",
+   "context": {
+    "age_band": "35-44",
+    "device": "desktop",
+    "viewport": {
+     "w": 1440.0,
+     "h": 900.0
+    },
+    "connection": "fast"
+   },
+   "behaviour": {
+    "intent_stage": "problem_aware",
+    "patience_s": 31.4,
+    "reading_style": "reader",
+    "familiarity": 0.122,
+    "price_sensitivity": 0.655,
+    "trust_threshold": 0.691,
+    "propensity": 0.052
+   },
+   "knobs": {
+    "step_budget": 5,
+    "scanpath_len": 9,
+    "dwell_text": 1.4,
+    "dwell_image": 0.8,
+    "prior_convert": 0.0312,
+    "needs_to_see": [
+     "testimonials or reviews from people like them",
+     "a clear price"
+    ],
+    "legibility_penalty": 0.0
+   },
+   "name": "Kai",
+   "bio": "35-44, on desktop. A skeptical first-timer who reads every word.",
+   "avatar": "👨"
+  },
+  {
+   "id": "p058",
+   "seed": 3712307050,
+   "segment": "skeptical first-timer",
+   "context": {
+    "age_band": "35-44",
+    "device": "mobile",
+    "viewport": {
+     "w": 390.0,
+     "h": 844.0
+    },
+    "connection": "average"
+   },
+   "behaviour": {
+    "intent_stage": "problem_aware",
+    "patience_s": 37.0,
+    "reading_style": "reader",
+    "familiarity": 0.101,
+    "price_sensitivity": 0.617,
+    "trust_threshold": 0.702,
+    "propensity": 0.044
+   },
+   "knobs": {
+    "step_budget": 6,
+    "scanpath_len": 10,
+    "dwell_text": 1.4,
+    "dwell_image": 0.8,
+    "prior_convert": 0.026399999999999996,
+    "needs_to_see": [
+     "testimonials or reviews from people like them",
+     "a clear price"
+    ],
+    "legibility_penalty": 0.0
+   },
+   "name": "Eli",
+   "bio": "35-44, on mobile. A skeptical first-timer who reads every word.",
+   "avatar": "👨"
+  },
+  {
+   "id": "p059",
+   "seed": 2842031602,
+   "segment": "skeptical first-timer",
+   "context": {
+    "age_band": "35-44",
+    "device": "desktop",
+    "viewport": {
+     "w": 1440.0,
+     "h": 900.0
+    },
+    "connection": "average"
+   },
+   "behaviour": {
+    "intent_stage": "problem_aware",
+    "patience_s": 20.3,
+    "reading_style": "reader",
+    "familiarity": 0.155,
+    "price_sensitivity": 0.557,
+    "trust_threshold": 0.857,
+    "propensity": 0.116
+   },
+   "knobs": {
+    "step_budget": 3,
+    "scanpath_len": 7,
+    "dwell_text": 1.4,
+    "dwell_image": 0.8,
+    "prior_convert": 0.0696,
+    "needs_to_see": [
+     "testimonials or reviews from people like them",
+     "a guarantee or refund policy",
+     "a clear price"
+    ],
+    "legibility_penalty": 0.0
+   },
+   "name": "Eli",
+   "bio": "35-44, on desktop. A skeptical first-timer who reads every word.",
+   "avatar": "👨"
+  },
+  {
+   "id": "p060",
+   "seed": 1555550215,
+   "segment": "skeptical first-timer",
+   "context": {
+    "age_band": "55-64",
+    "device": "desktop",
+    "viewport": {
+     "w": 1440.0,
+     "h": 900.0
+    },
+    "connection": "fast"
+   },
+   "behaviour": {
+    "intent_stage": "problem_aware",
+    "patience_s": 32.4,
+    "reading_style": "scanner",
+    "familiarity": 0.193,
+    "price_sensitivity": 0.636,
+    "trust_threshold": 0.813,
+    "propensity": 0.13
+   },
+   "knobs": {
+    "step_budget": 5,
+    "scanpath_len": 9,
+    "dwell_text": 0.6,
+    "dwell_image": 1.3,
+    "prior_convert": 0.078,
+    "needs_to_see": [
+     "testimonials or reviews from people like them",
+     "a guarantee or refund policy",
+     "a clear price"
+    ],
+    "legibility_penalty": 0.3
+   },
+   "name": "Jun",
+   "bio": "55-64, on desktop. A skeptical first-timer who skims.",
+   "avatar": "👩‍🦳"
+  },
+  {
+   "id": "p061",
+   "seed": 4220498615,
+   "segment": "skeptical first-timer",
+   "context": {
+    "age_band": "25-34",
+    "device": "desktop",
+    "viewport": {
+     "w": 1440.0,
+     "h": 900.0
+    },
+    "connection": "average"
+   },
+   "behaviour": {
+    "intent_stage": "problem_aware",
+    "patience_s": 23.6,
+    "reading_style": "reader",
+    "familiarity": 0.183,
+    "price_sensitivity": 0.513,
+    "trust_threshold": 0.847,
+    "propensity": 0.079
+   },
+   "knobs": {
+    "step_budget": 4,
+    "scanpath_len": 8,
+    "dwell_text": 1.4,
+    "dwell_image": 0.8,
+    "prior_convert": 0.0474,
+    "needs_to_see": [
+     "testimonials or reviews from people like them",
+     "a guarantee or refund policy",
+     "a clear price"
+    ],
+    "legibility_penalty": 0.0
+   },
+   "name": "Lena",
+   "bio": "25-34, on desktop. A skeptical first-timer who reads every word.",
+   "avatar": "👨"
+  },
+  {
+   "id": "p062",
+   "seed": 2407936030,
+   "segment": "skeptical first-timer",
+   "context": {
+    "age_band": "35-44",
+    "device": "desktop",
+    "viewport": {
+     "w": 1440.0,
+     "h": 900.0
+    },
+    "connection": "average"
+   },
+   "behaviour": {
+    "intent_stage": "problem_aware",
+    "patience_s": 27.0,
+    "reading_style": "reader",
+    "familiarity": 0.077,
+    "price_sensitivity": 0.636,
+    "trust_threshold": 0.817,
+    "propensity": 0.084
+   },
+   "knobs": {
+    "step_budget": 4,
+    "scanpath_len": 8,
+    "dwell_text": 1.4,
+    "dwell_image": 0.8,
+    "prior_convert": 0.0504,
+    "needs_to_see": [
+     "testimonials or reviews from people like them",
+     "a guarantee or refund policy",
+     "a clear price"
+    ],
+    "legibility_penalty": 0.0
+   },
+   "name": "Kai",
+   "bio": "35-44, on desktop. A skeptical first-timer who reads every word.",
+   "avatar": "👨"
+  },
+  {
+   "id": "p063",
+   "seed": 236549512,
+   "segment": "skeptical first-timer",
+   "context": {
+    "age_band": "55-64",
+    "device": "mobile",
+    "viewport": {
+     "w": 390.0,
+     "h": 844.0
+    },
+    "connection": "slow"
+   },
+   "behaviour": {
+    "intent_stage": "problem_aware",
+    "patience_s": 28.6,
+    "reading_style": "scanner",
+    "familiarity": 0.22,
+    "price_sensitivity": 0.612,
+    "trust_threshold": 1.0,
+    "propensity": 0.118
+   },
+   "knobs": {
+    "step_budget": 5,
+    "scanpath_len": 9,
+    "dwell_text": 0.6,
+    "dwell_image": 1.3,
+    "prior_convert": 0.07079999999999999,
+    "needs_to_see": [
+     "testimonials or reviews from people like them",
+     "a guarantee or refund policy",
+     "a clear price"
+    ],
+    "legibility_penalty": 0.3
+   },
+   "name": "Kai",
+   "bio": "55-64, on mobile. A skeptical first-timer who skims.",
+   "avatar": "👩‍🦳"
+  },
+  {
+   "id": "p064",
+   "seed": 2190167652,
+   "segment": "skeptical first-timer",
+   "context": {
+    "age_band": "65+",
+    "device": "desktop",
+    "viewport": {
+     "w": 1440.0,
+     "h": 900.0
+    },
+    "connection": "slow"
+   },
+   "behaviour": {
+    "intent_stage": "problem_aware",
+    "patience_s": 36.3,
+    "reading_style": "reader",
+    "familiarity": 0.192,
+    "price_sensitivity": 0.416,
+    "trust_threshold": 0.833,
+    "propensity": 0.034
+   },
+   "knobs": {
+    "step_budget": 6,
+    "scanpath_len": 10,
+    "dwell_text": 1.4,
+    "dwell_image": 0.8,
+    "prior_convert": 0.0204,
+    "needs_to_see": [
+     "testimonials or reviews from people like them",
+     "a guarantee or refund policy"
+    ],
+    "legibility_penalty": 0.5
+   },
+   "name": "Ivo",
+   "bio": "65+, on desktop. A skeptical first-timer who reads every word.",
+   "avatar": "👵"
+  },
+  {
+   "id": "p065",
+   "seed": 2554773768,
+   "segment": "skeptical first-timer",
+   "context": {
+    "age_band": "45-54",
+    "device": "desktop",
+    "viewport": {
+     "w": 1440.0,
+     "h": 900.0
+    },
+    "connection": "fast"
+   },
+   "behaviour": {
+    "intent_stage": "problem_aware",
+    "patience_s": 26.7,
+    "reading_style": "reader",
+    "familiarity": 0.007,
+    "price_sensitivity": 0.622,
+    "trust_threshold": 0.655,
+    "propensity": 0.067
+   },
+   "knobs": {
+    "step_budget": 4,
+    "scanpath_len": 8,
+    "dwell_text": 1.4,
+    "dwell_image": 0.8,
+    "prior_convert": 0.0402,
+    "needs_to_see": [
+     "testimonials or reviews from people like them",
+     "a clear price"
+    ],
+    "legibility_penalty": 0.15
+   },
+   "name": "Ivo",
+   "bio": "45-54, on desktop. A skeptical first-timer who reads every word.",
+   "avatar": "👨‍🦳"
+  },
+  {
+   "id": "p066",
+   "seed": 1970468259,
+   "segment": "skeptical first-timer",
+   "context": {
+    "age_band": "45-54",
+    "device": "mobile",
+    "viewport": {
+     "w": 390.0,
+     "h": 844.0
+    },
+    "connection": "fast"
+   },
+   "behaviour": {
+    "intent_stage": "problem_aware",
+    "patience_s": 32.4,
+    "reading_style": "reader",
+    "familiarity": 0.109,
+    "price_sensitivity": 0.623,
+    "trust_threshold": 0.775,
+    "propensity": 0.114
+   },
+   "knobs": {
+    "step_budget": 5,
+    "scanpath_len": 9,
+    "dwell_text": 1.4,
+    "dwell_image": 0.8,
+    "prior_convert": 0.0684,
+    "needs_to_see": [
+     "testimonials or reviews from people like them",
+     "a clear price"
+    ],
+    "legibility_penalty": 0.15
+   },
+   "name": "Lena",
+   "bio": "45-54, on mobile. A skeptical first-timer who reads every word.",
+   "avatar": "👨‍🦳"
+  },
+  {
+   "id": "p067",
+   "seed": 3089815347,
+   "segment": "skeptical first-timer",
+   "context": {
+    "age_band": "65+",
+    "device": "desktop",
+    "viewport": {
+     "w": 1440.0,
+     "h": 900.0
+    },
+    "connection": "average"
+   },
+   "behaviour": {
+    "intent_stage": "problem_aware",
+    "patience_s": 29.6,
+    "reading_style": "scanner",
+    "familiarity": 0.203,
+    "price_sensitivity": 0.661,
+    "trust_threshold": 0.82,
+    "propensity": 0.141
+   },
+   "knobs": {
+    "step_budget": 5,
+    "scanpath_len": 9,
+    "dwell_text": 0.6,
+    "dwell_image": 1.3,
+    "prior_convert": 0.0846,
+    "needs_to_see": [
+     "testimonials or reviews from people like them",
+     "a guarantee or refund policy",
+     "a clear price"
+    ],
+    "legibility_penalty": 0.5
+   },
+   "name": "Dana",
+   "bio": "65+, on desktop. A skeptical first-timer who skims.",
+   "avatar": "👵"
+  },
+  {
+   "id": "p068",
+   "seed": 475442397,
+   "segment": "skeptical first-timer",
+   "context": {
+    "age_band": "35-44",
+    "device": "mobile",
+    "viewport": {
+     "w": 390.0,
+     "h": 844.0
+    },
+    "connection": "fast"
+   },
+   "behaviour": {
+    "intent_stage": "problem_aware",
+    "patience_s": 21.4,
+    "reading_style": "reader",
+    "familiarity": 0.017,
+    "price_sensitivity": 0.82,
+    "trust_threshold": 0.681,
+    "propensity": 0.068
+   },
+   "knobs": {
+    "step_budget": 4,
+    "scanpath_len": 7,
+    "dwell_text": 1.4,
+    "dwell_image": 0.8,
+    "prior_convert": 0.0408,
+    "needs_to_see": [
+     "testimonials or reviews from people like them",
+     "a clear price",
+     "proof it is worth the money"
+    ],
+    "legibility_penalty": 0.0
+   },
+   "name": "Dana",
+   "bio": "35-44, on mobile. A skeptical first-timer who reads every word.",
+   "avatar": "👨"
+  },
+  {
+   "id": "p069",
+   "seed": 2589417515,
+   "segment": "skeptical first-timer",
+   "context": {
+    "age_band": "25-34",
+    "device": "mobile",
+    "viewport": {
+     "w": 390.0,
+     "h": 844.0
+    },
+    "connection": "slow"
+   },
+   "behaviour": {
+    "intent_stage": "problem_aware",
+    "patience_s": 16.9,
+    "reading_style": "scanner",
+    "familiarity": 0.068,
+    "price_sensitivity": 0.581,
+    "trust_threshold": 0.914,
+    "propensity": 0.065
+   },
+   "knobs": {
+    "step_budget": 3,
+    "scanpath_len": 6,
+    "dwell_text": 0.6,
+    "dwell_image": 1.3,
+    "prior_convert": 0.039,
+    "needs_to_see": [
+     "testimonials or reviews from people like them",
+     "a guarantee or refund policy",
+     "a clear price"
+    ],
+    "legibility_penalty": 0.0
+   },
+   "name": "Nia",
+   "bio": "25-34, on mobile. A skeptical first-timer who skims.",
+   "avatar": "👨"
+  },
+  {
+   "id": "p070",
+   "seed": 1592735589,
+   "segment": "skeptical first-timer",
+   "context": {
+    "age_band": "25-34",
+    "device": "mobile",
+    "viewport": {
+     "w": 390.0,
+     "h": 844.0
+    },
+    "connection": "slow"
+   },
+   "behaviour": {
+    "intent_stage": "problem_aware",
+    "patience_s": 25.4,
+    "reading_style": "reader",
+    "familiarity": 0.089,
+    "price_sensitivity": 0.436,
+    "trust_threshold": 0.719,
+    "propensity": 0.079
+   },
+   "knobs": {
+    "step_budget": 4,
+    "scanpath_len": 8,
+    "dwell_text": 1.4,
+    "dwell_image": 0.8,
+    "prior_convert": 0.0474,
+    "needs_to_see": [
+     "testimonials or reviews from people like them"
+    ],
+    "legibility_penalty": 0.0
+   },
+   "name": "Lena",
+   "bio": "25-34, on mobile. A skeptical first-timer who reads every word.",
+   "avatar": "👨"
+  },
+  {
+   "id": "p071",
+   "seed": 3542153864,
+   "segment": "skeptical first-timer",
+   "context": {
+    "age_band": "25-34",
+    "device": "desktop",
+    "viewport": {
+     "w": 1440.0,
+     "h": 900.0
+    },
+    "connection": "average"
+   },
+   "behaviour": {
+    "intent_stage": "problem_aware",
+    "patience_s": 28.6,
+    "reading_style": "scanner",
+    "familiarity": 0.146,
+    "price_sensitivity": 0.551,
+    "trust_threshold": 0.737,
+    "propensity": 0.056
+   },
+   "knobs": {
+    "step_budget": 5,
+    "scanpath_len": 9,
+    "dwell_text": 0.6,
+    "dwell_image": 1.3,
+    "prior_convert": 0.0336,
+    "needs_to_see": [
+     "testimonials or reviews from people like them",
+     "a clear price"
+    ],
+    "legibility_penalty": 0.0
+   },
+   "name": "Eli",
+   "bio": "25-34, on desktop. A skeptical first-timer who skims.",
+   "avatar": "👨"
+  },
+  {
+   "id": "p072",
+   "seed": 1100527634,
+   "segment": "skeptical first-timer",
+   "context": {
+    "age_band": "35-44",
+    "device": "desktop",
+    "viewport": {
+     "w": 1440.0,
+     "h": 900.0
+    },
+    "connection": "fast"
+   },
+   "behaviour": {
+    "intent_stage": "problem_aware",
+    "patience_s": 11.0,
+    "reading_style": "reader",
+    "familiarity": 0.112,
+    "price_sensitivity": 0.581,
+    "trust_threshold": 0.737,
+    "propensity": 0.036
+   },
+   "knobs": {
+    "step_budget": 2,
+    "scanpath_len": 5,
+    "dwell_text": 1.4,
+    "dwell_image": 0.8,
+    "prior_convert": 0.021599999999999998,
+    "needs_to_see": [
+     "testimonials or reviews from people like them",
+     "a clear price"
+    ],
+    "legibility_penalty": 0.0
+   },
+   "name": "Kai",
+   "bio": "35-44, on desktop. A skeptical first-timer who reads every word.",
+   "avatar": "👨"
+  },
+  {
+   "id": "p073",
+   "seed": 2726104436,
+   "segment": "skeptical first-timer",
+   "context": {
+    "age_band": "65+",
+    "device": "mobile",
+    "viewport": {
+     "w": 390.0,
+     "h": 844.0
+    },
+    "connection": "slow"
+   },
+   "behaviour": {
+    "intent_stage": "problem_aware",
+    "patience_s": 25.7,
+    "reading_style": "scanner",
+    "familiarity": 0.123,
+    "price_sensitivity": 0.542,
+    "trust_threshold": 0.743,
+    "propensity": 0.06
+   },
+   "knobs": {
+    "step_budget": 4,
+    "scanpath_len": 8,
+    "dwell_text": 0.6,
+    "dwell_image": 1.3,
+    "prior_convert": 0.036,
+    "needs_to_see": [
+     "testimonials or reviews from people like them",
+     "a clear price"
+    ],
+    "legibility_penalty": 0.5
+   },
+   "name": "Gus",
+   "bio": "65+, on mobile. A skeptical first-timer who skims.",
+   "avatar": "👵"
+  },
+  {
+   "id": "p074",
+   "seed": 2047218499,
+   "segment": "skeptical first-timer",
+   "context": {
+    "age_band": "18-24",
+    "device": "desktop",
+    "viewport": {
+     "w": 1440.0,
+     "h": 900.0
+    },
+    "connection": "fast"
+   },
+   "behaviour": {
+    "intent_stage": "problem_aware",
+    "patience_s": 22.8,
+    "reading_style": "reader",
+    "familiarity": 0.123,
+    "price_sensitivity": 0.703,
+    "trust_threshold": 0.893,
+    "propensity": 0.115
+   },
+   "knobs": {
+    "step_budget": 4,
+    "scanpath_len": 8,
+    "dwell_text": 1.4,
+    "dwell_image": 0.8,
+    "prior_convert": 0.069,
+    "needs_to_see": [
+     "testimonials or reviews from people like them",
+     "a guarantee or refund policy",
+     "a clear price"
+    ],
+    "legibility_penalty": 0.0
+   },
+   "name": "Lena",
+   "bio": "18-24, on desktop. A skeptical first-timer who reads every word.",
+   "avatar": "👨"
+  },
+  {
+   "id": "p075",
+   "seed": 4069462431,
+   "segment": "skeptical first-timer",
+   "context": {
+    "age_band": "35-44",
+    "device": "mobile",
+    "viewport": {
+     "w": 390.0,
+     "h": 844.0
+    },
+    "connection": "fast"
+   },
+   "behaviour": {
+    "intent_stage": "problem_aware",
+    "patience_s": 13.1,
+    "reading_style": "reader",
+    "familiarity": 0.0,
+    "price_sensitivity": 0.719,
+    "trust_threshold": 0.958,
+    "propensity": 0.037
+   },
+   "knobs": {
+    "step_budget": 2,
+    "scanpath_len": 6,
+    "dwell_text": 1.4,
+    "dwell_image": 0.8,
+    "prior_convert": 0.022199999999999998,
+    "needs_to_see": [
+     "testimonials or reviews from people like them",
+     "a guarantee or refund policy",
+     "a clear price"
+    ],
+    "legibility_penalty": 0.0
+   },
+   "name": "Nia",
+   "bio": "35-44, on mobile. A skeptical first-timer who reads every word.",
+   "avatar": "👨"
+  },
+  {
+   "id": "p076",
+   "seed": 2177066646,
+   "segment": "skeptical first-timer",
+   "context": {
+    "age_band": "65+",
+    "device": "mobile",
+    "viewport": {
+     "w": 390.0,
+     "h": 844.0
+    },
+    "connection": "average"
+   },
+   "behaviour": {
+    "intent_stage": "problem_aware",
+    "patience_s": 32.1,
+    "reading_style": "scanner",
+    "familiarity": 0.279,
+    "price_sensitivity": 0.73,
+    "trust_threshold": 0.98,
+    "propensity": 0.105
+   },
+   "knobs": {
+    "step_budget": 5,
+    "scanpath_len": 9,
+    "dwell_text": 0.6,
+    "dwell_image": 1.3,
+    "prior_convert": 0.063,
+    "needs_to_see": [
+     "testimonials or reviews from people like them",
+     "a guarantee or refund policy",
+     "a clear price"
+    ],
+    "legibility_penalty": 0.5
+   },
+   "name": "Gus",
+   "bio": "65+, on mobile. A skeptical first-timer who skims.",
+   "avatar": "👵"
+  },
+  {
+   "id": "p077",
+   "seed": 2762705423,
+   "segment": "skeptical first-timer",
+   "context": {
+    "age_band": "18-24",
+    "device": "mobile",
+    "viewport": {
+     "w": 390.0,
+     "h": 844.0
+    },
+    "connection": "average"
+   },
+   "behaviour": {
+    "intent_stage": "problem_aware",
+    "patience_s": 12.2,
+    "reading_style": "scanner",
+    "familiarity": 0.193,
+    "price_sensitivity": 0.663,
+    "trust_threshold": 0.851,
+    "propensity": 0.143
+   },
+   "knobs": {
+    "step_budget": 2,
+    "scanpath_len": 5,
+    "dwell_text": 0.6,
+    "dwell_image": 1.3,
+    "prior_convert": 0.08579999999999999,
+    "needs_to_see": [
+     "testimonials or reviews from people like them",
+     "a guarantee or refund policy",
+     "a clear price"
+    ],
+    "legibility_penalty": 0.0
+   },
+   "name": "Jun",
+   "bio": "18-24, on mobile. A skeptical first-timer who skims.",
+   "avatar": "👨"
+  },
+  {
+   "id": "p078",
+   "seed": 2865496452,
+   "segment": "skeptical first-timer",
+   "context": {
+    "age_band": "25-34",
+    "device": "mobile",
+    "viewport": {
+     "w": 390.0,
+     "h": 844.0
+    },
+    "connection": "fast"
+   },
+   "behaviour": {
+    "intent_stage": "problem_aware",
+    "patience_s": 36.1,
+    "reading_style": "scanner",
+    "familiarity": 0.029,
+    "price_sensitivity": 0.612,
+    "trust_threshold": 0.972,
+    "propensity": 0.051
+   },
+   "knobs": {
+    "step_budget": 6,
+    "scanpath_len": 10,
+    "dwell_text": 0.6,
+    "dwell_image": 1.3,
+    "prior_convert": 0.030599999999999995,
+    "needs_to_see": [
+     "testimonials or reviews from people like them",
+     "a guarantee or refund policy",
+     "a clear price"
+    ],
+    "legibility_penalty": 0.0
+   },
+   "name": "Ava",
+   "bio": "25-34, on mobile. A skeptical first-timer who skims.",
+   "avatar": "👨"
+  },
+  {
+   "id": "p079",
+   "seed": 2705838842,
+   "segment": "skeptical first-timer",
+   "context": {
+    "age_band": "18-24",
+    "device": "mobile",
+    "viewport": {
+     "w": 390.0,
+     "h": 844.0
+    },
+    "connection": "fast"
+   },
+   "behaviour": {
+    "intent_stage": "problem_aware",
+    "patience_s": 21.5,
+    "reading_style": "scanner",
+    "familiarity": 0.124,
+    "price_sensitivity": 0.595,
+    "trust_threshold": 0.991,
+    "propensity": 0.162
+   },
+   "knobs": {
+    "step_budget": 4,
+    "scanpath_len": 7,
+    "dwell_text": 0.6,
+    "dwell_image": 1.3,
+    "prior_convert": 0.0972,
+    "needs_to_see": [
+     "testimonials or reviews from people like them",
+     "a guarantee or refund policy",
+     "a clear price"
+    ],
+    "legibility_penalty": 0.0
+   },
+   "name": "Ava",
+   "bio": "18-24, on mobile. A skeptical first-timer who skims.",
+   "avatar": "👨"
+  },
+  {
+   "id": "p080",
+   "seed": 1405399130,
+   "segment": "browsing from an ad",
+   "context": {
+    "age_band": "55-64",
+    "device": "mobile",
+    "viewport": {
+     "w": 390.0,
+     "h": 844.0
+    },
+    "connection": "average"
+   },
+   "behaviour": {
+    "intent_stage": "unaware",
+    "patience_s": 5.6,
+    "reading_style": "scanner",
+    "familiarity": 0.262,
+    "price_sensitivity": 0.466,
+    "trust_threshold": 0.525,
+    "propensity": 0.0
+   },
+   "knobs": {
+    "step_budget": 1,
+    "scanpath_len": 4,
+    "dwell_text": 0.6,
+    "dwell_image": 1.3,
+    "prior_convert": 0.0,
+    "needs_to_see": [],
+    "legibility_penalty": 0.3
+   },
+   "name": "Chen",
+   "bio": "55-64, on mobile. A browsing from an ad who skims.",
+   "avatar": "🧓"
+  },
+  {
+   "id": "p081",
+   "seed": 1077442888,
+   "segment": "browsing from an ad",
+   "context": {
+    "age_band": "35-44",
+    "device": "mobile",
+    "viewport": {
+     "w": 390.0,
+     "h": 844.0
+    },
+    "connection": "fast"
+   },
+   "behaviour": {
+    "intent_stage": "unaware",
+    "patience_s": 5.7,
+    "reading_style": "scanner",
+    "familiarity": 0.0,
+    "price_sensitivity": 0.447,
+    "trust_threshold": 0.574,
+    "propensity": 0.0
+   },
+   "knobs": {
+    "step_budget": 1,
+    "scanpath_len": 4,
+    "dwell_text": 0.6,
+    "dwell_image": 1.3,
+    "prior_convert": 0.0,
+    "needs_to_see": [],
+    "legibility_penalty": 0.0
+   },
+   "name": "Eli",
+   "bio": "35-44, on mobile. A browsing from an ad who skims.",
+   "avatar": "🧔"
+  },
+  {
+   "id": "p082",
+   "seed": 2650767927,
+   "segment": "browsing from an ad",
+   "context": {
+    "age_band": "55-64",
+    "device": "desktop",
+    "viewport": {
+     "w": 1440.0,
+     "h": 900.0
+    },
+    "connection": "fast"
+   },
+   "behaviour": {
+    "intent_stage": "unaware",
+    "patience_s": 6.0,
+    "reading_style": "scanner",
+    "familiarity": 0.0,
+    "price_sensitivity": 0.522,
+    "trust_threshold": 0.412,
+    "propensity": 0.0
+   },
+   "knobs": {
+    "step_budget": 1,
+    "scanpath_len": 4,
+    "dwell_text": 0.6,
+    "dwell_image": 1.3,
+    "prior_convert": 0.0,
+    "needs_to_see": [
+     "a clear price"
+    ],
+    "legibility_penalty": 0.3
+   },
+   "name": "Dana",
+   "bio": "55-64, on desktop. A browsing from an ad who skims.",
+   "avatar": "🧓"
+  },
+  {
+   "id": "p083",
+   "seed": 42237020,
+   "segment": "browsing from an ad",
+   "context": {
+    "age_band": "65+",
+    "device": "mobile",
+    "viewport": {
+     "w": 390.0,
+     "h": 844.0
+    },
+    "connection": "fast"
+   },
+   "behaviour": {
+    "intent_stage": "unaware",
+    "patience_s": 9.0,
+    "reading_style": "scanner",
+    "familiarity": 0.072,
+    "price_sensitivity": 0.471,
+    "trust_threshold": 0.435,
+    "propensity": 0.136
+   },
+   "knobs": {
+    "step_budget": 2,
+    "scanpath_len": 5,
+    "dwell_text": 0.6,
+    "dwell_image": 1.3,
+    "prior_convert": 0.0408,
+    "needs_to_see": [],
+    "legibility_penalty": 0.5
+   },
+   "name": "Ava",
+   "bio": "65+, on mobile. A browsing from an ad who skims.",
+   "avatar": "🧓"
+  },
+  {
+   "id": "p084",
+   "seed": 3554095846,
+   "segment": "browsing from an ad",
+   "context": {
+    "age_band": "35-44",
+    "device": "desktop",
+    "viewport": {
+     "w": 1440.0,
+     "h": 900.0
+    },
+    "connection": "fast"
+   },
+   "behaviour": {
+    "intent_stage": "unaware",
+    "patience_s": 4.6,
+    "reading_style": "scanner",
+    "familiarity": 0.158,
+    "price_sensitivity": 0.482,
+    "trust_threshold": 0.472,
+    "propensity": 0.156
+   },
+   "knobs": {
+    "step_budget": 1,
+    "scanpath_len": 4,
+    "dwell_text": 0.6,
+    "dwell_image": 1.3,
+    "prior_convert": 0.0468,
+    "needs_to_see": [],
+    "legibility_penalty": 0.0
+   },
+   "name": "Ava",
+   "bio": "35-44, on desktop. A browsing from an ad who skims.",
+   "avatar": "🧔"
+  },
+  {
+   "id": "p085",
+   "seed": 4082323312,
+   "segment": "browsing from an ad",
+   "context": {
+    "age_band": "45-54",
+    "device": "mobile",
+    "viewport": {
+     "w": 390.0,
+     "h": 844.0
+    },
+    "connection": "fast"
+   },
+   "behaviour": {
+    "intent_stage": "unaware",
+    "patience_s": 7.3,
+    "reading_style": "scanner",
+    "familiarity": 0.0,
+    "price_sensitivity": 0.498,
+    "trust_threshold": 0.39,
+    "propensity": 0.029
+   },
+   "knobs": {
+    "step_budget": 1,
+    "scanpath_len": 4,
+    "dwell_text": 0.6,
+    "dwell_image": 1.3,
+    "prior_convert": 0.0087,
+    "needs_to_see": [],
+    "legibility_penalty": 0.15
+   },
+   "name": "Eli",
+   "bio": "45-54, on mobile. A browsing from an ad who skims.",
+   "avatar": "🧔‍♂️"
+  },
+  {
+   "id": "p086",
+   "seed": 4006748016,
+   "segment": "browsing from an ad",
+   "context": {
+    "age_band": "25-34",
+    "device": "mobile",
+    "viewport": {
+     "w": 390.0,
+     "h": 844.0
+    },
+    "connection": "fast"
+   },
+   "behaviour": {
+    "intent_stage": "unaware",
+    "patience_s": 11.2,
+    "reading_style": "scanner",
+    "familiarity": 0.07,
+    "price_sensitivity": 0.395,
+    "trust_threshold": 0.626,
+    "propensity": 0.083
+   },
+   "knobs": {
+    "step_budget": 2,
+    "scanpath_len": 5,
+    "dwell_text": 0.6,
+    "dwell_image": 1.3,
+    "prior_convert": 0.024900000000000002,
+    "needs_to_see": [
+     "testimonials or reviews from people like them"
+    ],
+    "legibility_penalty": 0.0
+   },
+   "name": "Mo",
+   "bio": "25-34, on mobile. A browsing from an ad who skims.",
+   "avatar": "🧑"
+  },
+  {
+   "id": "p087",
+   "seed": 4072210986,
+   "segment": "browsing from an ad",
+   "context": {
+    "age_band": "35-44",
+    "device": "mobile",
+    "viewport": {
+     "w": 390.0,
+     "h": 844.0
+    },
+    "connection": "fast"
+   },
+   "behaviour": {
+    "intent_stage": "unaware",
+    "patience_s": 9.8,
+    "reading_style": "scanner",
+    "familiarity": 0.294,
+    "price_sensitivity": 0.538,
+    "trust_threshold": 0.438,
+    "propensity": 0.046
+   },
+   "knobs": {
+    "step_budget": 2,
+    "scanpath_len": 5,
+    "dwell_text": 0.6,
+    "dwell_image": 1.3,
+    "prior_convert": 0.0138,
+    "needs_to_see": [
+     "a clear price"
+    ],
+    "legibility_penalty": 0.0
+   },
+   "name": "Eli",
+   "bio": "35-44, on mobile. A browsing from an ad who skims.",
+   "avatar": "🧔"
+  },
+  {
+   "id": "p088",
+   "seed": 460272039,
+   "segment": "browsing from an ad",
+   "context": {
+    "age_band": "25-34",
+    "device": "desktop",
+    "viewport": {
+     "w": 1440.0,
+     "h": 900.0
+    },
+    "connection": "fast"
+   },
+   "behaviour": {
+    "intent_stage": "unaware",
+    "patience_s": 10.4,
+    "reading_style": "scanner",
+    "familiarity": 0.019,
+    "price_sensitivity": 0.638,
+    "trust_threshold": 0.351,
+    "propensity": 0.0
+   },
+   "knobs": {
+    "step_budget": 2,
+    "scanpath_len": 5,
+    "dwell_text": 0.6,
+    "dwell_image": 1.3,
+    "prior_convert": 0.0,
+    "needs_to_see": [
+     "a clear price"
+    ],
+    "legibility_penalty": 0.0
+   },
+   "name": "Dana",
+   "bio": "25-34, on desktop. A browsing from an ad who skims.",
+   "avatar": "🧑"
+  },
+  {
+   "id": "p089",
+   "seed": 1557335351,
+   "segment": "browsing from an ad",
+   "context": {
+    "age_band": "65+",
+    "device": "mobile",
+    "viewport": {
+     "w": 390.0,
+     "h": 844.0
+    },
+    "connection": "fast"
+   },
+   "behaviour": {
+    "intent_stage": "unaware",
+    "patience_s": 4.8,
+    "reading_style": "scanner",
+    "familiarity": 0.158,
+    "price_sensitivity": 0.539,
+    "trust_threshold": 0.554,
+    "propensity": 0.03
+   },
+   "knobs": {
+    "step_budget": 1,
+    "scanpath_len": 4,
+    "dwell_text": 0.6,
+    "dwell_image": 1.3,
+    "prior_convert": 0.009,
+    "needs_to_see": [
+     "a clear price"
+    ],
+    "legibility_penalty": 0.5
+   },
+   "name": "Farah",
+   "bio": "65+, on mobile. A browsing from an ad who skims.",
+   "avatar": "🧓"
+  },
+  {
+   "id": "p090",
+   "seed": 3473234339,
+   "segment": "browsing from an ad",
+   "context": {
+    "age_band": "35-44",
+    "device": "desktop",
+    "viewport": {
+     "w": 1440.0,
+     "h": 900.0
+    },
+    "connection": "average"
+   },
+   "behaviour": {
+    "intent_stage": "unaware",
+    "patience_s": 4.6,
+    "reading_style": "scanner",
+    "familiarity": 0.099,
+    "price_sensitivity": 0.497,
+    "trust_threshold": 0.669,
+    "propensity": 0.025
+   },
+   "knobs": {
+    "step_budget": 1,
+    "scanpath_len": 4,
+    "dwell_text": 0.6,
+    "dwell_image": 1.3,
+    "prior_convert": 0.0075,
+    "needs_to_see": [
+     "testimonials or reviews from people like them"
+    ],
+    "legibility_penalty": 0.0
+   },
+   "name": "Ben",
+   "bio": "35-44, on desktop. A browsing from an ad who skims.",
+   "avatar": "🧔"
+  },
+  {
+   "id": "p091",
+   "seed": 3179403987,
+   "segment": "browsing from an ad",
+   "context": {
+    "age_band": "35-44",
+    "device": "mobile",
+    "viewport": {
+     "w": 390.0,
+     "h": 844.0
+    },
+    "connection": "fast"
+   },
+   "behaviour": {
+    "intent_stage": "unaware",
+    "patience_s": 9.0,
+    "reading_style": "scanner",
+    "familiarity": 0.0,
+    "price_sensitivity": 0.473,
+    "trust_threshold": 0.474,
+    "propensity": 0.0
+   },
+   "knobs": {
+    "step_budget": 2,
+    "scanpath_len": 5,
+    "dwell_text": 0.6,
+    "dwell_image": 1.3,
+    "prior_convert": 0.0,
+    "needs_to_see": [],
+    "legibility_penalty": 0.0
+   },
+   "name": "Lena",
+   "bio": "35-44, on mobile. A browsing from an ad who skims.",
+   "avatar": "🧔"
+  },
+  {
+   "id": "p092",
+   "seed": 801747217,
+   "segment": "browsing from an ad",
+   "context": {
+    "age_band": "25-34",
+    "device": "mobile",
+    "viewport": {
+     "w": 390.0,
+     "h": 844.0
+    },
+    "connection": "slow"
+   },
+   "behaviour": {
+    "intent_stage": "unaware",
+    "patience_s": 4.2,
+    "reading_style": "scanner",
+    "familiarity": 0.0,
+    "price_sensitivity": 0.473,
+    "trust_threshold": 0.42,
+    "propensity": 0.031
+   },
+   "knobs": {
+    "step_budget": 1,
+    "scanpath_len": 4,
+    "dwell_text": 0.6,
+    "dwell_image": 1.3,
+    "prior_convert": 0.0093,
+    "needs_to_see": [],
+    "legibility_penalty": 0.0
+   },
+   "name": "Farah",
+   "bio": "25-34, on mobile. A browsing from an ad who skims.",
+   "avatar": "🧑"
+  },
+  {
+   "id": "p093",
+   "seed": 476405719,
+   "segment": "browsing from an ad",
+   "context": {
+    "age_band": "65+",
+    "device": "desktop",
+    "viewport": {
+     "w": 1440.0,
+     "h": 900.0
+    },
+    "connection": "fast"
+   },
+   "behaviour": {
+    "intent_stage": "unaware",
+    "patience_s": 14.0,
+    "reading_style": "scanner",
+    "familiarity": 0.098,
+    "price_sensitivity": 0.481,
+    "trust_threshold": 0.55,
+    "propensity": 0.035
+   },
+   "knobs": {
+    "step_budget": 2,
+    "scanpath_len": 6,
+    "dwell_text": 0.6,
+    "dwell_image": 1.3,
+    "prior_convert": 0.0105,
+    "needs_to_see": [],
+    "legibility_penalty": 0.5
+   },
+   "name": "Nia",
+   "bio": "65+, on desktop. A browsing from an ad who skims.",
+   "avatar": "🧓"
+  },
+  {
+   "id": "p094",
+   "seed": 1803726094,
+   "segment": "browsing from an ad",
+   "context": {
+    "age_band": "35-44",
+    "device": "desktop",
+    "viewport": {
+     "w": 1440.0,
+     "h": 900.0
+    },
+    "connection": "average"
+   },
+   "behaviour": {
+    "intent_stage": "unaware",
+    "patience_s": 12.4,
+    "reading_style": "scanner",
+    "familiarity": 0.035,
+    "price_sensitivity": 0.387,
+    "trust_threshold": 0.47,
+    "propensity": 0.062
+   },
+   "knobs": {
+    "step_budget": 2,
+    "scanpath_len": 5,
+    "dwell_text": 0.6,
+    "dwell_image": 1.3,
+    "prior_convert": 0.0186,
+    "needs_to_see": [],
+    "legibility_penalty": 0.0
+   },
+   "name": "Chen",
+   "bio": "35-44, on desktop. A browsing from an ad who skims.",
+   "avatar": "🧔"
+  },
+  {
+   "id": "p095",
+   "seed": 3004265414,
+   "segment": "browsing from an ad",
+   "context": {
+    "age_band": "45-54",
+    "device": "mobile",
+    "viewport": {
+     "w": 390.0,
+     "h": 844.0
+    },
+    "connection": "fast"
+   },
+   "behaviour": {
+    "intent_stage": "unaware",
+    "patience_s": 13.8,
+    "reading_style": "scanner",
+    "familiarity": 0.027,
+    "price_sensitivity": 0.468,
+    "trust_threshold": 0.302,
+    "propensity": 0.009
+   },
+   "knobs": {
+    "step_budget": 2,
+    "scanpath_len": 6,
+    "dwell_text": 0.6,
+    "dwell_image": 1.3,
+    "prior_convert": 0.0026999999999999997,
+    "needs_to_see": [],
+    "legibility_penalty": 0.15
+   },
+   "name": "Kai",
+   "bio": "45-54, on mobile. A browsing from an ad who skims.",
+   "avatar": "🧔‍♂️"
+  },
+  {
+   "id": "p096",
+   "seed": 2567730353,
+   "segment": "browsing from an ad",
+   "context": {
+    "age_band": "35-44",
+    "device": "mobile",
+    "viewport": {
+     "w": 390.0,
+     "h": 844.0
+    },
+    "connection": "fast"
+   },
+   "behaviour": {
+    "intent_stage": "unaware",
+    "patience_s": 9.8,
+    "reading_style": "scanner",
+    "familiarity": 0.133,
+    "price_sensitivity": 0.713,
+    "trust_threshold": 0.602,
+    "propensity": 0.047
+   },
+   "knobs": {
+    "step_budget": 2,
+    "scanpath_len": 5,
+    "dwell_text": 0.6,
+    "dwell_image": 1.3,
+    "prior_convert": 0.0141,
+    "needs_to_see": [
+     "testimonials or reviews from people like them",
+     "a clear price"
+    ],
+    "legibility_penalty": 0.0
+   },
+   "name": "Nia",
+   "bio": "35-44, on mobile. A browsing from an ad who skims.",
+   "avatar": "🧔"
+  },
+  {
+   "id": "p097",
+   "seed": 1769668359,
+   "segment": "browsing from an ad",
+   "context": {
+    "age_band": "35-44",
+    "device": "mobile",
+    "viewport": {
+     "w": 390.0,
+     "h": 844.0
+    },
+    "connection": "fast"
+   },
+   "behaviour": {
+    "intent_stage": "unaware",
+    "patience_s": 5.4,
+    "reading_style": "reader",
+    "familiarity": 0.155,
+    "price_sensitivity": 0.372,
+    "trust_threshold": 0.499,
+    "propensity": 0.035
+   },
+   "knobs": {
+    "step_budget": 1,
+    "scanpath_len": 4,
+    "dwell_text": 1.4,
+    "dwell_image": 0.8,
+    "prior_convert": 0.0105,
+    "needs_to_see": [],
+    "legibility_penalty": 0.0
+   },
+   "name": "Lena",
+   "bio": "35-44, on mobile. A browsing from an ad who reads every word.",
+   "avatar": "🧔"
+  },
+  {
+   "id": "p098",
+   "seed": 869898468,
+   "segment": "browsing from an ad",
+   "context": {
+    "age_band": "35-44",
+    "device": "mobile",
+    "viewport": {
+     "w": 390.0,
+     "h": 844.0
+    },
+    "connection": "fast"
+   },
+   "behaviour": {
+    "intent_stage": "unaware",
+    "patience_s": 7.6,
+    "reading_style": "scanner",
+    "familiarity": 0.086,
+    "price_sensitivity": 0.484,
+    "trust_threshold": 0.52,
+    "propensity": 0.0
+   },
+   "knobs": {
+    "step_budget": 1,
+    "scanpath_len": 5,
+    "dwell_text": 0.6,
+    "dwell_image": 1.3,
+    "prior_convert": 0.0,
+    "needs_to_see": [],
+    "legibility_penalty": 0.0
+   },
+   "name": "Mo",
+   "bio": "35-44, on mobile. A browsing from an ad who skims.",
+   "avatar": "🧔"
+  },
+  {
+   "id": "p099",
+   "seed": 2794401838,
+   "segment": "browsing from an ad",
+   "context": {
+    "age_band": "55-64",
+    "device": "desktop",
+    "viewport": {
+     "w": 1440.0,
+     "h": 900.0
+    },
+    "connection": "average"
+   },
+   "behaviour": {
+    "intent_stage": "unaware",
+    "patience_s": 14.7,
+    "reading_style": "scanner",
+    "familiarity": 0.139,
+    "price_sensitivity": 0.6,
+    "trust_threshold": 0.453,
+    "propensity": 0.079
+   },
+   "knobs": {
+    "step_budget": 2,
+    "scanpath_len": 6,
+    "dwell_text": 0.6,
+    "dwell_image": 1.3,
+    "prior_convert": 0.0237,
+    "needs_to_see": [
+     "a clear price"
+    ],
+    "legibility_penalty": 0.3
+   },
+   "name": "Eli",
+   "bio": "55-64, on desktop. A browsing from an ad who skims.",
+   "avatar": "🧓"
+  }
+ ]
+}

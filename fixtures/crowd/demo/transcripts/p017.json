@@ -1,0 +1,47 @@
+{
+ "persona_id": "p017",
+ "steps": [
+  {
+   "viewport": 0,
+   "action": {
+    "kind": "leave",
+    "reason": "not convinced"
+   },
+   "monologue": "\"Tiago's new book Life in Perspective is OUT NOW!\"... not for me.",
+   "p_convert": 0.155
+  }
+ ],
+ "outcome": "bounced",
+ "fixations": [
+  {
+   "x": 258.6,
+   "y": 86.3,
+   "duration_ms": 623.0
+  },
+  {
+   "x": 101.3,
+   "y": 140.1,
+   "duration_ms": 347.0
+  },
+  {
+   "x": 165.0,
+   "y": 212.7,
+   "duration_ms": 577.0
+  },
+  {
+   "x": 209.2,
+   "y": 277.0,
+   "duration_ms": 549.0
+  },
+  {
+   "x": 172.4,
+   "y": 366.8,
+   "duration_ms": 230.0
+  },
+  {
+   "x": 93.4,
+   "y": 435.9,
+   "duration_ms": 554.0
+  }
+ ]
+}
