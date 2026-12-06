@@ -8,6 +8,7 @@ tiles cut from the full-page screenshot, one LLM call per tile.
 from __future__ import annotations
 
 import io
+import math
 import random
 from collections.abc import Callable
 from dataclasses import dataclass, field
@@ -16,6 +17,7 @@ from pathlib import Path
 from PIL import Image
 
 from modal_app.crowd.llm import CrowdLLM
+from modal_app.crowd.sample import MOBILE
 from modal_app.schema import (
     Box,
     ClickAction,
@@ -31,6 +33,7 @@ from modal_app.schema import (
     VisitResult,
     VisitStep,
 )
+from modal_app.score.visits import Step, Visit
 
 SKIP_ROLES = {"group", "nav", "list"}
 """Containers: their children carry the content."""
@@ -60,8 +63,15 @@ class VisitPage:
 
     @classmethod
     def load(cls, capture_dir: Path) -> VisitPage:
-        tree = PageTree.model_validate_json((capture_dir / "tree.json").read_text())
-        return cls(tree, Image.open(capture_dir / "full.jpg"), Image.open(capture_dir / "mobile.jpg"))
+        return cls.of(*((capture_dir / name).read_bytes() for name in ("tree.json", "full.jpg", "mobile.jpg")))
+
+    @classmethod
+    def of(cls, tree_json: bytes, full_jpg: bytes, mobile_jpg: bytes) -> VisitPage:
+        tree = PageTree.model_validate_json(tree_json)
+        desktop, mobile = (Image.open(io.BytesIO(b)) for b in (full_jpg, mobile_jpg))
+        desktop.load()
+        mobile.load()
+        return cls(tree, desktop, mobile)
 
     def _image(self, device: Device) -> Image.Image:
         return self.mobile if device == "mobile" else self.desktop
@@ -119,13 +129,17 @@ class VisitPage:
         return ids
 
 
-def personalize(fixations: list[Fixation], persona: Persona, nodes: list[Node], page: VisitPage) -> list[Fixation]:
-    """Cut the scanpath to this person's length; scale dwell by text vs image."""
+def personalize(
+    fixations: list[Fixation], persona: Persona, nodes: list[Node], page: VisitPage, device: Device | None = None
+) -> list[Fixation]:
+    """Cut the scanpath to this person's length; scale dwell by text vs image.
+    `device` is the screenshot the fixations are on; the persona's by default."""
     k = persona.knobs
+    device = device or persona.context.device
     images = [n.box for n in nodes if n.role in ("image", "video", "logo")]
 
     def on_image(f: Fixation) -> bool:
-        x, y = page.to_tree(persona.context.device, f.x, f.y)
+        x, y = page.to_tree(device, f.x, f.y)
         return any(b.x <= x <= b.x + b.w and b.y <= y <= b.y + b.h for b in images)
 
     return [
@@ -179,8 +193,69 @@ def stub_fixations(tile: Tile) -> list[Fixation]:
 
 
 def hero_event(hero: Persona, page: VisitPage, fixations_for: FixationsFor) -> CrowdHero:
-    tile = page.tile(hero.context.device, 0, hero.context.viewport.h)
-    return CrowdHero(persona=hero, scanpath=personalize(fixations_for(tile), hero, page.tree_slice(tile), page))
+    """The hero's scanpath on the desktop fold, which is what the UI shows them over."""
+    tile = page.tile("desktop", 0, page.tree.viewport.h)
+    scanpath = personalize(fixations_for(tile), hero, page.tree_slice(tile), page, "desktop")
+    return CrowdHero(persona=hero, scanpath=scanpath)
+
+
+def tile_key(device: Device, index: int) -> str:
+    return f"{device}:{index}"
+
+
+EyeTable = dict[str, list[Fixation]]
+"""tile_key → the eye model's scanpath on that tile. Computed once per page,
+so a hundred visitors cost one eye pass, not a hundred."""
+
+MAX_STEPS = 12
+"""The largest step budget sample.knobs gives anyone; no visitor sees a tile past it."""
+
+
+def look(page: VisitPage, fixations_for: FixationsFor) -> EyeTable:
+    out: EyeTable = {}
+    for device, vh in (("desktop", page.tree.viewport.h), ("mobile", MOBILE.h)):
+        for i in range(min(MAX_STEPS, page.tile_count(device, vh))):
+            out[tile_key(device, i)] = fixations_for(page.tile(device, i, vh))
+    return out
+
+
+def from_table(table: EyeTable) -> FixationsFor:
+    return lambda tile: table[tile_key(tile.device, tile.index)]
+
+
+def to_desktop(page: VisitPage, device: Device, fixations: list[Fixation]) -> list[Fixation]:
+    """A device's page px → the desktop page px the tree, grids and UI use."""
+    out = []
+    for f in fixations:
+        x, y = page.to_tree(device, f.x, f.y)
+        out.append(f.model_copy(update={"x": round(x, 1), "y": round(y, 1)}))
+    return out
+
+
+def score_visit(persona: Persona, result: VisitResult, page: VisitPage) -> Visit:
+    """What scoring needs, in desktop page px and desktop viewports for everyone."""
+    device = persona.context.device
+    deepest = max((s.viewport for s in result.steps), default=0)
+    if device == "mobile":
+        _, bottom = page.to_tree(device, 0, (deepest + 1) * persona.context.viewport.h)
+        deepest = max(0, math.ceil(bottom / page.tree.viewport.h) - 1)
+    steps = [
+        Step(
+            action=s.action.kind,
+            node_id=getattr(s.action, "node_id", None),
+            reason=getattr(s.action, "reason", None),
+        )
+        for s in result.steps
+    ]
+    return Visit(
+        persona_id=persona.id,
+        segment=persona.segment,
+        device=device,
+        fixations=to_desktop(page, device, result.fixations),
+        steps=steps,
+        deepest_viewport=deepest,
+        outcome=result.outcome,
+    )
 
 
 def visit_event(i: int, persona: Persona, result: VisitResult) -> CrowdVisit:

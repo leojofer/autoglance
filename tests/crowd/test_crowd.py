@@ -153,3 +153,21 @@ def test_demo_fixture_validates():
     visits = [CrowdVisit.model_validate_json(line) for line in lines[1:]]
     assert len(visits) == len(crowd["personas"])
     assert list((DEMO / "transcripts").glob("*.json"))
+
+
+def test_a_mobile_visit_is_scored_in_desktop_px_and_desktop_viewports(page):
+    from modal_app.crowd.visit import score_visit
+    from modal_app.schema import Fixation, ScrollAction, VisitResult, VisitStep
+
+    p = page
+    persona = next(x for x in sample_crowd(FakeCrowdLLM().infer_audience(p.tree), 100, 0) if x.context.device == "mobile")
+    mid_y = p.mobile.height / 2
+    steps = [VisitStep(viewport=i, action=ScrollAction(), monologue="", p_convert=0.1) for i in range(3)]
+    result = VisitResult(persona_id=persona.id, steps=steps, outcome="left",
+                         fixations=[Fixation(x=390, y=mid_y, duration_ms=200)])
+    v = score_visit(persona, result, p)
+    assert v.fixations[0].x == p.tree.page.w
+    assert abs(v.fixations[0].y - p.tree.page.h / 2) < 1
+    # Three 844 px mobile viewports cover the same share of the desktop page.
+    reach = 3 * 844 / p.mobile.height * p.tree.page.h
+    assert v.reach_y(p.tree.viewport.h) >= reach > v.deepest_viewport * p.tree.viewport.h
