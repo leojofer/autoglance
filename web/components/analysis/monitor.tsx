@@ -1,5 +1,7 @@
+"use client";
+
 import Image from "next/image";
-import type { CSSProperties, ReactNode, Ref } from "react";
+import { useMemo, useState, type CSSProperties, type ReactNode, type Ref } from "react";
 import { blobs as toBlobs, FOLD, type HeatCell } from "@/lib/analysis/heat";
 
 /**
@@ -36,23 +38,35 @@ export function Monitor({
   );
 }
 
-/** A screenshot filling the screen, top-aligned. */
-export function Screenshot({ src, className = "" }: { src: string; className?: string }) {
-  return <Image src={src} alt="" fill unoptimized className={`object-cover object-top ${className}`} />;
+/** A screenshot filling the screen, top-aligned. With `fadeIn` it appears once decoded, never half-painted. */
+export function Screenshot({ src, className = "", fadeIn = false }: { src: string; className?: string; fadeIn?: boolean }) {
+  const [loaded, setLoaded] = useState(!fadeIn);
+  return (
+    <Image
+      src={src}
+      alt=""
+      fill
+      unoptimized
+      priority
+      onLoad={() => setLoaded(true)}
+      className={`object-cover object-top transition-opacity duration-700 ease-out ${loaded ? "opacity-100" : "opacity-0"} ${className}`}
+    />
+  );
 }
 
 /**
  * Soft attention blobs over the fold, like Paper's "Heat Map" frame: radial
  * gradients behind a 22 px blur (at a 960 px screen), at 85% opacity.
  */
-export function HeatLayer({ cells, className = "" }: { cells: HeatCell[]; className?: string }) {
+export function HeatLayer({ cells, className = "opacity-85" }: { cells: HeatCell[]; className?: string }) {
+  const drawn = useMemo(() => toBlobs(cells), [cells]);
   return (
     <div
       aria-hidden
-      className={`absolute inset-0 opacity-85 ${className}`}
+      className={`absolute inset-0 ${className}`}
       style={{ filter: `blur(calc(22 * 100cqw / 960))` }}
     >
-      {toBlobs(cells).map((blob, i) => (
+      {drawn.map((blob, i) => (
         <div
           key={i}
           className="absolute rounded-full"

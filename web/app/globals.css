@@ -94,6 +94,9 @@ body {
   --animate-panel-in: rise-in 600ms 600ms ease-out both;
   --animate-stats-in: rise-in 700ms 200ms ease-out both;
   --animate-bar-in: bar-in 900ms 500ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-from-merged: from-merged 900ms cubic-bezier(0.65, 0, 0.35, 1) both;
+  --animate-settle-in: settle-in 900ms cubic-bezier(0.65, 0, 0.35, 1) both;
+  --animate-fade-out: fade-out 600ms cubic-bezier(0.65, 0, 0.35, 1) both;
 
   @keyframes fade-in {
     from {
@@ -145,6 +148,43 @@ body {
   @keyframes bar-in {
     from {
       width: 0;
+    }
+  }
+
+  /* 06: the grid starts zoomed in on its first tile, which is 05's frame. */
+  @keyframes grow-out {
+    from {
+      transform: var(--from);
+    }
+  }
+
+  /* 02 while waiting: the page drifts a little, so the frame is never frozen. */
+  @keyframes drift {
+    to {
+      transform: scale(1.025) translateY(-0.6%);
+    }
+  }
+
+  /* 08: the slider grows out of 07's merged monitor. */
+  @keyframes from-merged {
+    from {
+      opacity: 0;
+      transform: var(--from);
+    }
+  }
+
+  /* 09: the improved page settles back into a monitor. */
+  @keyframes settle-in {
+    from {
+      opacity: 0;
+      transform: scale(1.35);
+    }
+  }
+
+  /* Scene changes: the old scene fades out over the new one. */
+  @keyframes fade-out {
+    to {
+      opacity: 0;
     }
   }
 

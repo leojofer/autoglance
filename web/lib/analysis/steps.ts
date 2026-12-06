@@ -24,8 +24,8 @@ export const STEPS = [
   { id: "heat-map", artboard: "04 — Heat map", trigger: "attention.map", minDwellMs: 2500 },
   { id: "visitor", artboard: "05 — Visitor with cursor", trigger: "crowd.hero", minDwellMs: 6500 },
   { id: "crowd", artboard: "06 — 100 visitors", trigger: "crowd.visit", minDwellMs: 3000 },
-  { id: "consolidate", artboard: "07 — Consolidate", trigger: "crowd.merged", minDwellMs: 4000 },
-  { id: "optimized", artboard: "08 — Optimized", trigger: "page.improved", minDwellMs: 5000 },
+  { id: "consolidate", artboard: "07 — Consolidate", trigger: "crowd.merged", minDwellMs: 3500 },
+  { id: "optimized", artboard: "08 — Optimized", trigger: "page.improved", minDwellMs: 6000 },
   { id: "results", artboard: "09 — Results", trigger: "results", minDwellMs: 0 },
 ] as const satisfies readonly Step[];
 

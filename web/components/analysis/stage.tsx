@@ -25,7 +25,7 @@ export function Stage({ children, label }: { children: ReactNode; label?: string
   return (
     <main ref={ref} aria-label={label} className="relative h-dvh w-full overflow-clip bg-background">
       <div
-        className="absolute top-1/2 left-1/2 h-[900px] w-[1440px]"
+        className="absolute top-1/2 left-1/2 h-[900px] w-[1440px] overflow-clip"
         style={{ transform: `translate(-50%, -50%) scale(${scale})`, visibility: scale ? undefined : "hidden" }}
       >
         {children}

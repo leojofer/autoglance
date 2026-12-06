@@ -2,8 +2,9 @@
 
 import { useEffect, useRef } from "react";
 import { FOLD, type HeatCell } from "@/lib/analysis/heat";
-import type { Fixation } from "@/lib/schema.gen";
+import type { Fixation, PageLayout } from "@/lib/schema.gen";
 import { Cursor, HeatLayer, Monitor, Screenshot } from "./monitor";
+import { Skeleton } from "./skeleton";
 
 /** Paper artboards 03–05, in artboard px. */
 const MONITOR = { w: 996, h: 754, screenInset: 18, screenScale: 960 / 1440 };
@@ -21,35 +22,60 @@ export interface SceneVisitor {
 }
 
 /**
- * The monitor scene of 03–05 and every tile of 06–07: the page in a monitor,
- * optionally with a heat map, optionally with a visitor beside it. Without a
- * visitor the monitor is centred (03–04); with one it moves aside (05).
+ * Where the page sits on the artboard:
+ * - full: the screen fills the artboard, as the page itself (01–02),
+ * - monitor: the monitor centred (03–04),
+ * - aside: the monitor moved left to make room for a visitor (05).
+ */
+export type SceneMode = "full" | "monitor" | "aside";
+
+/** Monitor transforms per mode, origin at the monitor's top-left. Transform only, so moves stay on the GPU. */
+const FULL_SCALE = 1440 / 960;
+const TRANSFORM: Record<SceneMode, string> = {
+  full: `translate(${-(CENTRED_LEFT + MONITOR.screenInset * FULL_SCALE)}px, ${-(TOP + MONITOR.screenInset * FULL_SCALE)}px) scale(${FULL_SCALE})`,
+  monitor: "none",
+  aside: `translateX(${ASIDE_LEFT - CENTRED_LEFT}px)`,
+};
+
+/**
+ * The page scene of 01–05 and of 07's merged monitor. One element across
+ * 01–05: the skeleton, the screenshot over it, the monitor pulling back
+ * from the screen, the heat map and the visitor all happen to the same nodes,
+ * so nothing remounts and the screenshot never reloads.
  */
 export function VisitorScene({
   src,
   heat,
   visitor,
-  zoomIn = false,
+  mode = visitor ? "aside" : "monitor",
+  skeleton,
+  waiting = false,
 }: {
-  src: string;
+  src: string | null;
   heat: HeatCell[] | null;
   visitor: SceneVisitor | null;
-  /** Start from the screen filling the artboard, as 02 left it (03). */
-  zoomIn?: boolean;
+  mode?: SceneMode;
+  /** Drawn under the screenshot until it has loaded (01). */
+  skeleton?: PageLayout;
+  /** The next stage hasn't reported yet: keep something gently moving. */
+  waiting?: boolean;
 }) {
   return (
     <div className="relative h-[900px] w-[1440px]">
       <Monitor
-        className={`absolute transition-[left] duration-900 ease-in-out motion-reduce:transition-none ${zoomIn ? "motion-safe:animate-zoom-out" : ""}`}
-        style={{
-          width: MONITOR.w,
-          top: TOP,
-          left: visitor ? ASIDE_LEFT : CENTRED_LEFT,
-          transformOrigin: `${MONITOR.w / 2}px ${MONITOR.screenInset + 300}px`,
-        }}
+        className="absolute origin-top-left transition-transform duration-[900ms] ease-[cubic-bezier(0.65,0,0.35,1)] will-change-transform motion-reduce:transition-none"
+        style={{ width: MONITOR.w, top: TOP, left: CENTRED_LEFT, transform: TRANSFORM[mode] }}
       >
-        <Screenshot src={src} />
-        {heat && <HeatLayer cells={heat} className="motion-safe:animate-heat-in" />}
+        <div
+          className={`absolute inset-0 ${waiting ? "motion-safe:animate-[drift_7s_ease-in-out_infinite_alternate]" : ""}`}
+        >
+          {skeleton && <Skeleton layout={skeleton} pulse={waiting && !src} />}
+          {src && <Screenshot src={src} fadeIn />}
+        </div>
+        <HeatLayer
+          cells={heat ?? []}
+          className={`transition-opacity duration-[1400ms] ease-out ${heat ? "opacity-85" : "opacity-0"}`}
+        />
       </Monitor>
       {visitor && <Visitor visitor={visitor} />}
     </div>
