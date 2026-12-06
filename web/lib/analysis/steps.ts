@@ -1,4 +1,6 @@
-import type { JobEvent } from "./pending-events";
+import type { Envelope } from "@/lib/schema.gen";
+
+export type JobEvent = Envelope["event"];
 
 export type Trigger = JobEvent["t"];
 

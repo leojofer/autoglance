@@ -1,5 +1,5 @@
 import { isTerminal, parseEnvelope } from "@/lib/analysis/reducer";
-import type { Envelope } from "@/lib/analysis/pending-events";
+import type { Envelope } from "@/lib/schema.gen";
 import type { JobSource } from "./source";
 
 interface Options {
