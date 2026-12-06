@@ -154,7 +154,7 @@ def _segment(nodes: list[_W], viewport_h: float) -> list[list[_W]]:
         else:
             run.append(n)
     flush()
-    return _merge_tiny(out)
+    return _merge_fragments(out)
 
 
 def _bottom(seg: list[_W]) -> float:
@@ -165,7 +165,7 @@ def _top(seg: list[_W]) -> float:
     return min(n.box.y for n in seg)
 
 
-def _merge_tiny(segs: list[list[_W]]) -> list[list[_W]]:
+def _merge_fragments(segs: list[list[_W]]) -> list[list[_W]]:
     """Fold slivers and layered pieces (a hero's background media under its
     copy) into the section before them. A leading top bar stays separate."""
     out: list[list[_W]] = []
@@ -309,8 +309,13 @@ def build_tree(raw: list[RawNode], meta: PageMeta, viewport: Size, page: Size) -
     palette = build_palette((n.raw for n in kept), gaps)
 
     sections = [
-        Section(id=s.root.raw.id, role=section_role(f), box=_round(s.box), children=[_node(b, palette) for b in s.blocks])
-        for s, f in zip(segs, _facts(segs))
+        Section(
+            id=s.root.raw.id,
+            role=section_role(f),
+            box=_round(s.box),
+            children=[_node(b, palette) for b in s.blocks],
+        )
+        for s, f in zip(segs, _facts(segs), strict=True)
     ]
     return PageTree(
         meta=meta.model_copy(update={"prices": _prices(kept), "primary_cta_ids": _primary_ctas(kept, viewport)}),
