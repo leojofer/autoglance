@@ -1,0 +1,164 @@
+[
+ {
+  "id": "n10",
+  "role": "heading",
+  "text": "The desk that stands up for you.",
+  "heat": 0.27,
+  "area": 0.054,
+  "lift": 5.0,
+  "fixations": 27
+ },
+ {
+  "id": "n15",
+  "role": "image",
+  "text": "",
+  "heat": 0.157,
+  "area": 0.263,
+  "lift": 0.6,
+  "fixations": 4
+ },
+ {
+  "id": "n12",
+  "role": "paragraph",
+  "text": "Halden One learns your rhythm and rises ",
+  "heat": 0.085,
+  "area": 0.02,
+  "lift": 4.2,
+  "fixations": 9
+ },
+ {
+  "id": "n11",
+  "role": "button",
+  "text": "Shop Halden One \u2014 $649",
+  "heat": 0.039,
+  "area": 0.011,
+  "lift": 3.6,
+  "fixations": 6
+ },
+ {
+  "id": "n13",
+  "role": "button",
+  "text": "Watch the film",
+  "heat": 0.013,
+  "area": 0.007,
+  "lift": 1.9,
+  "fixations": 4
+ },
+ {
+  "id": "n8",
+  "role": "button",
+  "text": "Shop now",
+  "heat": 0.004,
+  "area": 0.004,
+  "lift": 1.1,
+  "fixations": 0
+ },
+ {
+  "id": "n14",
+  "role": "paragraph",
+  "text": "\u2605\u2605\u2605\u2605\u2605 4.9 from 12,400 reviews",
+  "heat": 0.004,
+  "area": 0.002,
+  "lift": 1.9,
+  "fixations": 1
+ },
+ {
+  "id": "n21",
+  "role": "heading",
+  "text": "Solid European oak",
+  "heat": 0.004,
+  "area": 0.002,
+  "lift": 2.1,
+  "fixations": 0
+ },
+ {
+  "id": "n22",
+  "role": "paragraph",
+  "text": "Hand-finished, built to outlast you.",
+  "heat": 0.004,
+  "area": 0.002,
+  "lift": 1.8,
+  "fixations": 0
+ },
+ {
+  "id": "n25",
+  "role": "paragraph",
+  "text": "Assembled in your office in 20 minutes.",
+  "heat": 0.004,
+  "area": 0.003,
+  "lift": 1.6,
+  "fixations": 0
+ },
+ {
+  "id": "n24",
+  "role": "heading",
+  "text": "Free delivery",
+  "heat": 0.003,
+  "area": 0.001,
+  "lift": 2.0,
+  "fixations": 0
+ },
+ {
+  "id": "n18",
+  "role": "heading",
+  "text": "Rises on its own",
+  "heat": 0.002,
+  "area": 0.002,
+  "lift": 1.0,
+  "fixations": 0
+ },
+ {
+  "id": "n19",
+  "role": "paragraph",
+  "text": "Nudges you to stand every 45 minutes.",
+  "heat": 0.001,
+  "area": 0.003,
+  "lift": 0.5,
+  "fixations": 0
+ },
+ {
+  "id": "n2",
+  "role": "logo",
+  "text": "Halden",
+  "heat": 0.0,
+  "area": 0.001,
+  "lift": 0.3,
+  "fixations": 0
+ },
+ {
+  "id": "n4",
+  "role": "link",
+  "text": "Desks",
+  "heat": 0.0,
+  "area": 0.0,
+  "lift": 0.0,
+  "fixations": 0
+ },
+ {
+  "id": "n5",
+  "role": "link",
+  "text": "Accessories",
+  "heat": 0.0,
+  "area": 0.001,
+  "lift": 0.0,
+  "fixations": 0
+ },
+ {
+  "id": "n6",
+  "role": "link",
+  "text": "Reviews",
+  "heat": 0.0,
+  "area": 0.001,
+  "lift": 0.1,
+  "fixations": 0
+ },
+ {
+  "id": "n7",
+  "role": "link",
+  "text": "Showrooms",
+  "heat": 0.0,
+  "area": 0.001,
+  "lift": 0.2,
+  "fixations": 0
+ }
+]
