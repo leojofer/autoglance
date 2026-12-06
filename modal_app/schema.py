@@ -196,18 +196,6 @@ class JobDone(Model):
     report: str
 
 
-JobEvent = Annotated[
-    Union[PageFound, PageLayout, PageCaptured, JobError, JobDone], Field(discriminator="t")
-]
-
-
-class Envelope(Model):
-    """One line of the event log. `seq` is the SSE id."""
-
-    seq: int
-    event: JobEvent
-
-
 class Report(Model):
     """report.json: a finished job's event log folded into its final state."""
 
@@ -368,8 +356,8 @@ class CrowdVisit(Model):
     outcome: VisitOutcome
 
 
-CROWD_EXPORTS = (CrowdHero, CrowdVisit, AudienceGuess, VisitResult)
-"""Not yet in JobEvent; gen_ts emits them so the UI can build against them."""
+CROWD_EXPORTS = (AudienceGuess, VisitResult)
+"""Not events; gen_ts emits them so the UI can build against them."""
 
 
 # ---- scoring ----------------------------------------------------------------
@@ -452,5 +440,28 @@ class Results(Model):
     ci: Intervals
 
 
-SCORING_EXPORTS = (AttentionMap, CrowdMerged, Results)
-"""Not yet in JobEvent; gen_ts emits them so the UI can build against them."""
+# ---- event log ----------------------------------------------------------------
+
+
+JobEvent = Annotated[
+    Union[
+        PageFound,
+        PageLayout,
+        PageCaptured,
+        AttentionMap,
+        CrowdHero,
+        CrowdVisit,
+        CrowdMerged,
+        Results,
+        JobError,
+        JobDone,
+    ],
+    Field(discriminator="t"),
+]
+
+
+class Envelope(Model):
+    """One line of the event log. `seq` is the SSE id."""
+
+    seq: int
+    event: JobEvent
