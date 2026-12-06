@@ -45,15 +45,24 @@ class EventLog:
         self.ended = False
 
     def append(self, event: JobEvent) -> Envelope:
-        env = Envelope(seq=self._head + 1, event=event)
-        if env.seq % CHUNK == 0:
-            self._chunk = []
-        self._chunk.append(env.model_dump_json())
-        self._store[chunk_key(self._job, env.seq // CHUNK)] = list(self._chunk)
-        self._head = env.seq
-        self._store[head_key(self._job)] = env.seq
-        self.ended = is_terminal(env)
-        return env
+        return self.extend([event])[0]
+
+    def extend(self, events: list[JobEvent]) -> list[Envelope]:
+        """Appends several events with one write per touched chunk and one head write."""
+        envs = []
+        for event in events:
+            env = Envelope(seq=self._head + 1 + len(envs), event=event)
+            if env.seq % CHUNK == 0:
+                if envs:  # this batch filled the previous chunk; it was written whole otherwise
+                    self._store[chunk_key(self._job, env.seq // CHUNK - 1)] = list(self._chunk)
+                self._chunk = []
+            self._chunk.append(env.model_dump_json())
+            envs.append(env)
+        self._store[chunk_key(self._job, envs[-1].seq // CHUNK)] = list(self._chunk)
+        self._head = envs[-1].seq
+        self._store[head_key(self._job)] = self._head
+        self.ended = is_terminal(envs[-1])
+        return envs
 
 
 def read_after(store: Store, job_id: str, after: int) -> list[Envelope]:

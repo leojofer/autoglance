@@ -77,3 +77,14 @@ def test_replaying_a_full_job_takes_a_few_reads():
     reads.clear()
     assert len(read_after(store, "job", -1)) == 110
     assert len(reads) <= 1 + 110 // CHUNK + 1
+
+
+def test_batches_of_any_size_across_chunk_edges_read_back_in_order():
+    store: dict = {}
+    log = EventLog(store, "job")
+    titles = iter(str(i) for i in range(1000))
+    for size in (1, CHUNK - 1, CHUNK, 3, CHUNK * 2 + 1, 1):
+        envs = log.extend([PageFound(title=next(titles)) for _ in range(size)])
+        assert store[("job", "head")] == envs[-1].seq
+    n = 1 + CHUNK - 1 + CHUNK + 3 + CHUNK * 2 + 1 + 1
+    assert [e.event.title for e in read_after(store, "job", -1)] == [str(i) for i in range(n)]

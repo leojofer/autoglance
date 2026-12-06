@@ -11,6 +11,8 @@ from __future__ import annotations
 
 import functools
 import json
+import queue
+import threading
 import time
 from collections.abc import Callable, Iterable, Iterator, Sequence
 from concurrent.futures import ThreadPoolExecutor
@@ -20,7 +22,7 @@ from pathlib import Path
 
 import modal
 
-from modal_app.app import ARTIFACTS_MOUNT, app, artifacts_volume, capture_in_sandbox, events_dict, worker_image
+from modal_app.app import ARTIFACTS_MOUNT, app, artifacts_volume, capture_in_sandbox, events_dict, web_image
 from modal_app.artifacts import ArtifactStore, VolumeArtifacts, serve_artifacts
 from modal_app.crowd.llm import CrowdLLM
 from modal_app.crowd.run import build_crowd
@@ -53,6 +55,8 @@ Visits = Callable[[VisitPage, str, list[Persona], EyeTable], Iterable[tuple[int,
 """(page, its file prefix in the job, personas, eye table) → (persona index, result), in any order."""
 Render = Callable[[bytes, bytes, Sequence[Op], bytes | None], dict[str, bytes]]
 
+FLUSH_S = 0.25
+"""The gateway polls the log every 0.25 s, so grouping visits this long costs no latency."""
 CROWD_SIZE = 100
 CROWD_SEED = 0
 AFTER = "after"
@@ -155,12 +159,16 @@ def analyse(job_id: str, files: dict[str, bytes], log: EventLog, artifacts: Arti
 
     before: list[Visit] = []
     with stage("visits", t):
-        for i, result in within(BUDGET_S["visits"], stages.visits(page, "", personas, table)):
-            visit = score_visit(personas[i], result, page)
-            before.append(visit)
-            log.append(CrowdVisit(i=i, avatar=personas[i].avatar, segment=personas[i].segment,
-                                  fixations=compact(visit.fixations), outcome=visit.outcome,
-                                  simulated=eyes_sim or crowd_sim))
+        arrivals = within(BUDGET_S["visits"], stages.visits(page, "", personas, table))
+        for batch in batched(arrivals, FLUSH_S):
+            events = []
+            for i, result in batch:
+                visit = score_visit(personas[i], result, page)
+                before.append(visit)
+                events.append(CrowdVisit(i=i, avatar=personas[i].avatar, segment=personas[i].segment,
+                                         fixations=compact(visit.fixations), outcome=visit.outcome,
+                                         simulated=eyes_sim or crowd_sim))
+            log.extend(events)
 
     with stage("aggregate", t):
         merged = aggregate(before, tree)
@@ -194,6 +202,40 @@ def timed(timings: dict[str, float], name: str, fn: Callable, *args):
         return fn(*args)
     finally:
         timings[name] = round(time.monotonic() - start, 2)
+
+
+def batched(items: Iterable, every_s: float) -> Iterator[list]:
+    """Whatever arrived in each `every_s` window, so a burst of visits costs one
+    log write while a slow trickle still streams within `every_s`."""
+    q: queue.Queue = queue.Queue()
+    END = object()
+
+    def pump() -> None:
+        try:
+            for item in items:
+                q.put(item)
+        except BaseException as e:
+            q.put(e)
+        q.put(END)
+
+    threading.Thread(target=pump, daemon=True).start()
+    while True:
+        batch: list = [q.get()]
+        deadline = time.monotonic() + every_s
+        while batch[-1] is not END and not isinstance(batch[-1], BaseException):
+            try:
+                batch.append(q.get(timeout=max(0.0, deadline - time.monotonic())))
+            except queue.Empty:
+                break
+        last = batch[-1]
+        if last is END or isinstance(last, BaseException):
+            batch.pop()
+        if batch:
+            yield batch
+        if isinstance(last, BaseException):
+            raise last
+        if last is END:
+            return
 
 
 def within(budget_s: float, items: Iterable) -> Iterator:
@@ -257,7 +299,7 @@ def _crowd_llm() -> CrowdLLM:
     return crowd_llm()
 
 
-@app.function(image=worker_image, volumes={ARTIFACTS_MOUNT: artifacts_volume}, timeout=VISIT_TIMEOUT_S, retries=1)
+@app.function(image=web_image, volumes={ARTIFACTS_MOUNT: artifacts_volume}, timeout=VISIT_TIMEOUT_S, retries=1)
 @modal.concurrent(max_inputs=25)
 def visit(i: int, persona: Persona, job_id: str, prefix: str, table: EyeTable) -> tuple[int, VisitResult]:
     """One visitor's pass over one page. Pure given its inputs: `visit_one`."""
@@ -272,7 +314,7 @@ def modal_visits(job_id: str) -> Visits:
     return visits
 
 
-@app.function(image=worker_image, timeout=PIPELINE_TIMEOUT_S, retries=0)
+@app.function(image=web_image, timeout=PIPELINE_TIMEOUT_S, retries=0)
 def run(job_id: str, url: str) -> None:
     store = VolumeArtifacts(artifacts_volume, serve_artifacts.get_web_url())
     stages = Stages(
