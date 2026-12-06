@@ -124,7 +124,7 @@ def create_app(
             return JSONResponse({"error": "url must be a public http(s) address"}, status_code=400)
         job_id = secrets.token_hex(10)
         call_id = await asyncio.to_thread(spawn, job_id, url)
-        jobs[job_id] = {"url": url, "call_id": call_id, "created_at": clock()}
+        await asyncio.to_thread(jobs.__setitem__, job_id, {"url": url, "call_id": call_id, "created_at": clock()})
         return JSONResponse({"id": job_id}, status_code=201)
 
     @api.get("/jobs/{job_id}/events")

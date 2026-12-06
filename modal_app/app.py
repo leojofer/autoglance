@@ -81,9 +81,13 @@ def capture_in_sandbox(url: str, emit: Callable[[Envelope], None]) -> dict[str, 
     )
     try:
         proc = sb.exec("python", "-m", "modal_app.capture", url, "--out", SANDBOX_OUT)
-        for line in proc.stdout:
-            if line.strip():
-                emit(Envelope.model_validate_json(line))
+        # stdout arrives in chunks that can split a long line (page.layout).
+        pending = ""
+        for chunk in proc.stdout:
+            *lines, pending = (pending + chunk).split("\n")
+            for line in lines:
+                if line.strip():
+                    emit(Envelope.model_validate_json(line))
         proc.wait()
         files = {}
         for name in OUTPUT_FILES:
