@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import demoLog from "@/fixtures/demo/events.ndjson";
 import unreachableLog from "@/fixtures/unreachable/events.ndjson";
-import type { Envelope } from "@/lib/schema.gen";
+import type { Envelope } from "@/lib/analysis/pending-events";
 import { INITIAL, parseEnvelope, reduce, type AnalysisState } from "./reducer";
 
 const envelopes = (ndjson: string) =>
@@ -10,8 +10,11 @@ const envelopes = (ndjson: string) =>
     .filter(Boolean)
     .map((line) => parseEnvelope(line)!);
 
-const demo = envelopes(demoLog);
+const full = envelopes(demoLog);
+/** The capture part of the demo log: page.found, page.layout, page.captured. */
+const demo = full.slice(0, 3);
 const run = (events: Envelope[], from: AnalysisState = INITIAL) => events.reduce(reduce, from);
+const at = (t: string) => full.findIndex(({ event }) => event.t === t);
 
 describe("reduce", () => {
   test("the demo log reaches the sales page with layout and screenshots", () => {
@@ -73,11 +76,45 @@ describe("reduce", () => {
   });
 });
 
+describe("reduce, steps 03–09", () => {
+  test("the full demo log reaches the results with every part folded in", () => {
+    const state = run(full);
+    expect(state.attention?.grid.cols).toBe(12);
+    expect(state.hero?.persona.avatar).toBeTruthy();
+    expect(state.visits).toHaveLength(100);
+    expect(state.merged?.friction.length).toBeGreaterThan(0);
+    expect(state.improved?.ops.length).toBeGreaterThan(0);
+    expect(state.results?.op_ids).toEqual(state.improved!.ops.map((op) => op.op_id));
+    expect(state.reached).toBe(8);
+  });
+
+  test("each event moves the reached step forward", () => {
+    const reachedAfter = (t: string) => run(full.slice(0, at(t) + 1)).reached;
+    expect(reachedAfter("attention.map")).toBe(3);
+    expect(reachedAfter("crowd.hero")).toBe(4);
+    expect(reachedAfter("crowd.visit")).toBe(5);
+    expect(reachedAfter("crowd.merged")).toBe(6);
+    expect(reachedAfter("page.improved")).toBe(7);
+  });
+
+  test("a visitor seen twice under a new seq is kept once", () => {
+    const visit = full[at("crowd.visit")];
+    const state = run([...full.slice(0, at("crowd.visit") + 1), { seq: visit.seq + 500, event: visit.event }]);
+    expect(state.visits).toHaveLength(1);
+    expect(state.seq).toBe(visit.seq + 500);
+  });
+});
+
 describe("parseEnvelope", () => {
+  test("accepts the pending page.improved event", () => {
+    expect(parseEnvelope(JSON.stringify(full[at("page.improved")]))?.event.t).toBe("page.improved");
+  });
+
+
   test("rejects malformed and unknown payloads", () => {
     expect(parseEnvelope("not json")).toBeNull();
     expect(parseEnvelope('{"seq":"1","event":{"t":"page.found"}}')).toBeNull();
-    expect(parseEnvelope('{"seq":1,"event":{"t":"crowd.visit"}}')).toBeNull();
+    expect(parseEnvelope('{"seq":1,"event":{"t":"crowd.sneeze"}}')).toBeNull();
     expect(parseEnvelope('{"seq":1,"event":{"t":"page.found","title":"x","favicon":null}}')).not.toBeNull();
   });
 });

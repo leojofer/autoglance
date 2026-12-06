@@ -1,17 +1,6 @@
-import type { Envelope } from "@/lib/schema.gen";
+import type { JobEvent } from "./pending-events";
 
-type ContractEvent = Envelope["event"]["t"];
-
-/** Events from ARCHITECTURE.md's event contract that schema.py does not define yet. */
-type PlannedEvent =
-  | "attention.map"
-  | "crowd.hero"
-  | "crowd.visit"
-  | "crowd.merged"
-  | "page.improved"
-  | "results";
-
-export type Trigger = ContractEvent | PlannedEvent;
+export type Trigger = JobEvent["t"];
 
 export interface Step {
   id: string;
