@@ -241,3 +241,98 @@ export interface StyleRefs {
   typography: string | null;
   radius: string | null;
 }
+/**
+ * Attention over the whole page as cols × rows cells, row-major, summing to 1.
+ *
+ * Cell (c, r) covers x in [c·page.w/cols, (c+1)·page.w/cols), likewise for y.
+ *
+ * This interface was referenced by `Schema`'s JSON-Schema
+ * via the `definition` "FixationGrid".
+ */
+export interface FixationGrid {
+  cols: number;
+  rows: number;
+  page: Size;
+  weights: number[];
+}
+/**
+ * This interface was referenced by `Schema`'s JSON-Schema
+ * via the `definition` "AttentionMap".
+ */
+export interface AttentionMap {
+  t: "attention.map";
+  grid: FixationGrid;
+}
+/**
+ * This interface was referenced by `Schema`'s JSON-Schema
+ * via the `definition` "Friction".
+ */
+export interface Friction {
+  id: string;
+  kind: "cta_unseen" | "cta_ignored" | "depth_dropoff" | "price_unseen" | "segment_dropoff";
+  node_ids: string[];
+  share_of_visitors: number;
+  summary: string;
+}
+/**
+ * This interface was referenced by `Schema`'s JSON-Schema
+ * via the `definition` "CrowdMerged".
+ */
+export interface CrowdMerged {
+  t: "crowd.merged";
+  grid: FixationGrid;
+  friction: Friction[];
+}
+/**
+ * after − before, in the metric's own unit (rates as fractions, not points).
+ *
+ * This interface was referenced by `Schema`'s JSON-Schema
+ * via the `definition` "Deltas".
+ */
+export interface Deltas {
+  conversion_rate: number;
+  revenue_per_visitor: number | null;
+  bounce_rate: number;
+}
+/**
+ * This interface was referenced by `Schema`'s JSON-Schema
+ * via the `definition` "Interval".
+ */
+export interface Interval {
+  lo: number;
+  hi: number;
+}
+/**
+ * 95% paired-bootstrap intervals of each delta.
+ *
+ * This interface was referenced by `Schema`'s JSON-Schema
+ * via the `definition` "Intervals".
+ */
+export interface Intervals {
+  conversion_rate: Interval;
+  revenue_per_visitor: Interval | null;
+  bounce_rate: Interval;
+}
+/**
+ * This interface was referenced by `Schema`'s JSON-Schema
+ * via the `definition` "Metrics".
+ */
+export interface Metrics {
+  conversion_rate: number;
+  revenue_per_visitor: number | null;
+  bounce_rate: number;
+}
+/**
+ * Numbers for exactly one op set; see ARCHITECTURE.md, State ownership.
+ *
+ * This interface was referenced by `Schema`'s JSON-Schema
+ * via the `definition` "Results".
+ */
+export interface Results {
+  t: "results";
+  op_ids: string[];
+  before: Metrics;
+  after: Metrics;
+  delta: Deltas;
+  ci: Intervals;
+}
