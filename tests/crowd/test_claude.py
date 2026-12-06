@@ -148,3 +148,26 @@ def test_bios_are_written_on_the_small_model_in_parallel_chunks():
     # Each persona vector carries one age_band: count them per request.
     assert sorted(json.dumps(r["messages"]).count("age_band") for r in seen) == [5, 20, 20]
     assert bios[0] == ("Ann", f"Bio of {personas[0].id}.") and bios[-1] == ("Ann", f"Bio of {personas[-1].id}.")
+
+
+def test_optional_op_refs_are_required_strings_in_the_answer_schema():
+    from anthropic import transform_schema
+
+    from modal_app.claude import REQUIRED_REFS, required_refs, unroll
+    from modal_app.schema import RewriteOutput
+
+    schema = required_refs(unroll(transform_schema(RewriteOutput)))
+    bodies = [b for b in schema["$defs"].values() if any(k in b.get("properties", {}) for k in REQUIRED_REFS)]
+    assert bodies
+    for body in bodies:
+        for key in REQUIRED_REFS:
+            if key in body["properties"]:
+                assert body["properties"][key]["type"] == "string"
+                assert key in body["required"]
+
+
+def test_blank_refs_read_back_as_none_and_other_blanks_stay():
+    from modal_app.claude import blank_refs_to_none
+
+    answer = {"ops": [{"source_id": "", "friction_id": "f2", "text": ""}]}
+    assert blank_refs_to_none(answer) == {"ops": [{"source_id": None, "friction_id": "f2", "text": ""}]}

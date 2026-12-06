@@ -131,7 +131,7 @@ class ClaudeClient:
         """One schema-constrained answer. Asked twice at most: a second time
         only when the first doesn't validate (cut off, refused, or a
         constraint structured outputs can't enforce, like maxLength)."""
-        fmt = {"type": "json_schema", "schema": unpattern(unroll(transform_schema(output)))}
+        fmt = {"type": "json_schema", "schema": required_refs(unroll(transform_schema(output)))}
         for attempt in (0, 1):
             t0 = time.perf_counter()
             with self._gate:
@@ -144,8 +144,8 @@ class ClaudeClient:
             self._count(role, model, usage, time.perf_counter() - t0, r.stop_reason)
             text = next((b.text for b in r.content if b.type == "text"), "")
             try:
-                return output.model_validate_json(text)
-            except ValidationError as e:
+                return output.model_validate(blank_refs_to_none(json.loads(text)))
+            except (ValidationError, json.JSONDecodeError) as e:
                 if attempt:
                     raise
                 log.warning("llm %s answer rejected (stop_reason=%s), asking again: %s",
@@ -199,15 +199,31 @@ def unroll(schema: dict, depth: int = NESTING) -> dict:
     return rest
 
 
-def unpattern(node):
-    """Drops every regex `pattern`. Each one compiles into the answer grammar,
-    and the ids on every op (node, op, token, source) push the rewrite over the
-    API's grammar size limit. The answer is still validated against the full
-    pydantic model afterwards, so a bad id is caught and asked again."""
+REQUIRED_REFS = ("friction_id", "source_id")
+"""Optional per-op references the answer must always fill, with "" for none.
+Each optional field multiplies the compiled grammar; on six op types these two
+alone push the rewrite over the API's grammar size limit."""
+
+
+def required_refs(schema: dict) -> dict:
+    """Turns each optional nullable REQUIRED_REFS field into a required string."""
+    schema = copy.deepcopy(schema)
+    for body in [schema, *schema.get("$defs", {}).values()]:
+        props = body.get("properties", {})
+        for key in REQUIRED_REFS:
+            alts = props.get(key, {}).get("anyOf") if isinstance(props.get(key), dict) else None
+            if alts and {"type": "null"} in alts:
+                props[key] = next(a for a in alts if a != {"type": "null"})
+                body["required"] = [*body.get("required", []), key] if key not in body.get("required", []) else body["required"]
+    return schema
+
+
+def blank_refs_to_none(node):
+    """Reads back the "" that required_refs makes the model write for none."""
     if isinstance(node, dict):
-        return {k: unpattern(v) for k, v in node.items() if not (k == "pattern" and isinstance(v, str))}
+        return {k: None if k in REQUIRED_REFS and v == "" else blank_refs_to_none(v) for k, v in node.items()}
     if isinstance(node, list):
-        return [unpattern(v) for v in node]
+        return [blank_refs_to_none(v) for v in node]
     return node
 
 
