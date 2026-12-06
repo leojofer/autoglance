@@ -311,7 +311,10 @@ MAX_FETCHED_SHEETS = 40
 async def _snapshot(pw: Playwright, page: Page, guard: EgressGuard) -> str:
     snap = await page.evaluate(SNAPSHOT_JS)
     html: str = snap["html"]
-    pending = [p for p in snap["pending"] if p["href"]][:MAX_FETCHED_SHEETS]
+    pending = [p for p in snap["pending"] if p["href"]]
+    for p in pending[MAX_FETCHED_SHEETS:]:
+        html = html.replace(p["key"], p["fallback"].replace("</style", "<\\/style"), 1)
+    pending = pending[:MAX_FETCHED_SHEETS]
     if not pending:
         return html
     req = await pw.request.new_context(proxy={"server": guard.server}, user_agent=USER_AGENT, timeout=FETCH_TIMEOUT_MS)
@@ -333,5 +336,5 @@ async def _snapshot(pw: Playwright, page: Page, guard: EgressGuard) -> str:
     finally:
         await req.dispose()
     for p, css in zip(pending, sheets):
-        html = html.replace(p["key"], css, 1)
+        html = html.replace(p["key"], css or p["fallback"].replace("</style", "<\\/style"), 1)
     return html

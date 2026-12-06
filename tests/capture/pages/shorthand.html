@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><title>Shorthand</title>
+  <link rel="stylesheet" href="shorthand.css">
+  <!-- Like notion.com's CSS modules: a shorthand set from var(), which the CSSOM serializes as empty longhands. -->
+  <style>:root { --lede-font: 400 28px/1.4 serif; } .lede { font: var(--lede-font); font-variation-settings: normal; }</style>
+</head>
+<body>
+  <main>
+    <h1 class="title">A title sized only through a var() shorthand</h1>
+    <p class="lede">A lede sized the same way, from an inline style sheet.</p>
+    <a class="button" href="/signup">Start free</a>
+  </main>
+</body>
+</html>
