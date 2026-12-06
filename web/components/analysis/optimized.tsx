@@ -1,10 +1,19 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react";
 import type { PageImproved } from "@/lib/schema.gen";
 
+/**
+ * Where 07 left the page: the merged monitor's screen, as a share of the
+ * 1440×900 artboard (ONE at 380,237, 680 wide, showing 05's aside scene).
+ */
+const ONE_SCALE = 680 / 1440;
+const FROM_07 = `translate(${((380 + 90 * ONE_SCALE) / 1440) * 100}%, ${((237 + 91 * ONE_SCALE) / 900) * 100}%) scale(${(960 * ONE_SCALE) / 1440})`;
+
 const START = 100;
+const SWEEP_MS = 900;
+const HOLD_MS = 1600;
 const CENTRE = 50;
 const KEY_STEP = 5;
 
@@ -12,7 +21,8 @@ const KEY_STEP = 5;
  * Paper's 08: the page before and after, stacked full-bleed at the same
  * 1440×900 crop. Drag the divider (or use the arrow keys) to reveal the
  * original on the left and the improved page on the right. On entry the
- * divider sweeps once from the right edge to the centre, to show it moves.
+ * divider sweeps from the right edge to the left, showing the whole improved
+ * page, holds, then settles in the centre, to show it moves.
  */
 export function Optimized({ before, improved }: { before: string; improved: PageImproved }) {
   const frame = useRef<HTMLDivElement>(null);
@@ -23,9 +33,16 @@ export function Optimized({ before, improved }: { before: string; improved: Page
 
   useEffect(() => {
     if (!sweeping) return;
-    // Two frames: the first paints the divider at the edge, the second starts the sweep.
-    let id = requestAnimationFrame(() => (id = requestAnimationFrame(() => setPosition(CENTRE))));
-    return () => cancelAnimationFrame(id);
+    // Paint the divider at the right edge, sweep it all the way left so the
+    // whole improved page shows, hold, then settle in the centre.
+    let id = requestAnimationFrame(() => (id = requestAnimationFrame(() => setPosition(0))));
+    const settle = setTimeout(() => setPosition(CENTRE), SWEEP_MS + HOLD_MS);
+    const done = setTimeout(() => setSweeping(false), 2 * SWEEP_MS + HOLD_MS);
+    return () => {
+      cancelAnimationFrame(id);
+      clearTimeout(settle);
+      clearTimeout(done);
+    };
     // Once, on entry.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -60,8 +77,8 @@ export function Optimized({ before, improved }: { before: string; improved: Page
     <main className="relative flex h-dvh w-full items-start justify-center overflow-clip bg-background tablet:items-center">
       <div
         ref={frame}
-        className="relative cursor-ew-resize touch-pan-y overflow-clip select-none motion-safe:animate-fade-in"
-        style={{ aspectRatio: "1440 / 900", width: "min(100vw, 100dvh * 1.6)" }}
+        className="relative origin-top-left cursor-ew-resize touch-pan-y overflow-clip select-none motion-safe:animate-from-merged"
+        style={{ aspectRatio: "1440 / 900", width: "min(100vw, 100dvh * 1.6)", "--from": FROM_07 } as CSSProperties}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
