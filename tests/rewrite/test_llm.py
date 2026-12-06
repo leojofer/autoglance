@@ -4,7 +4,8 @@ import httpx
 import pytest
 
 from modal_app.rewrite.apply import apply_to_tree
-from modal_app.rewrite.llm import FakeRewriteLLM, OpenAICompatRewriteLLM, rewrite
+from modal_app.llm.client import ModalLLM
+from modal_app.rewrite.llm import FakeRewriteLLM, ModalRewriteLLM, rewrite
 from modal_app.rewrite.prompt import build_prompt
 from modal_app.rewrite.validate import validate
 from modal_app.schema import Box, Clone, Move, ReplaceText, RewriteOutput
@@ -47,16 +48,18 @@ def test_an_uncited_change_is_sent_back_and_dropped_if_still_uncited():
     assert "missing_source" in llm.prompts[1].user
 
 
-def test_the_openai_client_asks_for_schema_constrained_json():
+def test_the_modal_client_asks_for_schema_constrained_json():
     seen = {}
 
     def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.path == "/health":
+            return httpx.Response(200)
         seen["url"] = str(request.url)
         seen["body"] = json.loads(request.content)
         content = RewriteOutput(ops=[GOOD]).model_dump_json()
         return httpx.Response(200, json={"choices": [{"message": {"content": content}}]})
 
-    llm = OpenAICompatRewriteLLM("http://llm/v1/", "deepseek", client=httpx.Client(transport=httpx.MockTransport(handler)))
+    llm = ModalRewriteLLM(ModalLLM("http://llm/v1/", client=httpx.Client(transport=httpx.MockTransport(handler))))
     assert llm.propose(build_prompt(tree(), FRICTION)).ops == [GOOD]
     assert seen["url"] == "http://llm/v1/chat/completions"
     assert seen["body"]["response_format"]["type"] == "json_schema"

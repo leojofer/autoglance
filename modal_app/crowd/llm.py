@@ -10,14 +10,12 @@ from __future__ import annotations
 import base64
 from concurrent.futures import ThreadPoolExecutor
 import json
-import os
 import random
 from typing import Literal, Protocol
 
-import httpx
 from pydantic import BaseModel, Field
 
-from modal_app.claude import ClaudeClient, from_openai
+from modal_app.llm.client import ModalLLM
 from modal_app.schema import (
     AudienceGuess,
     ClickAction,
@@ -207,75 +205,26 @@ def step_prompt(
 # ---- implementations ------------------------------------------------------
 
 
-class OpenAICompatCrowdLLM:
-    """Any OpenAI-compatible chat endpoint, e.g. vLLM serving DeepSeek on Modal.
-
-    Env: CROWD_LLM_BASE_URL (…/v1), CROWD_LLM_MODEL, optional CROWD_LLM_API_KEY.
-    TODO(modal_app/llm/serve.py): point CROWD_LLM_BASE_URL at that deployment.
-    """
-
-    simulated = False
-
-    def __init__(
-        self,
-        base_url: str | None = None,
-        model: str | None = None,
-        api_key: str | None = None,
-        client: httpx.Client | None = None,
-    ) -> None:
-        self.base_url = (base_url or os.environ["CROWD_LLM_BASE_URL"]).rstrip("/")
-        self.model = model or os.environ["CROWD_LLM_MODEL"]
-        key = api_key or os.environ.get("CROWD_LLM_API_KEY")
-        headers = {"Authorization": f"Bearer {key}"} if key else {}
-        self.client = client or httpx.Client(timeout=120, headers=headers)
-
-    def _complete(self, messages: Messages, schema: dict, name: str, max_tokens: int) -> str:
-        body = {
-            "model": self.model,
-            "messages": messages,
-            "max_tokens": max_tokens,
-            "temperature": 0.7,
-            "response_format": {"type": "json_schema", "json_schema": {"name": name, "schema": schema}},
-        }
-        r = self.client.post(f"{self.base_url}/chat/completions", json=body)
-        r.raise_for_status()
-        return r.json()["choices"][0]["message"]["content"]
-
-    def infer_audience(self, tree: PageTree) -> AudienceGuess:
-        messages, schema = audience_prompt(tree)
-        return AudienceGuess.model_validate_json(self._complete(messages, schema, "audience", 2000))
-
-    def write_bios(self, personas: list[Persona]) -> list[tuple[str, str]]:
-        messages, schema = bios_prompt(personas)
-        bios = {b.id: b for b in Bios.model_validate_json(self._complete(messages, schema, "bios", 12000)).bios}
-        return [(bios[p.id].name, bios[p.id].bio) if p.id in bios else ("", "") for p in personas]
-
-    def step(self, persona, viewport_image, scanpath, tree_slice, history) -> VisitStep:
-        messages, schema = step_prompt(persona, viewport_image, scanpath, tree_slice, history)
-        decision = StepDecision.model_validate_json(self._complete(messages, schema, "step", 300))
-        return decision.to_step(len(history))
-
-
 BIO_CHUNK = 20
 
 
-class ClaudeCrowdLLM:
-    """The crowd on Claude (modal_app/claude.py): visitor steps and bios on the
-    small, fast model at low effort, the audience on the main one."""
+class ModalCrowdLLM:
+    """The crowd on DeepSeek on Modal (modal_app/llm/client.py): visitor steps
+    and bios without thinking, the audience with a little."""
 
     simulated = False
 
-    def __init__(self, claude: ClaudeClient) -> None:
-        self.claude = claude
+    def __init__(self, llm: ModalLLM) -> None:
+        self.llm = llm
 
     def infer_audience(self, tree: PageTree) -> AudienceGuess:
-        system, messages = from_openai(audience_prompt(tree)[0])
-        return self.claude.parse(AudienceGuess, model=self.claude.model, system=system, messages=messages,
-                                 role="audience", max_tokens=8000, effort="medium", timeout_s=180)
+        messages, schema = audience_prompt(tree)
+        return self.llm.parse(AudienceGuess, messages=messages, schema=schema, role="audience", preset="crowd_think",
+                              max_tokens=8000, temperature=0.7, timeout_s=180)
 
     def write_bios(self, personas: list[Persona]) -> list[tuple[str, str]]:
-        """On the small model, in chunks written in parallel: one 100-persona
-        call on the main model took ~47 s and cost as much as every visitor step."""
+        """In chunks written in parallel: one 100-persona call took ~47 s, and
+        the hero waits on it."""
         chunks = [personas[i : i + BIO_CHUNK] for i in range(0, len(personas), BIO_CHUNK)]
         with ThreadPoolExecutor(len(chunks) or 1) as pool:
             parts = list(pool.map(self._bios, chunks))
@@ -283,14 +232,14 @@ class ClaudeCrowdLLM:
         return [(bios[p.id].name, bios[p.id].bio) if p.id in bios else ("", "") for p in personas]
 
     def _bios(self, personas: list[Persona]) -> list[Bio]:
-        system, messages = from_openai(bios_prompt(personas)[0])
-        return self.claude.parse(Bios, model=self.claude.step_model, system=system, messages=messages,
-                                 role="bios", max_tokens=4000, effort="low", timeout_s=120).bios
+        messages, schema = bios_prompt(personas)
+        return self.llm.parse(Bios, messages=messages, schema=schema, role="bios", preset="crowd",
+                              max_tokens=4000, temperature=0.7, timeout_s=120).bios
 
     def step(self, persona, viewport_image, scanpath, tree_slice, history) -> VisitStep:
-        system, messages = from_openai(step_prompt(persona, viewport_image, scanpath, tree_slice, history)[0])
-        decision = self.claude.parse(StepDecision, model=self.claude.step_model, system=system, messages=messages,
-                                     role="step", max_tokens=2000, effort="low", timeout_s=60)
+        messages, schema = step_prompt(persona, viewport_image, scanpath, tree_slice, history)
+        decision = self.llm.parse(StepDecision, messages=messages, schema=schema, role="step", preset="crowd",
+                                  max_tokens=400, temperature=0.7, timeout_s=60)
         return decision.to_step(len(history))
 
 

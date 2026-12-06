@@ -6,7 +6,8 @@ import httpx
 import pytest
 from pydantic import TypeAdapter
 
-from modal_app.crowd.llm import FakeCrowdLLM, OpenAICompatCrowdLLM, audience_prompt, step_prompt
+from modal_app.crowd.llm import FakeCrowdLLM, ModalCrowdLLM, audience_prompt, step_prompt
+from modal_app.llm.client import ModalLLM
 from modal_app.crowd.run import run_crowd
 from modal_app.crowd.sample import LOW_PATIENCE_S, OLDER, allocate, context_table, knobs, sample_crowd
 from modal_app.crowd.visit import VisitPage, stub_fixations, visit_one
@@ -124,11 +125,13 @@ def test_page_text_only_inside_data_field(page, guess):
             assert n.text[:40] not in before
 
 
-def test_openai_compat_client(page, guess):
+def test_modal_client(page, guess):
     persona = sample_crowd(guess, 10)[0]
     seen = []
 
     def handler(req: httpx.Request) -> httpx.Response:
+        if req.url.path == "/health":
+            return httpx.Response(200)
         body = json.loads(req.content)
         seen.append(body)
         assert req.url.path == "/v1/chat/completions"
@@ -136,11 +139,11 @@ def test_openai_compat_client(page, guess):
         content = json.dumps({"action": "click", "node_id": "n39", "monologue": "Fine.", "p_convert": 0.4})
         return httpx.Response(200, json={"choices": [{"message": {"content": content}}]})
 
-    llm = OpenAICompatCrowdLLM("http://llm/v1", "deepseek", client=httpx.Client(transport=httpx.MockTransport(handler)))
+    llm = ModalCrowdLLM(ModalLLM("http://llm/v1", client=httpx.Client(transport=httpx.MockTransport(handler))))
     tile = page.tile("desktop", 0, 900)
     step = llm.step(persona, tile.image, [], page.tree_slice(tile), [])
     assert step == VisitStep(viewport=0, action={"kind": "click", "node_id": "n39"}, monologue="Fine.", p_convert=0.4)
-    assert seen[0]["model"] == "deepseek"
+    assert seen[0]["model"] == "deepseek-v4.1-flash"
     assert seen[0]["messages"][1]["content"][0]["image_url"]["url"].startswith("data:image/jpeg;base64,")
 
 
