@@ -194,10 +194,19 @@ function HairTop({
     case "bald":
       return <path d="M60 38 Q70 32 80 33" fill="none" stroke="#fff" strokeOpacity="0.5" strokeWidth="4" strokeLinecap="round" />;
     case "sides":
+      // Bald on top, a fringe of hair above the ears.
       return (
         <g fill={fill}>
-          <path d="M44 70 C42 56 46 48 52 44 C52 54 54 62 52 72 Z" />
-          <path d="M116 70 C118 56 114 48 108 44 C108 54 106 62 108 72 Z" />
+          {[
+            [49, 48, 7],
+            [43, 56, 8],
+            [42, 65, 7],
+            [111, 48, 7],
+            [117, 56, 8],
+            [118, 65, 7],
+          ].map(([cx, cy, r], i) => (
+            <circle key={i} cx={cx} cy={cy} r={r} stroke={shade} strokeWidth="1.5" />
+          ))}
           <path d="M60 38 Q70 32 80 33" fill="none" stroke="#fff" strokeOpacity="0.5" strokeWidth="4" strokeLinecap="round" />
         </g>
       );
