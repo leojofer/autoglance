@@ -6,7 +6,7 @@ import { parseTargetUrl } from "@/lib/target-url";
 
 export function UrlForm() {
   const router = useRouter();
-  const [value, setValue] = useState("");
+  const [value, setValue] = useState(PREFIX);
   const [message, setMessage] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
 
@@ -38,10 +38,10 @@ export function UrlForm() {
           aria-label="Sales page address"
           aria-invalid={message !== null}
           aria-describedby={message ? "url-message" : undefined}
-          placeholder="https://"
           value={value}
+          onFocus={(e) => e.currentTarget.setSelectionRange(value.length, value.length)}
           onChange={(e) => {
-            setValue(e.target.value);
+            setValue(withoutDoubledScheme(e.target.value));
             setMessage(null);
           }}
           className="min-w-0 flex-1 bg-transparent font-display text-[24px] leading-[28px] font-light tracking-normal caret-foreground outline-none placeholder:text-foreground/35"
@@ -75,4 +75,11 @@ export function UrlForm() {
       )}
     </form>
   );
+}
+
+const PREFIX = "https://";
+
+/** Pasting a full URL after the prefilled "https://" would double the scheme. */
+function withoutDoubledScheme(value: string): string {
+  return value.replace(/^https?:\/\/(?=https?:\/\/)/i, "");
 }
