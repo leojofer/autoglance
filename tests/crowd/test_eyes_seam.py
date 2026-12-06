@@ -57,3 +57,19 @@ def test_visitors_follow_different_sampled_paths_on_the_same_tile():
     a, b = seen.path(0, "desktop"), seen.path(1, "desktop")
     assert a.keys() == b.keys() and a["desktop:0"] != b["desktop:0"]
     assert all(k.startswith("mobile:") for k in seen.path(0, "mobile"))
+
+
+def test_a_short_last_tile_is_padded_to_a_viewport_and_gaze_in_the_padding_is_dropped():
+    import io
+
+    from PIL import Image
+
+    from modal_app.models import full_viewport
+
+    page = VisitPage.load(CAPTURE)
+    last = page.tile("desktop", page.tile_count("desktop", 900) - 1, 900)
+    assert last.box.h < 900
+    assert Image.open(io.BytesIO(full_viewport(last))).size == (1440, 900)
+    gaze = gaze_from_eyes(eyes_answer(hot=(880, 700), paths=((10, 10, 200.0), (10, 880, 200.0))), last)
+    assert all(f.y <= last.box.y + last.box.h for f in gaze.density)
+    assert [f.y for f in gaze.scanpaths[0]] == [last.box.y + 10]

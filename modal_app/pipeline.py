@@ -288,16 +288,25 @@ def fold(job_id: str, url: str, events: list[Envelope]) -> Report:
 VISIT_TIMEOUT_S = 120
 
 
+_page_lock = threading.Lock()
+
+
 @functools.lru_cache(maxsize=8)
-def _page(job_id: str, prefix: str) -> VisitPage:
-    """A job's page from the artifacts volume. Keys are written once per job,
-    so a cached page never goes stale; a miss means this container mounted
-    the volume before the pipeline committed them."""
+def _cached_page(job_id: str, prefix: str) -> VisitPage:
     root = Path(ARTIFACTS_MOUNT) / job_id
     names = [f"{prefix}{n}" for n in ("tree.json", "full.jpg", "mobile.jpg")]
     if not all((root / n).exists() for n in names):
         artifacts_volume.reload()
     return VisitPage.of(*((root / n).read_bytes() for n in names))
+
+
+def _page(job_id: str, prefix: str) -> VisitPage:
+    """A job's page from the artifacts volume. Keys are written once per job,
+    so a cached page never goes stale; a miss means this container mounted
+    the volume before the pipeline committed them. One loader at a time:
+    `reload` fails while another input has a volume file open."""
+    with _page_lock:
+        return _cached_page(job_id, prefix)
 
 
 @functools.cache

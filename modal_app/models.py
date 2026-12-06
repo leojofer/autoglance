@@ -11,14 +11,17 @@ marked `simulated`. Real models plug in by env alone:
 from __future__ import annotations
 
 import base64
+import io
 import os
 from collections.abc import Sequence
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from typing import Protocol
 
+from PIL import Image
+
 from modal_app.crowd.llm import CrowdLLM, FakeCrowdLLM, OpenAICompatCrowdLLM
-from modal_app.crowd.sample import MOBILE
+from modal_app.crowd.sample import DESKTOP, MOBILE
 from modal_app.crowd.visit import FixationsFor, Tile, VisitPage, stub_fixations
 from modal_app.rewrite.llm import FakeRewriteLLM, OpenAICompatRewriteLLM, RewriteLLM
 from modal_app.schema import Device, Fixation, Persona
@@ -81,7 +84,7 @@ class ModalEyes:
         eyes = self._cls()
 
         def call(indices: list[int]) -> list[dict]:
-            return eyes.page.remote([tiles[i].image for i in indices], n, MAX_PATH_LEN)["tiles"]
+            return eyes.page.remote([full_viewport(tiles[i]) for i in indices], n, MAX_PATH_LEN)["tiles"]
 
         out: list[Gaze | None] = [None] * len(tiles)
         with ThreadPoolExecutor(len(groups) or 1) as pool:
@@ -91,23 +94,41 @@ class ModalEyes:
         return out  # type: ignore[return-value]
 
 
+VIEWPORT_H = {"desktop": DESKTOP.h, "mobile": MOBILE.h}
+
+
+def full_viewport(tile: Tile) -> bytes:
+    """The eye model takes whole viewports; the page's last tile is shorter, so
+    pad it with white below. `gaze_from_eyes` drops what lands in the padding."""
+    height = VIEWPORT_H[tile.device]
+    if tile.box.h >= height:
+        return tile.image
+    img = Image.open(io.BytesIO(tile.image)).convert("RGB")
+    canvas = Image.new("RGB", (img.width, int(height)), "white")
+    canvas.paste(img, (0, 0))
+    buf = io.BytesIO()
+    canvas.save(buf, "JPEG", quality=80)
+    return buf.getvalue()
+
+
 def gaze_from_eyes(result: dict, tile: Tile) -> Gaze:
     """One tile of `Eyes.page`'s answer → page px. Its grid is uint8 cells of
     `cell_px` tile px (modal_app/eyes/model.encode_grid); each cell becomes a
-    point at its centre weighted by its share."""
+    point at its centre weighted by its share. Anything below the tile's real
+    height looked at padding and is dropped."""
     g = result["grid"]
     cells = base64.b64decode(g["cells_b64"])
     cell, scale = g["cell_px"], g["max_share"] / 255
+    b = tile.box
     density = []
     for r in range(g["rows"]):
         for c in range(g["cols"]):
             v = cells[r * g["cols"] + c]
-            if v:
-                x = min((c + 0.5) * cell, tile.box.w)
-                y = min((r + 0.5) * cell, tile.box.h)
-                density.append(Fixation(x=tile.box.x + x, y=tile.box.y + y, duration_ms=v * scale))
+            x, y = min((c + 0.5) * cell, b.w), (r + 0.5) * cell
+            if v and y <= b.h:
+                density.append(Fixation(x=b.x + x, y=b.y + y, duration_ms=v * scale))
     paths = [
-        [Fixation(x=round(tile.box.x + x, 1), y=round(tile.box.y + y, 1), duration_ms=round(d)) for x, y, d in path]
+        [Fixation(x=round(b.x + x, 1), y=round(b.y + y, 1), duration_ms=round(d)) for x, y, d in path if y <= b.h]
         for path in result["paths"]
     ]
     return Gaze(paths, density)
