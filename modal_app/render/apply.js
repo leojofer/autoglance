@@ -26,6 +26,59 @@
       el = el.children[0];
     }
   };
+  // Replace the text under `el` like a text editor would: keep the common
+  // prefix and suffix where they are, so inline wrappers around unchanged
+  // words (<span class=highlight>A Proven Method</span>) keep their styling.
+  // The changed middle goes into the shallowest text node it touches, the
+  // first of those on a tie, so new words don't inherit a highlight unless
+  // the edit lies wholly inside it. Wrappers left without text are removed.
+  const setText = (root, text) => {
+    const el = holder(root);
+    const nodes = [];
+    const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    while (walk.nextNode()) nodes.push(walk.currentNode);
+    const old = nodes.map((n) => n.data).join("");
+    if (!nodes.length) {
+      el.textContent = text;
+      return;
+    }
+    let pre = 0;
+    while (pre < old.length && pre < text.length && old[pre] === text[pre]) pre++;
+    let suf = 0;
+    while (suf < old.length - pre && suf < text.length - pre && old[old.length - 1 - suf] === text[text.length - 1 - suf]) suf++;
+    const cutEnd = old.length - suf;
+    const insert = text.slice(pre, text.length - suf);
+
+    const depth = (n) => {
+      let d = 0;
+      for (let p = n.parentNode; p !== el; p = p.parentNode) d++;
+      return d;
+    };
+    // [start, end) of each node in `old`. A node is touched when it overlaps
+    // the cut, or, for a pure insertion, when the insertion point is in it or
+    // at its edge.
+    let at = 0;
+    const spans = nodes.map((n) => {
+      const span = { n, start: at, end: at + n.data.length };
+      at = span.end;
+      return span;
+    });
+    const touched = spans.filter((x) => (pre < cutEnd ? x.start < cutEnd && x.end > pre : x.start <= pre && x.end >= pre));
+    const target = touched.reduce((best, x) => (depth(x.n) < depth(best.n) ? x : best), touched[0]);
+    for (const x of touched) {
+      const keepHead = x.n.data.slice(0, Math.max(0, pre - x.start));
+      const keepTail = x.n.data.slice(Math.max(0, Math.min(x.n.data.length, cutEnd - x.start)));
+      x.n.data = keepHead + (x === target ? insert : "") + keepTail;
+    }
+    for (const x of touched) {
+      if (x.n.data) continue;
+      let gone = x.n;
+      while (gone.parentNode !== el && !gone.parentNode.textContent && !gone.parentNode.querySelector("img, svg, picture, video")) {
+        gone = gone.parentNode;
+      }
+      gone.remove();
+    }
+  };
   const setCss = (el, css) => {
     for (const [k, v] of Object.entries(css)) el.style.setProperty(k, v, "important");
   };
@@ -74,7 +127,7 @@
   for (const s of plan.steps) {
     switch (s.k) {
       case "text":
-        holder(q(s.id)).textContent = s.text;
+        setText(q(s.id), s.text);
         break;
       case "style":
         restyle(q(s.id), s.box, s.textCss);
@@ -90,7 +143,7 @@
           if (old !== null && s.ids[old]) e.setAttribute(ID, s.ids[old]);
           else e.removeAttribute(ID);
         }
-        if (s.text !== null) holder(el).textContent = s.text;
+        if (s.text !== null) setText(el, s.text);
         restyle(el, s.box, s.textCss);
         place(el, s.after);
         break;

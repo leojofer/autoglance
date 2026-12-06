@@ -148,3 +148,42 @@ def test_refuses_invalid_ops(tmp_path):
     ).ops
     with pytest.raises(InvalidOps, match="unknown_id"):
         run_render(bad, tmp_path)
+
+
+HERO_MARKUP_JS = """() => {
+  const h = document.querySelector('[data-ag-id="n36"]');
+  const span = h.querySelector('.hero-highlight-1');
+  return { text: h.textContent, highlight: span ? span.textContent : null };
+}"""
+
+
+@pytest.mark.parametrize(
+    ("text", "highlight"),
+    [
+        # The highlighted words survive: the wrapper stays around them.
+        ("A Proven Method to Organize Your Notes and Ideas", "A Proven Method"),
+        # The edit lies inside the wrapper: the new words take its style.
+        ("A Simple Method to Organize Your Digital Life and Unlock Your Creative Potential", "A Simple Method"),
+        # The edit crosses out of the wrapper: new words go in plain text.
+        ("A Proven Way to Grow", "A Proven "),
+        # Nothing of the wrapper's text is left: it goes.
+        ("Organize your digital life and unlock your creative potential", None),
+    ],
+)
+def test_replace_text_keeps_inline_markup_around_unchanged_words(tmp_path, text, highlight):
+    op = RewriteOutput.model_validate(
+        {"ops": [{"op": "replace_text", "op_id": "o1", "id": "n36", "text": text, "rationale": "x"}]}
+    ).ops
+    run_render(op, tmp_path)
+
+    async def run():
+        async with async_playwright() as pw:
+            browser = await pw.chromium.launch()
+            page = await browser.new_page()
+            await page.route("**/*", lambda r: r.abort())
+            await page.set_content((tmp_path / "snapshot.html").read_text(), wait_until="domcontentloaded")
+            got = await page.evaluate(HERO_MARKUP_JS)
+            await browser.close()
+            return got
+
+    assert asyncio.run(run()) == {"text": text, "highlight": highlight}
