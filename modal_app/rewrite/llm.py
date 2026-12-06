@@ -17,7 +17,7 @@ import httpx
 from modal_app.rewrite.index import INTERACTIVE, TreeIndex
 from modal_app.rewrite.prompt import RewritePrompt, build_prompt
 from modal_app.rewrite.validate import validate
-from modal_app.schema import Clone, Friction, Move, Node, Op, PageTree, ReplaceText, RewriteOutput
+from modal_app.schema import Clone, Friction, Move, Node, Op, PageTree, ReplaceText, Restyle, RewriteOutput, StyleRefs
 
 
 class RewriteLLM(Protocol):
@@ -78,12 +78,21 @@ CUTS = (": ", " — ", " – ", ". ", ", ", " and ", " to unlock ", " with ")
 MIN_CUT = 24
 
 
+MAX_FAKE_OPS = 4
+MIN_FAKE_OPS = 2
+
+
 class FakeRewriteLLM:
     """Deterministic stand-in: a small, valid op set read off the tree and friction.
 
-    - the first primary CTA below the fold moves up under the fold's headline,
+    Candidates, in order; each is kept only if the set still validates:
+    - the main CTA below the fold moves up under the fold's headline,
     - an over-long fold headline is cut at its first natural break,
-    - the first primary CTA is repeated after the social proof (else mid-page).
+    - the main CTA gets the page's accent colour and its next larger type,
+    - the fold headline takes the page's largest heading type,
+    - the main CTA is repeated after the social proof, and mid-page.
+    The main CTA is the first primary CTA, else the first button, else the
+    first short link above the fold.
     """
 
     simulated = True
@@ -91,41 +100,127 @@ class FakeRewriteLLM:
     def propose(self, prompt: RewritePrompt) -> RewriteOutput:
         tree, friction = prompt.tree, prompt.friction
         idx = TreeIndex(tree)
-        fold = tree.viewport.h
         by_kind = {f.kind: f.id for f in friction}
-        ops: list[Op] = []
+        accepted: list[Op] = []
+        for make, fallback in _candidates(tree, idx, by_kind):
+            if fallback and len(accepted) >= MIN_FAKE_OPS:
+                continue
+            trial = [*accepted, make(f"o{len(accepted) + 1}")]
+            if not validate(trial, tree)[1]:
+                accepted = trial
+            if len(accepted) == MAX_FAKE_OPS:
+                break
+        return RewriteOutput(ops=accepted)
 
-        def op_id() -> str:
-            return f"o{len(ops) + 1}"
 
-        ctas = sorted((idx.nodes[i] for i in tree.meta.primary_cta_ids if i in idx.nodes), key=lambda n: n.box.y)
-        headline = _fold_headline(tree, idx)
-        cta = ctas[0] if ctas else None
+def _candidates(tree: PageTree, idx: TreeIndex, by_kind: dict[str, str]) -> list:
+    """(op_id → Op, fallback), most useful first. Fallbacks only fill up to MIN_FAKE_OPS."""
+    fold = tree.viewport.h
+    out: list = []
+    cta = _main_cta(tree, idx)
+    headline = _fold_headline(tree, idx)
 
-        if cta and headline and cta.box.y + cta.box.h / 2 > fold and not _interactive_above(headline.id, idx):
-            ops.append(Move(op_id=op_id(), id=cta.id, after_id=headline.id, friction_id=by_kind.get("cta_unseen"),
-                            rationale="Bring the main call to action above the fold, right under the headline."))
+    if cta and headline and cta.box.y + cta.box.h / 2 > fold and not _interactive_above(headline.id, idx):
+        out.append((lambda o: Move(op_id=o, id=cta.id, after_id=headline.id, friction_id=by_kind.get("cta_unseen"),
+                                  rationale="Bring the main call to action above the fold, right under the headline."), False))
 
-        if headline and headline.text and len(headline.text) > LONG_HEADLINE and not headline.children:
-            short = _tighten(headline.text)
-            if short != headline.text:
-                ops.append(ReplaceText(op_id=op_id(), id=headline.id, text=short,
-                                       friction_id=by_kind.get("depth_dropoff"),
-                                       rationale="Shorten the headline so the promise lands in one glance."))
+    if headline and headline.text and len(headline.text) > LONG_HEADLINE and not headline.children:
+        short = _tighten(headline.text)
+        if short != headline.text:
+            out.append((lambda o: ReplaceText(op_id=o, id=headline.id, text=short,
+                                              friction_id=by_kind.get("depth_dropoff"),
+                                              rationale="Shorten the headline so the promise lands in one glance."),
+                        False))
 
-        proof = next((s for s in tree.sections if s.role == "social_proof" and s.children), None) or next(
-            (s for s in tree.sections if s.children and s.box.y >= tree.page.h / 2), None
-        )
-        if cta and proof:
-            after = proof.children[-1]
-            if after.id != cta.id and cta.id not in {n.id for n in idx.subtree(after.id)} \
-                    and not any(a.role in INTERACTIVE for a in idx.ancestors(after.id)):
-                ops.append(Clone(op_id=op_id(), id=cta.id, after_id=after.id,
-                                 friction_id=by_kind.get("cta_ignored"),
-                                 rationale="Repeat the call to action right after the testimonials, where trust peaks."
-                                 if proof.role == "social_proof" else
-                                 "Repeat the call to action mid-page, for visitors who scroll past the first one."))
-        return RewriteOutput(ops=ops)
+    if cta:
+        refs = _louder(tree, cta)
+        if refs:
+            out.append((lambda o: Restyle(op_id=o, id=cta.id, token_refs=refs, friction_id=by_kind.get("cta_ignored"),
+                                          rationale="Make the main call to action stand out with the page's own "
+                                                    "colours and type."), False))
+
+    if headline:
+        biggest = max((t for t in tree.tokens.typography if t.weight >= 600), key=lambda t: t.size, default=None)
+        current = {t.id: t.size for t in tree.tokens.typography}.get(headline.style.typography or "", 0)
+        if biggest and biggest.size > current:
+            out.append((lambda o: Restyle(op_id=o, id=headline.id, token_refs=StyleRefs(typography=biggest.id),
+                                          rationale="Give the headline the page's largest type, so it reads first."),
+                        False))
+
+    if cta:
+        for k, (anchor, why) in enumerate(_clone_anchors(tree, idx, cta)):
+            out.append((lambda o, a=anchor, w=why: Clone(op_id=o, id=cta.id, after_id=a,
+                                                         friction_id=by_kind.get("cta_ignored"), rationale=w), k > 0))
+    return out
+
+
+def _main_cta(tree: PageTree, idx: TreeIndex) -> Node | None:
+    nodes = list(idx.nodes.values())
+    primary = sorted((idx.nodes[i] for i in tree.meta.primary_cta_ids if i in idx.nodes), key=lambda n: n.box.y)
+    buttons = sorted((n for n in nodes if n.role == "button"), key=lambda n: n.box.y)
+    links = sorted((n for n in nodes if n.role == "link" and n.text and len(n.text) <= 40
+                    and n.box.y < tree.viewport.h and not n.children), key=lambda n: (n.box.y, n.box.x))
+    return next(iter(primary or buttons or links), None)
+
+
+def _louder(tree: PageTree, cta: Node) -> StyleRefs | None:
+    """The page's most saturated colour as the CTA's background, readable text
+    on it, and the next larger bold type. None if nothing would change."""
+    colors = [c for c in tree.tokens.colors if len(c.value) >= 7]
+    accent = max(colors, key=lambda c: _saturation(c.value), default=None)
+    background = text = None
+    if accent and _saturation(accent.value) > 0.25 and accent.id != cta.style.background:
+        background = accent.id
+        light = _luminance(accent.value) > 0.5
+        ink = sorted(colors, key=lambda c: _luminance(c.value))
+        text = (ink[0] if light else ink[-1]).id if ink else None
+    sizes = {t.id: t.size for t in tree.tokens.typography}
+    current = sizes.get(cta.style.typography or "", 16.0)
+    larger = sorted((t for t in tree.tokens.typography if t.size > current and t.weight >= 600 and t.size <= current * 1.6),
+                    key=lambda t: t.size)
+    typography = larger[0].id if larger else None
+    if not (background or typography):
+        return None
+    return StyleRefs(background=background, color=text if background else None, typography=typography)
+
+
+def _clone_anchors(tree: PageTree, idx: TreeIndex, cta: Node) -> list[tuple[str, str]]:
+    """Where a repeated CTA can go: after the social proof, then mid-page."""
+    inside = {n.id for n in idx.subtree(cta.id)}
+
+    def last_block(section) -> str | None:
+        for block in reversed(section.children):
+            if block.id not in inside and not any(a.role in INTERACTIVE for a in idx.ancestors(block.id)):
+                return block.id
+        return None
+
+    out = []
+    proof = [s for s in tree.sections if s.role == "social_proof" and s.children]
+    middle = sorted((s for s in tree.sections if s.children and s.role not in ("header", "footer")
+                     and s.box.y > tree.viewport.h), key=lambda s: abs(s.box.y - tree.page.h / 2))
+    for section, why in [*((s, "Repeat the call to action right after the testimonials, where trust peaks.")
+                           for s in proof[:1]),
+                         *((s, "Repeat the call to action mid-page, for visitors who scroll past the first one.")
+                           for s in middle[:2])]:
+        anchor = last_block(section)
+        if anchor and anchor not in {a for a, _ in out}:
+            out.append((anchor, why))
+    return out
+
+
+def _rgb(value: str) -> tuple[float, float, float]:
+    return tuple(int(value[i : i + 2], 16) / 255 for i in (1, 3, 5))  # type: ignore[return-value]
+
+
+def _saturation(value: str) -> float:
+    r, g, b = _rgb(value)
+    hi, lo = max(r, g, b), min(r, g, b)
+    return 0.0 if hi == 0 else (hi - lo) / hi * hi
+
+
+def _luminance(value: str) -> float:
+    r, g, b = _rgb(value)
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b
 
 
 def _fold_headline(tree: PageTree, idx: TreeIndex) -> Node | None:

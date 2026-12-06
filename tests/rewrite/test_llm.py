@@ -1,6 +1,7 @@
 import json
 
 import httpx
+import pytest
 
 from modal_app.rewrite.apply import apply_to_tree
 from modal_app.rewrite.llm import FakeRewriteLLM, OpenAICompatRewriteLLM, rewrite
@@ -85,3 +86,18 @@ def test_a_repeated_primary_cta_is_primary_in_the_improved_tree():
     clone = Clone(op_id="o3", id="n39", after_id="n209", rationale="Repeat it")
     improved = apply_to_tree(tree(), [clone])
     assert len(improved.meta.primary_cta_ids) == len(tree().meta.primary_cta_ids) + 1
+
+
+def _fixture_trees():
+    from tests.capture.test_tree import tree_of
+
+    return {"saas": tree_of("saas"), "d2c": tree_of("d2c"), "buildingasecondbrain": tree()}
+
+
+@pytest.mark.parametrize("name", ["saas", "d2c", "buildingasecondbrain"])
+def test_the_stand_in_always_proposes_at_least_two_valid_ops(name):
+    t = _fixture_trees()[name]
+    ops = FakeRewriteLLM().propose(build_prompt(t, [])).ops
+    assert len(ops) >= 2
+    assert validate(ops, t)[1] == []
+    assert len({op.op_id for op in ops}) == len(ops)
