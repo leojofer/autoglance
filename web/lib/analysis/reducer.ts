@@ -1,15 +1,16 @@
 import type {
   AttentionMap,
+  Envelope,
   CrowdHero,
   CrowdMerged,
   CrowdVisit,
   JobError,
   PageCaptured,
   PageFound,
+  PageImproved,
   PageLayout,
   Results,
 } from "@/lib/schema.gen";
-import { PENDING_EVENT_TYPES, type Envelope, type PageImproved } from "./pending-events";
 import { lastStepFor, NOT_STARTED, type StepIndex } from "./steps";
 
 export interface AnalysisState {
@@ -85,12 +86,11 @@ const EVENT_TYPES = new Set<string>([
   "crowd.hero",
   "crowd.visit",
   "crowd.merged",
+  "page.improved",
   "results",
   "error",
   "done",
-  // PENDING: accepted ahead of schema.py; see pending-events.ts.
-  ...PENDING_EVENT_TYPES,
-]);
+] satisfies Envelope["event"]["t"][]);
 
 /** The last event of a job's log: nothing follows it. */
 export function isTerminal({ event }: Envelope): boolean {

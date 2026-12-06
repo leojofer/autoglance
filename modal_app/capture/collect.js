@@ -68,8 +68,14 @@
   const walk = (el, parent) => {
     const tag = el.tagName.toUpperCase();
     if (SKIP.has(tag)) return;
-    if (!el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) return;
     const cs = getComputedStyle(el);
+    // A display: contents wrapper has no box of its own, so checkVisibility
+    // says false, but its children render. Pass straight through it.
+    if (cs.display === "contents") {
+      for (const c of el.children) walk(c, parent);
+      return;
+    }
+    if (!el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) return;
     const r = el.getBoundingClientRect();
     const box = { x: r.left + sx, y: r.top + sy, w: r.width, h: r.height };
     const visible = r.width >= 2 && r.height >= 2 && box.x + box.w > 0 && box.x < viewportW &&

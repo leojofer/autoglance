@@ -3,12 +3,6 @@ import type { Fixation, FixationGrid, Size } from "@/lib/schema.gen";
 /** The desktop fold every heat map is drawn over, in page px. */
 export const FOLD: Size = { w: 1440, h: 900 };
 
-/**
- * Mobile visitors' fixations are in the 390-wide mobile page's px. Their first
- * viewport is mapped onto the desktop fold, viewport to viewport.
- */
-const MOBILE_VIEWPORT: Size = { w: 390, h: 844 };
-
 /** One cell of attention over the fold: a box in fold px and its weight, 0–1 of the hottest cell. */
 export interface HeatCell {
   x: number;
@@ -34,9 +28,11 @@ export function foldCells(grid: FixationGrid, fold: Size = FOLD): HeatCell[] {
   return normalise(cells);
 }
 
-/** Bins one visitor's fixations above the fold into a cols × rows grid, weighted by dwell. */
+/**
+ * Bins one visitor's fixations above the fold into a cols × rows grid,
+ * weighted by dwell. Every event carries desktop page px, mobile visitors' too.
+ */
 export function fixationCells(fixations: Fixation[], cols = 12, rows = 8): HeatCell[] {
-  const mobile = isMobileScanpath(fixations);
   const cw = FOLD.w / cols;
   const ch = FOLD.h / rows;
   const cells: HeatCell[] = Array.from({ length: cols * rows }, (_, i) => ({
@@ -46,26 +42,11 @@ export function fixationCells(fixations: Fixation[], cols = 12, rows = 8): HeatC
     h: ch,
     heat: 0,
   }));
-  for (const fixation of fixations) {
-    const { x, y } = toFold(fixation, mobile);
+  for (const { x, y, duration_ms } of fixations) {
     if (x < 0 || y < 0 || x >= FOLD.w || y >= FOLD.h) continue;
-    cells[Math.floor(y / ch) * cols + Math.floor(x / cw)].heat += fixation.duration_ms;
+    cells[Math.floor(y / ch) * cols + Math.floor(x / cw)].heat += duration_ms;
   }
   return normalise(cells);
-}
-
-/**
- * crowd.visit doesn't say which device a visitor used. Mobile scanpaths never
- * leave the 390 px wide mobile page, and desktop ones always do in practice.
- */
-export function isMobileScanpath(fixations: Fixation[]): boolean {
-  return fixations.length > 0 && fixations.every((f) => f.x <= MOBILE_VIEWPORT.w);
-}
-
-/** A fixation's position over the desktop fold, in fold px. */
-export function toFold({ x, y }: Fixation, mobile: boolean): { x: number; y: number } {
-  if (!mobile) return { x, y };
-  return { x: (x * FOLD.w) / MOBILE_VIEWPORT.w, y: (y * FOLD.h) / MOBILE_VIEWPORT.h };
 }
 
 function normalise(cells: HeatCell[]): HeatCell[] {

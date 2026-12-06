@@ -2,7 +2,9 @@
 
 import Image from "next/image";
 import { useState } from "react";
-import type { Op, PageImproved } from "@/lib/analysis/pending-events";
+import type { PageImproved } from "@/lib/schema.gen";
+
+type Op = PageImproved["ops"][number];
 
 const OP_LABELS: Record<Op["op"], string> = {
   replace_text: "Rewrite",

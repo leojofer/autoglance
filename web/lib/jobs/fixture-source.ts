@@ -1,6 +1,6 @@
 import demo from "@/fixtures/demo/events.ndjson";
 import unreachable from "@/fixtures/unreachable/events.ndjson";
-import type { Envelope } from "@/lib/analysis/pending-events";
+import type { Envelope } from "@/lib/schema.gen";
 import type { JobSource } from "./source";
 
 const FIXTURES = {

@@ -1,4 +1,4 @@
-import type { Envelope } from "@/lib/analysis/pending-events";
+import type { Envelope } from "@/lib/schema.gen";
 import { createFixtureSource } from "./fixture-source";
 import { createModalSource } from "./modal-source";
 

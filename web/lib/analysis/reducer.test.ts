@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import demoLog from "@/fixtures/demo/events.ndjson";
 import unreachableLog from "@/fixtures/unreachable/events.ndjson";
-import type { Envelope } from "@/lib/analysis/pending-events";
+import type { Envelope } from "@/lib/schema.gen";
 import { INITIAL, parseEnvelope, reduce, type AnalysisState } from "./reducer";
 
 const envelopes = (ndjson: string) =>
@@ -106,7 +106,7 @@ describe("reduce, steps 03–09", () => {
 });
 
 describe("parseEnvelope", () => {
-  test("accepts the pending page.improved event", () => {
+  test("accepts page.improved", () => {
     expect(parseEnvelope(JSON.stringify(full[at("page.improved")]))?.event.t).toBe("page.improved");
   });
 

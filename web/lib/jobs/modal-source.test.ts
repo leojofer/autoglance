@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import type { Envelope } from "@/lib/analysis/pending-events";
+import type { Envelope } from "@/lib/schema.gen";
 import { createModalSource } from "./modal-source";
 
 const JOB = "0123456789abcdef0123";

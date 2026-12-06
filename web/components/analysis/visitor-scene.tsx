@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { FOLD, isMobileScanpath, toFold, type HeatCell } from "@/lib/analysis/heat";
+import { FOLD, type HeatCell } from "@/lib/analysis/heat";
 import type { Fixation } from "@/lib/schema.gen";
 import { Cursor, HeatLayer, Monitor, Screenshot } from "./monitor";
 
@@ -89,8 +89,7 @@ function Visitor({ visitor }: { visitor: SceneVisitor }) {
 
 /** The fixations on the first screen: the hero's scanpath for the viewport the monitor shows. */
 function aboveFold(scanpath: Fixation[]): Fixation[] {
-  const mobile = isMobileScanpath(scanpath);
-  return scanpath.filter((fixation) => toFold(fixation, mobile).y < FOLD.h);
+  return scanpath.filter((fixation) => fixation.y < FOLD.h);
 }
 
 const TRAVEL_MS = 320;
@@ -103,12 +102,11 @@ function scanpathDuration(scanpath: Fixation[]): number {
 /** The cursor glides to each fixation, rests there for its duration, then returns beside the emoji. */
 function cursorKeyframes(scanpath: Fixation[]): Keyframe[] {
   const total = scanpathDuration(scanpath);
-  const mobile = isMobileScanpath(scanpath);
   const rest = "translate(0px, 0px)";
   const frames: Keyframe[] = [{ transform: rest, offset: 0, easing: "ease-in-out" }];
   let t = 0;
   for (const fixation of scanpath) {
-    const { x, y } = toFold(fixation, mobile);
+    const { x, y } = fixation;
     const dx = ASIDE_LEFT + MONITOR.screenInset + x * MONITOR.screenScale - VISITOR.left - VISITOR.tip;
     const dy = TOP + MONITOR.screenInset + y * MONITOR.screenScale - VISITOR.top - VISITOR.tip;
     const at = `translate(${dx}px, ${dy}px)`;

@@ -208,3 +208,12 @@ def test_cli_prints_events(server, tmp_path):
     )
     assert proc.returncode == 1
     assert json.loads(proc.stdout.splitlines()[-1])["event"]["code"] == "login_wall"
+
+
+def test_a_display_contents_wrapper_does_not_hide_the_page(server, tmp_path):
+    events, err = run(f"{server.base}/contents.html", tmp_path, allow_hosts=["127.0.0.1"])
+    assert err is None
+    tree = PageTree.model_validate_json((tmp_path / "tree.json").read_text())
+    texts = {n.text for n in nodes(tree)}
+    assert "Everything lives inside a display: contents wrapper" in texts
+    assert "Start free" in texts
