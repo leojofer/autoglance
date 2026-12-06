@@ -4,7 +4,7 @@ import { useMemo } from "react";
 import { Wordmark } from "@/components/brand";
 import { foldCells } from "@/lib/analysis/heat";
 import type { AnalysisState } from "@/lib/analysis/reducer";
-import type { StepId } from "@/lib/analysis/steps";
+import { STEPS, type StepId } from "@/lib/analysis/steps";
 import { Consolidate, CrowdGrid } from "./crowd";
 import { ErrorState } from "./error-state";
 import { Optimized } from "./optimized";
@@ -14,6 +14,7 @@ import { SimulatedTag } from "./simulated-tag";
 import { Stage } from "./stage";
 import { useJobEvents, usePlayhead } from "./use-analysis";
 import { VisitorScene } from "./visitor-scene";
+import { WaitingHint } from "./waiting-hint";
 
 export default function Analysis({ id }: { id: string }) {
   const { state, lost } = useJobEvents(id);
@@ -28,6 +29,7 @@ export default function Analysis({ id }: { id: string }) {
     <>
       <Scene step={step} state={state} attention={attention} />
       {isSimulated(step, state) && <SimulatedTag />}
+      {STEPS.findIndex((s) => s.id === step) === state.reached && <WaitingHint step={step} />}
     </>
   );
 }
