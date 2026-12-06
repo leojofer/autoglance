@@ -38,7 +38,7 @@ function from07(scene: DOMRect, monitor: DOMRect): string {
  * 07's merged monitor, beside conversion rate big, then revenue per visitor
  * (hidden when there's no price) and bounce rate with before/after bars.
  * Until `results` arrives the metrics hold their place with a placeholder.
- * Under the metrics, every change as a Git-style diff, each pinned on the
+ * Under the metrics, every change as a plain card, each pinned on the
  * screenshot when it sits on the fold.
  */
 export function Results({
@@ -61,7 +61,7 @@ export function Results({
   const [full, setFull] = useState(false);
   const changes = useChanges(improved, usePageTree(tree));
   const [active, setActive] = useState<string | null>(null);
-  const diff = useRef<HTMLDivElement>(null);
+  const list = useRef<HTMLDivElement>(null);
 
   useLayoutEffect(() => {
     // Measured before the first paint, then the monitor flies in from 07's.
@@ -74,7 +74,7 @@ export function Results({
     <main ref={scene} className="h-dvh w-full overflow-y-auto bg-background">
       <div className="flex w-full flex-col items-center px-sm tablet:px-[80px]">
         <div className={`flex min-h-dvh w-full max-w-[1280px] flex-col items-center justify-center gap-md py-md lg:flex-row lg:justify-between lg:gap-gutter ${changes.length > 0 ? "lg:items-start" : ""}`}>
-          {/* On wide screens the monitor stays in view beside a long diff, so a change's pin is always on screen. */}
+          {/* On wide screens the monitor stays in view beside a long list of changes, so a change's pin is always on screen. */}
           <div className="flex w-full max-w-[664px] shrink-0 flex-col items-center gap-sm lg:sticky lg:top-md">
             <div ref={monitor} className="w-full origin-top-left">
               <Monitor className="w-full">
@@ -90,7 +90,7 @@ export function Results({
                 {changes.length > 0 && (
                   <button
                     type="button"
-                    onClick={() => diff.current?.scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth" })}
+                    onClick={() => list.current?.scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth" })}
                     className={`${PILL} lg:hidden`}
                   >
                     See {changes.length} {changes.length === 1 ? "change" : "changes"} ↓
@@ -107,7 +107,7 @@ export function Results({
           <div className="flex w-full max-w-[544px] min-w-0 flex-col gap-[56px] lg:basis-0 lg:grow">
             <Metrics results={results} hasPrice={hasPrice} />
             {changes.length > 0 && (
-              <div ref={diff} className="scroll-mt-md">
+              <div ref={list} className="scroll-mt-md">
                 <Changes changes={changes} active={active} onActive={setActive} />
               </div>
             )}
