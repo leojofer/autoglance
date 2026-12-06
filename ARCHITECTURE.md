@@ -205,6 +205,7 @@ modal_app/
   rewrite.py     # prompt assembly from tree + friction; op schema; validator
   render.py      # apply ops → snapshot → screenshots
   score.py       # aggregation, heat map, paired stats, calibration
+  publish/       # auto-apply: patches, anchors, the embed script and its endpoint
   schema.py      # pydantic: PageTree, Op, JobEvent, Report  → JSON Schema → TS
   jobs/          # one-off: download weights, fine-tune eye model, nightly calibration (modal.Cron)
 ```
@@ -269,6 +270,34 @@ type JobEvent =
 
 type Metrics = { conversionRate: number; revenuePerVisitor: number; bounceRate: number };
 ```
+
+## Auto-apply
+
+The customer adds one script tag to their site, at the top of `<head>`:
+
+```html
+<script src="https://<autoglance-embed>/embed/<site>.js"></script>
+```
+
+and picks which pages get which ops. On a matching page the script re-applies those ops to the live DOM. Nothing on the customer's server changes, and removing the tag undoes everything.
+
+- **One patch per page, pinned.** Publishing `(job, op_ids)` to a path builds a `Patch`: the render plan for those ops (`render/plan.py`, the steps `render/apply.js` already runs on the snapshot) plus an **anchor** for every captured node the plan touches. The site config (`site_id → hosts, [path rule → patch]`) is one `modal.Dict` entry, written only by the publish endpoint. Paths match exactly or by `*` glob; an exact path wins.
+- **Anchors replace `data-ag-id`.** The live page has no capture ids. Each anchor holds the node's tag, its path of same-tag sibling indexes from `<body>`, its DOM `id` if any, and a hash of its whitespace-collapsed text. They are read from the snapshot with a plain HTML parser (`publish/anchors.py`) and resolved in the browser by the same rules (`publish/embed.js`): DOM id, then path, then a unique exact text match. Text must match exactly.
+- **Skip, never guess.** An op whose nodes the script can't find is skipped, and so is any op that builds on it. If the customer edits their headline, the headline ops stop applying and the rest still do. `window.autoglance` lists what was applied and skipped.
+- **No flash.** The script hides `<html>` until the ops land, at most 2.5 s, and waits up to 1.5 s after `DOMContentLoaded` for client-rendered nodes.
+- **Opt-out.** `?autoglance=off` skips it for one load. It only runs on the site's listed hosts, so staging copies stay untouched.
+- **Safety.** The plan executes on the customer's real page, so the patch builder refuses inserts that would create anything but text blocks (no `script`, `iframe`, `form` …) and links that aren't http(s), `mailto:`, `tel:` or relative. The script never uses `innerHTML`, and its config is escaped so it can also be pasted inline.
+
+```
+PUT    /sites/{site}/pages        signed   {path, job_id, op_ids?, hosts?} → builds and stores the patch
+DELETE /sites/{site}/pages?path=  signed
+GET    /sites/{site}              signed
+GET    /embed/{site}.js           public, cached 60 s
+```
+
+Signed requests use the gateway's HMAC scheme; the web Worker decides who may publish to which site. Build an embed script, plus before/after screenshots, offline with `uv run python -m modal_app.publish <capture dir> --ops ops.json --out out/publish --shots`.
+
+Not yet: a publish UI in the web app (it needs the planned accept/discard `selections`), SPA route changes after the first load, and outcome reporting from the script for calibration.
 
 ## Security and abuse
 
