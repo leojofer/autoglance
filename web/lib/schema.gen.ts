@@ -9,8 +9,7 @@
 export interface Schema {
   envelope?: Envelope;
   pageTree?: PageTree;
-  crowdHero?: CrowdHero;
-  crowdVisit?: CrowdVisit;
+  report?: Report;
   audienceGuess?: AudienceGuess;
   visitResult?: VisitResult;
 }
@@ -30,6 +29,7 @@ export interface Envelope {
     | CrowdHero
     | CrowdVisit
     | CrowdMerged
+    | PageImproved
     | Results
     | JobError
     | JobDone;
@@ -117,6 +117,7 @@ export interface PageCaptured {
 export interface AttentionMap {
   t: "attention.map";
   grid: FixationGrid;
+  simulated: boolean;
 }
 /**
  * Attention over the whole page as cols × rows cells, row-major, summing to 1.
@@ -140,6 +141,7 @@ export interface CrowdHero {
   t: "crowd.hero";
   persona: Persona;
   scanpath: Fixation[];
+  simulated: boolean;
 }
 /**
  * This interface was referenced by `Schema`'s JSON-Schema
@@ -214,6 +216,7 @@ export interface CrowdVisit {
   segment: string;
   fixations: Fixation[];
   outcome: "converted" | "left" | "bounced";
+  simulated: boolean;
 }
 /**
  * This interface was referenced by `Schema`'s JSON-Schema
@@ -223,6 +226,7 @@ export interface CrowdMerged {
   t: "crowd.merged";
   grid: FixationGrid;
   friction: Friction[];
+  simulated: boolean;
 }
 /**
  * This interface was referenced by `Schema`'s JSON-Schema
@@ -234,6 +238,126 @@ export interface Friction {
   node_ids: string[];
   share_of_visitors: number;
   summary: string;
+}
+/**
+ * This interface was referenced by `Schema`'s JSON-Schema
+ * via the `definition` "PageImproved".
+ */
+export interface PageImproved {
+  t: "page.improved";
+  ops: (ReplaceText | Restyle | Move | Clone | Insert | Remove)[];
+  fold: string;
+  full: string;
+  preview: string;
+  simulated: boolean;
+}
+/**
+ * This interface was referenced by `Schema`'s JSON-Schema
+ * via the `definition` "ReplaceText".
+ */
+export interface ReplaceText {
+  op_id: string;
+  rationale: string;
+  friction_id: string | null;
+  op: "replace_text";
+  id: string;
+  text: string;
+}
+/**
+ * This interface was referenced by `Schema`'s JSON-Schema
+ * via the `definition` "Restyle".
+ */
+export interface Restyle {
+  op_id: string;
+  rationale: string;
+  friction_id: string | null;
+  op: "restyle";
+  id: string;
+  token_refs: StyleRefs;
+}
+/**
+ * A node's computed style, expressed only as references into DesignTokens.
+ *
+ * This interface was referenced by `Schema`'s JSON-Schema
+ * via the `definition` "StyleRefs".
+ */
+export interface StyleRefs {
+  color: string | null;
+  background: string | null;
+  typography: string | null;
+  radius: string | null;
+}
+/**
+ * This interface was referenced by `Schema`'s JSON-Schema
+ * via the `definition` "Move".
+ */
+export interface Move {
+  op_id: string;
+  rationale: string;
+  friction_id: string | null;
+  op: "move";
+  id: string;
+  after_id: string;
+}
+/**
+ * This interface was referenced by `Schema`'s JSON-Schema
+ * via the `definition` "Clone".
+ */
+export interface Clone {
+  op_id: string;
+  rationale: string;
+  friction_id: string | null;
+  op: "clone";
+  id: string;
+  after_id: string;
+  overrides: CloneOverrides;
+}
+/**
+ * This interface was referenced by `Schema`'s JSON-Schema
+ * via the `definition` "CloneOverrides".
+ */
+export interface CloneOverrides {
+  text: string | null;
+  style: StyleRefs;
+}
+/**
+ * This interface was referenced by `Schema`'s JSON-Schema
+ * via the `definition` "Insert".
+ */
+export interface Insert {
+  op_id: string;
+  rationale: string;
+  friction_id: string | null;
+  op: "insert";
+  after_id: string;
+  block: InsertBlock;
+}
+/**
+ * A new block, built only from roles and tokens already on the page.
+ * `like` borrows the tag and CSS classes of an existing node of the same role,
+ * so the block looks native. `href` must be a link already on the page.
+ *
+ * This interface was referenced by `Schema`'s JSON-Schema
+ * via the `definition` "InsertBlock".
+ */
+export interface InsertBlock {
+  role: "heading" | "paragraph" | "list" | "list_item" | "button" | "link" | "price" | "testimonial" | "group";
+  text: string | null;
+  like: string | null;
+  href: string | null;
+  style: StyleRefs;
+  children: InsertBlock[];
+}
+/**
+ * This interface was referenced by `Schema`'s JSON-Schema
+ * via the `definition` "Remove".
+ */
+export interface Remove {
+  op_id: string;
+  rationale: string;
+  friction_id: string | null;
+  op: "remove";
+  id: string;
 }
 /**
  * Numbers for exactly one op set; see ARCHITECTURE.md, State ownership.
@@ -248,6 +372,7 @@ export interface Results {
   after: Metrics;
   delta: Deltas;
   ci: Intervals;
+  simulated: boolean;
 }
 /**
  * This interface was referenced by `Schema`'s JSON-Schema
@@ -422,16 +547,24 @@ export interface Node {
   children: Node[];
 }
 /**
- * A node's computed style, expressed only as references into DesignTokens.
+ * report.json: a finished job's event log folded into its final state.
  *
  * This interface was referenced by `Schema`'s JSON-Schema
- * via the `definition` "StyleRefs".
+ * via the `definition` "Report".
  */
-export interface StyleRefs {
-  color: string | null;
-  background: string | null;
-  typography: string | null;
-  radius: string | null;
+export interface Report {
+  id: string;
+  url: string;
+  found: PageFound | null;
+  layout: PageLayout | null;
+  captured: PageCaptured | null;
+  attention: AttentionMap | null;
+  hero: CrowdHero | null;
+  visits: CrowdVisit[];
+  merged: CrowdMerged | null;
+  improved: PageImproved | null;
+  results: Results | null;
+  error: JobError | null;
 }
 /**
  * This interface was referenced by `Schema`'s JSON-Schema
@@ -518,113 +651,6 @@ export interface ClickAction {
 export interface LeaveAction {
   kind: "leave";
   reason: string;
-}
-/**
- * This interface was referenced by `Schema`'s JSON-Schema
- * via the `definition` "Clone".
- */
-export interface Clone {
-  op_id: string;
-  rationale: string;
-  friction_id: string | null;
-  op: "clone";
-  id: string;
-  after_id: string;
-  overrides: CloneOverrides;
-}
-/**
- * This interface was referenced by `Schema`'s JSON-Schema
- * via the `definition` "CloneOverrides".
- */
-export interface CloneOverrides {
-  text: string | null;
-  style: StyleRefs;
-}
-/**
- * This interface was referenced by `Schema`'s JSON-Schema
- * via the `definition` "Insert".
- */
-export interface Insert {
-  op_id: string;
-  rationale: string;
-  friction_id: string | null;
-  op: "insert";
-  after_id: string;
-  block: InsertBlock;
-}
-/**
- * A new block, built only from roles and tokens already on the page.
- * `like` borrows the tag and CSS classes of an existing node of the same role,
- * so the block looks native. `href` must be a link already on the page.
- *
- * This interface was referenced by `Schema`'s JSON-Schema
- * via the `definition` "InsertBlock".
- */
-export interface InsertBlock {
-  role: "heading" | "paragraph" | "list" | "list_item" | "button" | "link" | "price" | "testimonial" | "group";
-  text: string | null;
-  like: string | null;
-  href: string | null;
-  style: StyleRefs;
-  children: InsertBlock[];
-}
-/**
- * This interface was referenced by `Schema`'s JSON-Schema
- * via the `definition` "Move".
- */
-export interface Move {
-  op_id: string;
-  rationale: string;
-  friction_id: string | null;
-  op: "move";
-  id: string;
-  after_id: string;
-}
-/**
- * This interface was referenced by `Schema`'s JSON-Schema
- * via the `definition` "Remove".
- */
-export interface Remove {
-  op_id: string;
-  rationale: string;
-  friction_id: string | null;
-  op: "remove";
-  id: string;
-}
-/**
- * This interface was referenced by `Schema`'s JSON-Schema
- * via the `definition` "ReplaceText".
- */
-export interface ReplaceText {
-  op_id: string;
-  rationale: string;
-  friction_id: string | null;
-  op: "replace_text";
-  id: string;
-  text: string;
-}
-/**
- * This interface was referenced by `Schema`'s JSON-Schema
- * via the `definition` "Restyle".
- */
-export interface Restyle {
-  op_id: string;
-  rationale: string;
-  friction_id: string | null;
-  op: "restyle";
-  id: string;
-  token_refs: StyleRefs;
-}
-/**
- * This interface was referenced by `Schema`'s JSON-Schema
- * via the `definition` "PageImproved".
- */
-export interface PageImproved {
-  t: "page.improved";
-  ops: (ReplaceText | Restyle | Move | Clone | Insert | Remove)[];
-  fold: string;
-  full: string;
-  preview: string;
 }
 /**
  * What the rewrite call must return (JSON-constrained).

@@ -196,20 +196,8 @@ class JobDone(Model):
     report: str
 
 
-class Report(Model):
-    """report.json: a finished job's event log folded into its final state."""
-
-    id: str
-    url: str
-    found: PageFound | None = None
-    layout: PageLayout | None = None
-    captured: PageCaptured | None = None
-    error: JobError | None = None
-
-
 # ---- crowd ----------------------------------------------------------------
 # Personas, visits and the crowd.* events. Owned by modal_app/crowd/.
-# crowd.hero and crowd.visit are exported here but not yet in the Envelope union.
 
 Unit = Annotated[float, Field(ge=0, le=1)]
 
@@ -302,7 +290,8 @@ class Persona(Model):
 class Fixation(Model):
     x: float
     y: float
-    """Page px, origin at the page's top-left (mobile page px for mobile visitors)."""
+    """Page px, origin at the page's top-left. In a VisitResult, a mobile visitor's are in
+    mobile page px; every event carries desktop page px."""
     duration_ms: float
 
 
@@ -345,6 +334,9 @@ class CrowdHero(Model):
     t: Literal["crowd.hero"] = "crowd.hero"
     persona: Persona
     scanpath: list[Fixation]
+    """On the desktop fold, whatever the hero's device: it animates over the desktop screenshot."""
+    simulated: bool = False
+    """True when a stand-in model (not the real eye model or LLM) produced it."""
 
 
 class CrowdVisit(Model):
@@ -353,7 +345,10 @@ class CrowdVisit(Model):
     avatar: str
     segment: str
     fixations: list[Fixation]
+    """Desktop page px, mobile visitors' included."""
     outcome: VisitOutcome
+    simulated: bool = False
+    """True when a stand-in model (not the real eye model or LLM) produced it."""
 
 
 CROWD_EXPORTS = (AudienceGuess, VisitResult)
@@ -421,12 +416,16 @@ class Intervals(Model):
 class AttentionMap(Model):
     t: Literal["attention.map"] = "attention.map"
     grid: FixationGrid
+    simulated: bool = False
+    """True when a stand-in model (not the real eye model or LLM) produced it."""
 
 
 class CrowdMerged(Model):
     t: Literal["crowd.merged"] = "crowd.merged"
     grid: FixationGrid
     friction: list[Friction]
+    simulated: bool = False
+    """True when a stand-in model (not the real eye model or LLM) produced it."""
 
 
 class Results(Model):
@@ -438,12 +437,14 @@ class Results(Model):
     after: Metrics
     delta: Deltas
     ci: Intervals
+    simulated: bool = False
+    """True when a stand-in model (not the real eye model or LLM) produced it."""
 
 
 # ---- rewrite ops ----------------------------------------------------------
 # Friction comes from the scoring section above.
 # Stage 6 proposes these, stage 7 renders them. Self-contained: nothing above
-# refers to this section. PageImproved is not in JobEvent yet.
+# refers to this section.
 
 OpId = Annotated[str, Field(pattern=r"^o[1-9]\d{0,2}$")]
 """o1 … o999. The number also fixes the ids of the nodes the op creates."""
@@ -559,10 +560,13 @@ class PageImproved(Model):
     fold: str
     full: str
     preview: str
+    """The live improved page. The improved fold until the preview Worker exists."""
+    simulated: bool = False
+    """True when a stand-in model (not the real eye model or LLM) produced it."""
 
 
-REWRITE_EXPORTS = (PageImproved, RewriteOutput, Rejection)
-"""Not yet in JobEvent; gen_ts emits them so the UI can build against them."""
+REWRITE_EXPORTS = (RewriteOutput, Rejection)
+"""Not events; gen_ts emits them so the UI can build against them."""
 
 
 # ---- event log ----------------------------------------------------------------
@@ -577,6 +581,7 @@ JobEvent = Annotated[
         CrowdHero,
         CrowdVisit,
         CrowdMerged,
+        PageImproved,
         Results,
         JobError,
         JobDone,
@@ -590,3 +595,20 @@ class Envelope(Model):
 
     seq: int
     event: JobEvent
+
+
+class Report(Model):
+    """report.json: a finished job's event log folded into its final state."""
+
+    id: str
+    url: str
+    found: PageFound | None = None
+    layout: PageLayout | None = None
+    captured: PageCaptured | None = None
+    attention: AttentionMap | None = None
+    hero: CrowdHero | None = None
+    visits: list[CrowdVisit] = []
+    merged: CrowdMerged | None = None
+    improved: PageImproved | None = None
+    results: Results | None = None
+    error: JobError | None = None

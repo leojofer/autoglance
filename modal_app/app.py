@@ -33,6 +33,17 @@ web_image = (
     .add_local_python_source("modal_app", ignore=["**/__pycache__/**"])
 )
 
+worker_image = (
+    modal.Image.debian_slim(python_version="3.13")
+    .uv_pip_install(
+        "fastapi[standard]==0.165.2", "pydantic==2.14.4", "pillow==13.0.0", "numpy==2.5.5", "httpx==0.29.0"
+    )
+    .add_local_python_source("modal_app", ignore=["**/__pycache__/**"])
+)
+"""The pipeline and the visit workers: images, scoring, model clients."""
+
+ARTIFACTS_MOUNT = "/artifacts"
+
 events_dict = modal.Dict.from_name("autoglance-events", create_if_missing=True)
 """The event logs. Only `pipeline.run` writes a job's entries; see joblog.py."""
 jobs_dict = modal.Dict.from_name("autoglance-jobs", create_if_missing=True)

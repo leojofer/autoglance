@@ -1,21 +1,34 @@
 import json
+from pathlib import Path
 
+import pytest
+
+from modal_app.crowd.llm import FakeCrowdLLM
+from modal_app.crowd.visit import VisitPage, from_table, visit_one
 from modal_app.joblog import read_after
-from modal_app.pipeline import run_job
-from modal_app.schema import Envelope, JobError, LayoutBlock, PageCaptured, PageFound, PageLayout, Size
+from modal_app.models import StubEyes
+from modal_app.pipeline import Stages, run_job
+from modal_app.rewrite.apply import apply_to_tree
+from modal_app.rewrite.llm import FakeRewriteLLM
+from modal_app.schema import Envelope, JobError, LayoutBlock, PageCaptured, PageFound, PageLayout, PageTree, Size
 
-FILES = {name: name.encode() for name in ("fold.jpg", "full.jpg", "mobile.jpg", "thumb.jpg", "tree.json", "snapshot.html", "assets.tar", "events.ndjson")}
+CAPTURE = Path(__file__).resolve().parents[2] / "fixtures/capture/buildingasecondbrain"
+NAMES = ("fold.jpg", "full.jpg", "mobile.jpg", "thumb.jpg", "tree.json", "snapshot.html", "assets.tar", "events.ndjson")
+FILES = {name: (CAPTURE / name).read_bytes() for name in NAMES}
 CAPTURED = PageCaptured(fold="fold.jpg", full="full.jpg", mobile="mobile.jpg", thumb="thumb.jpg", tree="tree.json")
 LAYOUT = PageLayout(viewport=Size(w=1440, h=900), page=Size(w=1440, h=3000), blocks=[])
+STEPS = ["page.found", "page.layout", "page.captured", "attention.map", "crowd.hero"]
 
 
 class Memory:
     def __init__(self):
         self.files: dict[str, bytes] = {}
+        self.batches = 0
 
-    def put(self, key, data, content_type):
-        self.files[key] = data
-        return f"https://art/{key}"
+    def put_many(self, files):
+        self.batches += 1
+        self.files.update(files)
+        return {key: f"https://art/{key}" for key in files}
 
 
 def fake_capture(events, files=FILES, raises=None):
@@ -30,38 +43,139 @@ def fake_capture(events, files=FILES, raises=None):
     return capture
 
 
-def test_a_capture_becomes_found_layout_captured_done_with_public_urls():
+def local_visits(page: VisitPage, prefix, personas, table):
+    return ((i, visit_one(p, page, FakeCrowdLLM(), from_table(table))) for i, p in enumerate(personas))
+
+
+def fake_render(snapshot, tree_json, ops, assets):
+    """The page's own screenshots, with the ops applied to its tree."""
+    tree = apply_to_tree(PageTree.model_validate_json(tree_json), ops)
+    return {**{n: FILES[n] for n in ("fold.jpg", "full.jpg", "mobile.jpg")}, "tree.json": tree.model_dump_json().encode()}
+
+
+def stages(capture, **overrides):
+    return Stages(**{
+        "capture": capture,
+        "eyes": StubEyes(),
+        "crowd": FakeCrowdLLM(),
+        "rewrite": FakeRewriteLLM(),
+        "visits": local_visits,
+        "render": fake_render,
+        **overrides,
+    })
+
+
+def run(capture, **overrides):
     store, art = {}, Memory()
-    run_job("j", "https://x.com", store, art, fake_capture([PageFound(title="X"), LAYOUT, CAPTURED]))
-    log = read_after(store, "j", -1)
-    assert [(e.seq, e.event.t) for e in log] == [(0, "page.found"), (1, "page.layout"), (2, "page.captured"), (3, "done")]
-    assert log[2].event.fold == "https://art/j/fold.jpg"
-    assert log[2].event.tree == "https://art/j/tree.json"
-    assert log[3].event.report == "https://art/j/report.json"
-    report = json.loads(art.files["j/report.json"])
-    assert report["captured"]["fold"] == "https://art/j/fold.jpg"
+    run_job("j", "https://x.com", store, art, stages(capture, **overrides))
+    return read_after(store, "j", -1), art
+
+
+@pytest.fixture(scope="module")
+def full_run():
+    return run(fake_capture([PageFound(title="X"), LAYOUT, CAPTURED]))
+
+
+def test_a_capture_plays_all_nine_steps_in_order(full_run):
+    log, _ = full_run
+    kinds = [e.event.t for e in log]
+    assert [e.seq for e in log] == list(range(len(log)))
+    assert kinds[:5] == STEPS
+    assert kinds[5:105] == ["crowd.visit"] * 100
+    assert kinds[105:] == ["crowd.merged", "page.improved", "results", "done"]
+    assert sorted(e.event.i for e in log if e.event.t == "crowd.visit") == list(range(100))
+
+
+def test_events_made_by_stand_in_models_say_so(full_run):
+    log, _ = full_run
+    for env in log:
+        if env.event.t in ("attention.map", "crowd.hero", "crowd.visit", "crowd.merged", "page.improved", "results"):
+            assert env.event.simulated, env.event.t
+
+
+def test_captured_and_improved_files_are_uploaded_with_public_urls(full_run):
+    log, art = full_run
+    by = {e.event.t: e.event for e in log}
+    assert by["page.captured"].fold == "https://art/j/fold.jpg"
+    assert by["page.improved"].fold == "https://art/j/afterfold.jpg"
+    assert by["page.improved"].preview == by["page.improved"].fold
+    assert "j/aftertree.json" in art.files and "j/assets.tar" in art.files
     assert "j/events.ndjson" not in art.files
-    assert art.files["j/assets.tar"] == b"assets.tar", "stored with the job for render"
+
+
+def test_results_describe_exactly_the_proposed_ops(full_run):
+    log, _ = full_run
+    by = {e.event.t: e.event for e in log}
+    assert by["results"].op_ids == [op.op_id for op in by["page.improved"].ops]
+    assert len(by["page.improved"].ops) >= 2
+
+
+def test_every_fixation_in_an_event_is_on_the_desktop_page(full_run):
+    log, _ = full_run
+    tree = PageTree.model_validate_json(FILES["tree.json"])
+    fixations = [f for e in log if e.event.t == "crowd.visit" for f in e.event.fixations]
+    fixations += next(e.event.scanpath for e in log if e.event.t == "crowd.hero")
+    assert fixations
+    assert all(0 <= f.x <= tree.page.w and 0 <= f.y <= tree.page.h for f in fixations)
+    # Mobile visitors' x spans the desktop width, not 0–390.
+    assert max(f.x for f in fixations) > 600
+
+
+def test_the_report_folds_the_whole_log(full_run):
+    log, art = full_run
+    report = json.loads(art.files["j/report.json"])
+    assert len(report["visits"]) == 100
+    assert report["improved"]["fold"] == "https://art/j/afterfold.jpg"
+    assert report["results"]["op_ids"]
+    assert log[-1].event.report == "https://art/j/report.json"
+
+
+def test_uploads_are_batched(full_run):
+    _, art = full_run
+    assert art.batches == 3, "capture files, improved files, report"
 
 
 def test_a_capture_error_is_the_last_event():
-    store, art = {}, Memory()
     error = JobError(code="unreachable", message="DNS")
-    run_job("j", "https://x.com", store, art, fake_capture([error], files={}, raises=None))
-    log = read_after(store, "j", -1)
+    log, art = run(fake_capture([error], files={}))
     assert [e.event for e in log] == [error]
     assert json.loads(art.files["j/report.json"])["error"]["code"] == "unreachable"
 
 
-def test_a_crash_appends_one_internal_error():
-    store, art = {}, Memory()
-    run_job("j", "https://x.com", store, art, fake_capture([PageFound(title="X")], raises=RuntimeError("boom")))
-    log = read_after(store, "j", -1)
+def test_a_capture_crash_appends_one_internal_error():
+    log, _ = run(fake_capture([PageFound(title="X")], raises=RuntimeError("boom")))
     assert [e.event.t for e in log] == ["page.found", "error"]
     assert log[-1].event.code == "internal"
+    assert "capture failed" in log[-1].event.message
 
 
 def test_a_capture_that_stops_without_a_result_is_an_error():
-    store, art = {}, Memory()
-    run_job("j", "https://x.com", store, art, fake_capture([PageFound(title="X"), LAYOUT], files={}))
-    assert read_after(store, "j", -1)[-1].event.t == "error"
+    log, _ = run(fake_capture([PageFound(title="X"), LAYOUT], files={}))
+    assert log[-1].event.t == "error"
+
+
+def test_a_later_stage_failure_keeps_what_was_sent_and_names_the_stage():
+    def broken_render(*args):
+        raise RuntimeError("sandbox died")
+
+    log, art = run(fake_capture([PageFound(title="X"), LAYOUT, CAPTURED]), render=broken_render)
+    kinds = [e.event.t for e in log]
+    assert kinds[-2:] == ["crowd.merged", "error"]
+    assert log[-1].event.code == "internal"
+    assert log[-1].event.message.startswith("render failed: RuntimeError: sandbox died")
+    assert json.loads(art.files["j/report.json"])["merged"] is not None
+
+
+def test_no_valid_op_still_finishes_with_an_unchanged_page():
+    class Nothing:
+        simulated = False
+
+        def propose(self, prompt):
+            from modal_app.schema import RewriteOutput
+            return RewriteOutput(ops=[])
+
+    log, _ = run(fake_capture([PageFound(title="X"), LAYOUT, CAPTURED]), rewrite=Nothing())
+    by = {e.event.t: e.event for e in log}
+    assert by["page.improved"].ops == [] and not by["page.improved"].simulated
+    assert by["results"].delta.conversion_rate == 0
+    assert by["results"].simulated, "the crowd was still simulated"

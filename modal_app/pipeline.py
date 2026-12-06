@@ -1,23 +1,105 @@
 """One analysis, spawned per job. The only writer of the job's event log; its
-last act is report.json, the folded log, beside the artifacts."""
+last act is report.json, the folded log, beside the artifacts.
+
+Stages, per ARCHITECTURE.md "The pipeline":
+  1 capture → 2 eyes ∥ 3 crowd → 4 visits (streamed) → 5 aggregate → 6 rewrite
+  → 7 render → 8 re-visit + score. Any stage failure ends the log with one
+  `error` (code internal) naming the stage; events already sent stay.
+"""
 
 from __future__ import annotations
 
-from collections.abc import Callable
+import functools
+import json
+import time
+from collections.abc import Callable, Iterable, Iterator, Sequence
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager
+from dataclasses import dataclass, field
+from pathlib import Path
 
-from modal_app.app import app, artifacts_volume, capture_in_sandbox, events_dict, web_image
+import modal
+
+from modal_app.app import ARTIFACTS_MOUNT, app, artifacts_volume, capture_in_sandbox, events_dict, worker_image
 from modal_app.artifacts import ArtifactStore, VolumeArtifacts, serve_artifacts
+from modal_app.crowd.llm import CrowdLLM
+from modal_app.crowd.run import build_crowd
+from modal_app.crowd.visit import EyeTable, VisitPage, from_table, hero_event, look, score_visit, visit_one
 from modal_app.joblog import EventLog, Store, read_after
-from modal_app.schema import Envelope, JobDone, JobError, PageCaptured, Report
+from modal_app.models import EyeModel, crowd_llm, eye_model, rewrite_llm
+from modal_app.render.modal import render_in_sandbox
+from modal_app.rewrite.llm import RewriteLLM, rewrite
+from modal_app.schema import (
+    AttentionMap,
+    CrowdMerged,
+    CrowdVisit,
+    Envelope,
+    JobDone,
+    JobError,
+    Op,
+    PageCaptured,
+    PageImproved,
+    Persona,
+    Report,
+    VisitResult,
+)
+from modal_app.score.aggregate import aggregate, compact
+from modal_app.score.grid import fixation_grid
+from modal_app.score.stats import page_price, score
+from modal_app.score.visits import Visit
 
 Capture = Callable[[str, Callable[[Envelope], None]], dict[str, bytes]]
+Visits = Callable[[VisitPage, str, list[Persona], EyeTable], Iterable[tuple[int, VisitResult]]]
+"""(page, its file prefix in the job, personas, eye table) → (persona index, result), in any order."""
+Render = Callable[[bytes, bytes, Sequence[Op], bytes | None], dict[str, bytes]]
 
-# Stored with the job for render; artifacts.py serves only .jpg and .json.
-CONTENT_TYPES = {".jpg": "image/jpeg", ".json": "application/json", ".html": "text/html", ".tar": "application/x-tar"}
-PIPELINE_TIMEOUT_S = 300
+CROWD_SIZE = 100
+CROWD_SEED = 0
+AFTER = "after"
+"""File prefix of the improved page's files: afterfold.jpg, aftertree.json, …"""
+PIPELINE_TIMEOUT_S = 600
+BUDGET_S = {
+    # Roughly 3× ARCHITECTURE.md's upper estimate, so slow real models still fit.
+    "eyes": 30,
+    "crowd": 60,
+    "visits": 150,
+    "rewrite": 120,
+    "render": 90,
+    "revisit": 180,
+}
 
 
-def run_job(job_id: str, url: str, store: Store, artifacts: ArtifactStore, capture: Capture) -> None:
+@dataclass
+class Stages:
+    """What the pipeline runs on. Modal's are built in `run`; tests pass in-process ones."""
+
+    capture: Capture
+    eyes: EyeModel
+    crowd: CrowdLLM
+    rewrite: RewriteLLM
+    visits: Visits
+    render: Render
+    timings: dict[str, float] = field(default_factory=dict)
+
+
+class StageFailed(Exception):
+    pass
+
+
+@contextmanager
+def stage(name: str, timings: dict[str, float]) -> Iterator[None]:
+    start = time.monotonic()
+    try:
+        yield
+    except StageFailed:
+        raise
+    except Exception as e:
+        raise StageFailed(f"{name} failed: {type(e).__name__}: {e}"[:500]) from e
+    finally:
+        timings[name] = round(time.monotonic() - start, 2)
+
+
+def run_job(job_id: str, url: str, store: Store, artifacts: ArtifactStore, stages: Stages) -> None:
     log = EventLog(store, job_id)
     captured: list[PageCaptured] = []
 
@@ -29,42 +111,176 @@ def run_job(job_id: str, url: str, store: Store, artifacts: ArtifactStore, captu
         elif not log.ended:
             log.append(env.event)
 
+    started = time.monotonic()
     try:
-        files = capture(url, on_event)
+        with stage("capture", stages.timings):
+            files = stages.capture(url, on_event)
+            if not log.ended:
+                if not captured:
+                    raise RuntimeError("capture ended without a result")
+                log.append(publish(job_id, captured[0], files, artifacts))
         if not log.ended:
-            if not captured:
-                raise RuntimeError("capture ended without a result")
-            log.append(publish(job_id, captured[0], files, artifacts))
+            analyse(job_id, files, log, artifacts, stages)
+    except StageFailed as e:
+        if not log.ended:
+            log.append(JobError(code="internal", message=str(e)))
     except Exception as e:
         if not log.ended:
             log.append(JobError(code="internal", message=f"{type(e).__name__}: {e}"[:500]))
     finally:
+        stages.timings["total"] = round(time.monotonic() - started, 2)
+        print(json.dumps({"job": job_id, "timings_s": stages.timings}))
         report = fold(job_id, url, read_after(store, job_id, -1))
-        report_url = artifacts.put(f"{job_id}/report.json", report.model_dump_json().encode(), "application/json")
+        report_url = artifacts.put_many({f"{job_id}/report.json": report.model_dump_json().encode()})
         if not log.ended:
-            log.append(JobDone(report=report_url))
+            log.append(JobDone(report=report_url[f"{job_id}/report.json"]))
+
+
+def analyse(job_id: str, files: dict[str, bytes], log: EventLog, artifacts: ArtifactStore, stages: Stages) -> None:
+    """Stages 2–8 on a captured page."""
+    t = stages.timings
+    page = VisitPage.of(files["tree.json"], files["full.jpg"], files["mobile.jpg"])
+    tree = page.tree
+    eyes_sim, crowd_sim = stages.eyes.simulated, stages.crowd.simulated
+
+    with ThreadPoolExecutor(2) as pool:
+        eyes_job = pool.submit(timed, t, "eyes", look, page, stages.eyes.fixations_for)
+        crowd_job = pool.submit(timed, t, "crowd", build_crowd, tree, stages.crowd, CROWD_SIZE, CROWD_SEED)
+        with stage("eyes", {}):
+            table = eyes_job.result(timeout=BUDGET_S["eyes"])
+        log.append(AttentionMap(grid=attention_grid(page, table), simulated=eyes_sim))
+        with stage("crowd", {}):
+            _, personas, hero = crowd_job.result(timeout=BUDGET_S["crowd"])
+    log.append(hero_event(hero, page, from_table(table)).model_copy(update={"simulated": eyes_sim or crowd_sim}))
+
+    before: list[Visit] = []
+    with stage("visits", t):
+        for i, result in within(BUDGET_S["visits"], stages.visits(page, "", personas, table)):
+            visit = score_visit(personas[i], result, page)
+            before.append(visit)
+            log.append(CrowdVisit(i=i, avatar=personas[i].avatar, segment=personas[i].segment,
+                                  fixations=compact(visit.fixations), outcome=visit.outcome,
+                                  simulated=eyes_sim or crowd_sim))
+
+    with stage("aggregate", t):
+        merged = aggregate(before, tree)
+    log.append(CrowdMerged(grid=merged.grid, friction=merged.friction, simulated=eyes_sim or crowd_sim))
+
+    with stage("rewrite", t):
+        ops = rewrite(tree, merged.friction, stages.rewrite)
+    with stage("render", t):
+        # No valid change: the "improved" page is the page, and the numbers say so.
+        out = stages.render(files["snapshot.html"], files["tree.json"], ops, files.get("assets.tar")) if ops else files
+        urls = artifacts.put_many({
+            f"{job_id}/{AFTER}{name}": out[name] for name in ("fold.jpg", "full.jpg", "mobile.jpg", "tree.json")
+        })
+    fold_url = urls[f"{job_id}/{AFTER}fold.jpg"]
+    log.append(PageImproved(ops=ops, fold=fold_url, full=urls[f"{job_id}/{AFTER}full.jpg"], preview=fold_url,
+                            simulated=stages.rewrite.simulated))
+
+    with stage("revisit", t):
+        improved = VisitPage.of(out["tree.json"], out["full.jpg"], out["mobile.jpg"])
+        after_table = look(improved, stages.eyes.fixations_for)
+        after = [score_visit(personas[i], r, improved)
+                 for i, r in within(BUDGET_S["revisit"], stages.visits(improved, AFTER, personas, after_table))]
+        results = score(before, after, op_ids=[op.op_id for op in ops], price_before=page_price(tree),
+                        price_after=page_price(improved.tree), seed=CROWD_SEED)
+    log.append(results.model_copy(update={"simulated": eyes_sim or crowd_sim or stages.rewrite.simulated}))
+
+
+def timed(timings: dict[str, float], name: str, fn: Callable, *args):
+    start = time.monotonic()
+    try:
+        return fn(*args)
+    finally:
+        timings[name] = round(time.monotonic() - start, 2)
+
+
+def within(budget_s: float, items: Iterable) -> Iterator:
+    deadline = time.monotonic() + budget_s
+    for item in items:
+        yield item
+        if time.monotonic() > deadline:
+            raise TimeoutError(f"over its {budget_s:.0f} s budget")
+
+
+def attention_grid(page: VisitPage, table: EyeTable):
+    """Duration-weighted density of the eye model's fixations over the desktop tiles."""
+    fixations = [f for key, fs in table.items() if key.startswith("desktop:") for f in fs]
+    return fixation_grid(fixations, page.tree.page)
 
 
 def publish(job_id: str, captured: PageCaptured, files: dict[str, bytes], artifacts: ArtifactStore) -> PageCaptured:
-    """Uploads the capture's files and points page.captured at their URLs."""
-    urls = {}
-    for name, data in files.items():
-        if name == "events.ndjson":
-            continue
-        ext = name[name.rfind("."):]
-        urls[name] = artifacts.put(f"{job_id}/{name}", data, CONTENT_TYPES[ext])
-    return captured.model_copy(update={field: urls[name] for field, name in captured if field != "t"})
+    """Uploads the capture's files in one batch and points page.captured at their URLs."""
+    urls = artifacts.put_many({f"{job_id}/{name}": data for name, data in files.items() if name != "events.ndjson"})
+    return captured.model_copy(update={field: urls[f"{job_id}/{name}"] for field, name in captured if field != "t"})
 
 
-REPORT_FIELDS = {"page.found": "found", "page.layout": "layout", "page.captured": "captured", "error": "error"}
+REPORT_FIELDS = {
+    "page.found": "found",
+    "page.layout": "layout",
+    "page.captured": "captured",
+    "attention.map": "attention",
+    "crowd.hero": "hero",
+    "crowd.merged": "merged",
+    "page.improved": "improved",
+    "results": "results",
+    "error": "error",
+}
 
 
 def fold(job_id: str, url: str, events: list[Envelope]) -> Report:
     state = {REPORT_FIELDS[env.event.t]: env.event for env in events if env.event.t in REPORT_FIELDS}
-    return Report(id=job_id, url=url, **state)
+    visits = [env.event for env in events if env.event.t == "crowd.visit"]
+    return Report(id=job_id, url=url, visits=visits, **state)
 
 
-@app.function(image=web_image, timeout=PIPELINE_TIMEOUT_S, retries=0)
+# ---- Modal -------------------------------------------------------------------
+
+VISIT_TIMEOUT_S = 120
+
+
+@functools.lru_cache(maxsize=8)
+def _page(job_id: str, prefix: str) -> VisitPage:
+    """A job's page from the artifacts volume. Keys are written once per job,
+    so a cached page never goes stale; a miss means this container mounted
+    the volume before the pipeline committed them."""
+    root = Path(ARTIFACTS_MOUNT) / job_id
+    names = [f"{prefix}{n}" for n in ("tree.json", "full.jpg", "mobile.jpg")]
+    if not all((root / n).exists() for n in names):
+        artifacts_volume.reload()
+    return VisitPage.of(*((root / n).read_bytes() for n in names))
+
+
+@functools.cache
+def _crowd_llm() -> CrowdLLM:
+    return crowd_llm()
+
+
+@app.function(image=worker_image, volumes={ARTIFACTS_MOUNT: artifacts_volume}, timeout=VISIT_TIMEOUT_S, retries=1)
+@modal.concurrent(max_inputs=25)
+def visit(i: int, persona: Persona, job_id: str, prefix: str, table: EyeTable) -> tuple[int, VisitResult]:
+    """One visitor's pass over one page. Pure given its inputs: `visit_one`."""
+    return i, visit_one(persona, _page(job_id, prefix), _crowd_llm(), from_table(table))
+
+
+def modal_visits(job_id: str) -> Visits:
+    def visits(page: VisitPage, prefix: str, personas: list[Persona], table: EyeTable):
+        kwargs = {"job_id": job_id, "prefix": prefix, "table": table}
+        return visit.map(range(len(personas)), personas, kwargs=kwargs, order_outputs=False)
+
+    return visits
+
+
+@app.function(image=worker_image, timeout=PIPELINE_TIMEOUT_S, retries=0)
 def run(job_id: str, url: str) -> None:
     store = VolumeArtifacts(artifacts_volume, serve_artifacts.get_web_url())
-    run_job(job_id, url, events_dict, store, capture_in_sandbox)
+    stages = Stages(
+        capture=capture_in_sandbox,
+        eyes=eye_model(),
+        crowd=crowd_llm(),
+        rewrite=rewrite_llm(),
+        visits=modal_visits(job_id),
+        render=render_in_sandbox,
+    )
+    run_job(job_id, url, events_dict, store, stages)

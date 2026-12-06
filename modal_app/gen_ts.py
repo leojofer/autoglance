@@ -5,7 +5,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from modal_app.schema import CROWD_EXPORTS, REWRITE_EXPORTS, Envelope, PageTree
+from modal_app.schema import CROWD_EXPORTS, REWRITE_EXPORTS, Envelope, PageTree, Report
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "web" / "lib" / "schema.gen.ts"
@@ -18,15 +18,14 @@ def main() -> None:
         "properties": {
             "envelope": {"$ref": "#/$defs/Envelope"},
             "pageTree": {"$ref": "#/$defs/PageTree"},
-            # crowd: not in the Envelope union yet, exported so the web app can type fixtures.
-            "crowdHero": {"$ref": "#/$defs/CrowdHero"},
-            "crowdVisit": {"$ref": "#/$defs/CrowdVisit"},
+            "report": {"$ref": "#/$defs/Report"},
+            # Not events, exported so the web app can type fixtures.
             "audienceGuess": {"$ref": "#/$defs/AudienceGuess"},
             "visitResult": {"$ref": "#/$defs/VisitResult"},
         },
         "$defs": {},
     }
-    for model in (Envelope, PageTree, *CROWD_EXPORTS, *REWRITE_EXPORTS):
+    for model in (Envelope, PageTree, Report, *CROWD_EXPORTS, *REWRITE_EXPORTS):
         s = model.model_json_schema(ref_template="#/$defs/{model}", mode="serialization")
         schema["$defs"].update(s.pop("$defs", {}))
         schema["$defs"][model.__name__] = s

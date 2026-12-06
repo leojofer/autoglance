@@ -16,8 +16,9 @@ from modal_app.app import app, artifacts_volume, web_image
 
 
 class ArtifactStore(Protocol):
-    def put(self, key: str, data: bytes, content_type: str) -> str:
-        """Stores `data` under `key` (`{job_id}/{file}`) and returns its public URL."""
+    def put_many(self, files: dict[str, bytes]) -> dict[str, str]:
+        """Stores each file under its key (`{job_id}/{file}`) in one batch and
+        returns each key's public URL."""
         ...
 
 
@@ -33,12 +34,15 @@ class VolumeArtifacts:
         self._volume = volume
         self._base = base_url.rstrip("/")
 
-    def put(self, key: str, data: bytes, content_type: str) -> str:
-        if not KEY.match(key):
-            raise ValueError(f"bad artifact key {key!r}")
+    def put_many(self, files: dict[str, bytes]) -> dict[str, str]:
+        """One batch: its files upload concurrently and commit together."""
+        for key in files:
+            if not KEY.match(key):
+                raise ValueError(f"bad artifact key {key!r}")
         with self._volume.batch_upload(force=True) as batch:
-            batch.put_file(io.BytesIO(data), f"/{key}")
-        return f"{self._base}/artifacts/{key}"
+            for key, data in files.items():
+                batch.put_file(io.BytesIO(data), f"/{key}")
+        return {key: f"{self._base}/artifacts/{key}" for key in files}
 
 
 def artifacts_app() -> FastAPI:
