@@ -106,7 +106,14 @@ class Recorder:
         self._tasks: set[asyncio.Task[None]] = set()
 
     def on_response(self, response: Response) -> None:
-        if response.request.resource_type not in KEPT_TYPES or not response.ok:
+        req = response.request
+        if req.resource_type not in KEPT_TYPES or not response.ok:
+            return
+        # Subframes (embedded players, widgets) aren't part of the snapshot.
+        try:
+            if req.frame.parent_frame is not None:
+                return
+        except PlaywrightError:
             return
         task = asyncio.ensure_future(self._keep(response))
         self._tasks.add(task)
