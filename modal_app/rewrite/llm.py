@@ -154,11 +154,26 @@ def _candidates(tree: PageTree, idx: TreeIndex, by_kind: dict[str, str]) -> list
     return out
 
 
+MIN_CTA = (60, 24)
+"""A call to action is at least this big (w, h) and has a label; a close × is not one."""
+
+
+def _labelled(n: Node) -> bool:
+    return bool((n.text or "").strip() or any(_labelled(c) for c in n.children))
+
+
 def _main_cta(tree: PageTree, idx: TreeIndex) -> Node | None:
-    nodes = list(idx.nodes.values())
-    primary = sorted((idx.nodes[i] for i in tree.meta.primary_cta_ids if i in idx.nodes), key=lambda n: n.box.y)
-    buttons = sorted((n for n in nodes if n.role == "button"), key=lambda n: n.box.y)
-    links = sorted((n for n in nodes if n.role == "link" and n.text and len(n.text) <= 40
+    """The first primary CTA; else the first labelled button, then short link,
+    in the page's content (not its header, footer or navigation)."""
+    chrome = {n.id for s in tree.sections if s.role in ("header", "footer") for n in idx.subtree(s.id)}
+
+    def content(n: Node) -> bool:
+        return n.id not in chrome and n.role != "nav" and not any(a.role == "nav" for a in idx.ancestors(n.id))
+
+    nodes = [n for n in idx.nodes.values() if _labelled(n) and n.box.w >= MIN_CTA[0] and n.box.h >= MIN_CTA[1]]
+    primary = sorted((n for n in nodes if n.id in tree.meta.primary_cta_ids), key=lambda n: n.box.y)
+    buttons = sorted((n for n in nodes if n.role == "button" and content(n)), key=lambda n: n.box.y)
+    links = sorted((n for n in nodes if n.role == "link" and n.text and len(n.text) <= 40 and content(n)
                     and n.box.y < tree.viewport.h and not n.children), key=lambda n: (n.box.y, n.box.x))
     return next(iter(primary or buttons or links), None)
 
