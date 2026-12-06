@@ -120,7 +120,9 @@ def _candidates(tree: PageTree, idx: TreeIndex, by_kind: dict[str, str]) -> list
     cta = _main_cta(tree, idx)
     headline = _fold_headline(tree, idx)
 
-    if cta and headline and cta.box.y + cta.box.h / 2 > fold and not _interactive_above(headline.id, idx):
+    # Only a CTA the capture marked primary is worth moving into the hero.
+    if (cta and cta.id in tree.meta.primary_cta_ids and headline and cta.box.y + cta.box.h / 2 > fold
+            and not _interactive_above(headline.id, idx)):
         out.append((lambda o: Move(op_id=o, id=cta.id, after_id=headline.id, friction_id=by_kind.get("cta_unseen"),
                                   rationale="Bring the main call to action above the fold, right under the headline."), False))
 
@@ -146,6 +148,16 @@ def _candidates(tree: PageTree, idx: TreeIndex, by_kind: dict[str, str]) -> list
             out.append((lambda o: Restyle(op_id=o, id=headline.id, token_refs=StyleRefs(typography=biggest.id),
                                           rationale="Give the headline the page's largest type, so it reads first."),
                         False))
+
+    # Something the visitor sees on arrival should change. If nothing above
+    # does, colour the fold's headline with the page's accent.
+    tightened = any(isinstance(make("o1"), ReplaceText) for make, _ in out)
+    touches_fold = bool(cta and cta.box.y < fold) or tightened
+    accent = _accent(tree)
+    if headline and accent and not touches_fold and accent.id != headline.style.color:
+        out.append((lambda o: Restyle(op_id=o, id=headline.id, token_refs=StyleRefs(color=accent.id),
+                                      rationale="Colour the headline with the brand's accent, so the promise is the "
+                                                "first thing people see."), False))
 
     if cta:
         for k, (anchor, why) in enumerate(_clone_anchors(tree, idx, cta)):
@@ -182,9 +194,9 @@ def _louder(tree: PageTree, cta: Node) -> StyleRefs | None:
     """The page's most saturated colour as the CTA's background, readable text
     on it, and the next larger bold type. None if nothing would change."""
     colors = [c for c in tree.tokens.colors if len(c.value) >= 7]
-    accent = max(colors, key=lambda c: _saturation(c.value), default=None)
+    accent = _accent(tree)
     background = text = None
-    if accent and _saturation(accent.value) > 0.25 and accent.id != cta.style.background:
+    if accent and accent.id != cta.style.background:
         background = accent.id
         light = _luminance(accent.value) > 0.5
         ink = sorted(colors, key=lambda c: _luminance(c.value))
@@ -197,6 +209,13 @@ def _louder(tree: PageTree, cta: Node) -> StyleRefs | None:
     if not (background or typography):
         return None
     return StyleRefs(background=background, color=text if background else None, typography=typography)
+
+
+def _accent(tree: PageTree):
+    """The page's most saturated colour, if it has a real one."""
+    colors = [c for c in tree.tokens.colors if len(c.value) >= 7]
+    best = max(colors, key=lambda c: _saturation(c.value), default=None)
+    return best if best and _saturation(best.value) > 0.25 else None
 
 
 def _clone_anchors(tree: PageTree, idx: TreeIndex, cta: Node) -> list[tuple[str, str]]:
@@ -239,8 +258,9 @@ def _luminance(value: str) -> float:
 
 
 def _fold_headline(tree: PageTree, idx: TreeIndex) -> Node | None:
-    """The h1 above the fold, else the first heading there."""
-    headings = [n for n in idx.nodes.values() if n.role == "heading" and n.text and n.box.y < tree.viewport.h]
+    """The h1 above the fold, else the first heading there. Its text may sit
+    in child spans; restyles reach them, only a text rewrite needs a leaf."""
+    headings = [n for n in idx.nodes.values() if n.role == "heading" and _labelled(n) and n.box.y < tree.viewport.h]
     headings.sort(key=lambda n: (n.tag != "h1", n.box.y))
     return headings[0] if headings else None
 
