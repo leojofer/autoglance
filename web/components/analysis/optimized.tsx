@@ -28,7 +28,7 @@ export function Optimized({ improved }: { improved: PageImproved }) {
     });
 
   return (
-    <main className="relative flex h-dvh w-full items-center justify-center overflow-clip bg-background">
+    <main className="relative flex h-dvh w-full items-start justify-center tablet:items-center overflow-clip bg-background">
       <div
         className="relative overflow-clip motion-safe:animate-fade-in"
         style={{ aspectRatio: "1440 / 900", width: "min(100vw, 100dvh * 1.6)" }}

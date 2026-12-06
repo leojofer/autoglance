@@ -135,11 +135,9 @@ function FrictionList({ friction }: { friction: Friction[] }) {
   return (
     <ul className="absolute top-[690px] left-[400px] flex w-[640px] flex-col gap-[14px] motion-safe:animate-friction-in">
       {friction.slice(0, 3).map((item) => (
-        <li key={item.id} className="flex items-baseline gap-sm">
-          <span className="w-[64px] shrink-0 text-right font-display text-[24px] leading-[28px] font-ultrabold tracking-tight text-on-background">
-            {Math.round(item.share_of_visitors * 100)}%
-          </span>
-          <span className="font-body text-[16px] leading-[22px] text-subtle">{item.summary}</span>
+        <li key={item.id} className="flex items-baseline gap-[12px]">
+          <span aria-hidden className="size-[8px] shrink-0 -translate-y-[2px] rounded-full bg-on-background" />
+          <span className="font-body text-[16px] leading-[22px] text-foreground">{item.summary}</span>
         </li>
       ))}
     </ul>

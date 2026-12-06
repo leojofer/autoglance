@@ -24,7 +24,7 @@ describe("heat map", () => {
   test("blobs paint coolest first and skip cold cells", () => {
     const cells = foldCells(attention.grid);
     const drawn = blobs(cells);
-    expect(drawn.length).toBeGreaterThan(5);
+    expect(drawn.length).toBeGreaterThanOrEqual(3);
     expect(drawn.length).toBeLessThan(cells.length);
     expect(drawn.at(-1)!.gradient).toContain("#E5172E 0%");
   });

@@ -90,21 +90,40 @@ const RAMP = [
   "#FF7A1FF2 0%, #FFD23CB3 38%, #2BD99B66 68%, #2F6BFF00 100%",
   "#E5172E 0%, #FF7A1FE6 28%, #FFD23CB3 52%, #2BD99B66 76%, #2F6BFF00 100%",
 ];
-const TIER_FLOOR = [0.08, 0.3, 0.5, 0.72];
+const TIER_FLOOR = [0.1, 0.3, 0.5, 0.75];
 
-/** One blob per cell warm enough to show, coolest first so the hottest paint on top. */
+/**
+ * One blob per local peak, coolest first so the hottest paint on top. A peak
+ * is a cell at least as warm as its eight neighbours; its blob centres on the
+ * neighbourhood's weighted centre and grows with its heat, so a page gets a
+ * handful of distinct blobs, as in Paper, rather than a haze of one per cell.
+ */
 export function blobs(cells: HeatCell[]): Blob[] {
+  const byPosition = new Map(cells.map((cell) => [`${Math.round(cell.x)},${Math.round(cell.y)}`, cell]));
+  const neighbours = (cell: HeatCell) =>
+    [-1, 0, 1].flatMap((dy) =>
+      [-1, 0, 1].flatMap((dx) => {
+        const key = `${Math.round(cell.x + dx * cell.w)},${Math.round(cell.y + dy * cell.h)}`;
+        const neighbour = byPosition.get(key);
+        return neighbour ? [neighbour] : [];
+      }),
+    );
+
   return cells
-    .filter((cell) => cell.heat >= TIER_FLOOR[0])
+    .filter((cell) => cell.heat >= TIER_FLOOR[0] && neighbours(cell).every((n) => n.heat <= cell.heat))
     .sort((a, b) => a.heat - b.heat)
     .map((cell) => {
+      const around = neighbours(cell);
+      const mass = around.reduce((sum, n) => sum + n.heat, 0);
+      const cx = around.reduce((sum, n) => sum + (n.x + n.w / 2) * n.heat, 0) / mass;
+      const cy = around.reduce((sum, n) => sum + (n.y + n.h / 2) * n.heat, 0) / mass;
+      const spread = Math.min(1, mass / 4);
       const tier = TIER_FLOOR.findLastIndex((floor) => cell.heat >= floor);
-      const grow = 1.4 + cell.heat * 1.2;
       return {
-        cx: cell.x + cell.w / 2,
-        cy: cell.y + cell.h / 2,
-        w: cell.w * grow * 1.3,
-        h: cell.h * grow,
+        cx,
+        cy,
+        w: cell.w * (2.6 + 3.2 * spread),
+        h: cell.h * (1.8 + 2 * spread),
         gradient: `radial-gradient(circle farthest-corner at 50% 50% in oklab, ${RAMP[tier]})`,
       };
     });
