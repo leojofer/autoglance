@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 import demoLog from "@/fixtures/demo/events.ndjson";
 import type { InsertBlock, PageImproved, PageTree } from "@/lib/schema.gen";
 import tree from "@/public/fixtures/demo/tree.json";
-import { changesOf, onFold, stat, statBlocks, wordDiff, type Op, type Run } from "./diff";
+import { changesOf, onFold, type Op } from "./diff";
 
 const NO_STYLE = { color: null, background: null, typography: null, radius: null };
 const block = (role: InsertBlock["role"], text: string | null, children: InsertBlock[] = []): InsertBlock => ({
@@ -20,29 +20,6 @@ const improved = demoLog
   .filter(Boolean)
   .map((line) => JSON.parse(line).event)
   .find((event) => event.t === "page.improved") as PageImproved;
-
-const join = (runs: Run[]) => runs.map((run) => run.text).join("");
-const marked = (runs: Run[]) => runs.filter((run) => run.marked).map((run) => run.text.trim());
-
-describe("word diff", () => {
-  test("marks only the words that changed, and joins back to each side", () => {
-    const { removed, added } = wordDiff("Start your free trial today", "Start your 14-day free trial");
-    expect(join(removed)).toBe("Start your free trial today");
-    expect(join(added)).toBe("Start your 14-day free trial");
-    expect(marked(removed)).toEqual(["today"]);
-    expect(marked(added)).toEqual(["14-day"]);
-  });
-
-  test("a shortened headline keeps its shared start plain", () => {
-    const { removed, added } = wordDiff("A Proven Method and More", "A Proven Method");
-    expect(marked(added)).toEqual([]);
-    expect(marked(removed)).toEqual(["and More"]);
-  });
-
-  test("empty before is all added", () => {
-    expect(wordDiff("", "New")).toEqual({ removed: [], added: [{ text: "New", marked: true }] });
-  });
-});
 
 describe("changes of the demo job", () => {
   const changes = changesOf(improved.ops, demoTree);
@@ -65,28 +42,21 @@ describe("changes of the demo job", () => {
     expect(changes.map((c) => c.source)).toEqual(improved.ops.map(() => null));
   });
 
-  test("a rewrite shows the old text from the tree against the new", () => {
+  test("a rewrite says what got shorter, in the page's own words", () => {
     const rewrite = changes[0];
-    expect(rewrite.verb).toBe("Rewrite");
-    expect(rewrite.target).toBe("h1 heading");
-    expect(rewrite.lines.map((l) => l.sign)).toEqual(["-", "+"]);
-    expect(join(rewrite.lines[0].runs)).toBe("A Proven Method to Organize Your Digital Life and Unlock Your Creative Potential");
-    expect(join(rewrite.lines[1].runs)).toBe("A Proven Method to Organize Your Digital Life");
-    expect(marked(rewrite.lines[0].runs)).toEqual(["and Unlock Your Creative Potential"]);
+    expect(rewrite.title).toBe("Shorter headline");
+    expect(rewrite.before).toEqual({ lines: ["A Proven Method to Organize Your Digital Life and Unlock Your Creative Potential"] });
+    expect(rewrite.after).toEqual({ lines: ["A Proven Method to Organize Your Digital Life"] });
     expect(rewrite.anchor).toEqual({ box: { x: 95, y: 259, w: 609, h: 220 }, kind: "block" });
   });
 
-  test("a repeat adds the copied button below its new neighbour", () => {
+  test("a repeat says where the copied button goes", () => {
     const repeat = changes[1];
-    expect(repeat.verb).toBe("Repeat");
-    expect(repeat.lines.map((l) => l.sign)).toEqual([" ", "+"]);
-    expect(join(repeat.lines[0].runs)).toBe("View our Wall of Love");
-    expect(join(repeat.lines[1].runs)).toBe("Yes, I want to build my Second Brain");
+    expect(repeat.title).toBe("Button repeated further down");
+    expect(repeat.before).toBeNull();
+    expect(repeat.after).toEqual({ lines: ["Yes, I want to build my Second Brain"], look: undefined });
+    expect(repeat.note).toBe("A second one goes right after the “View our Wall of Love” button.");
     expect(repeat.anchor?.kind).toBe("insertion");
-  });
-
-  test("stat counts added and removed lines", () => {
-    expect(stat(changes)).toEqual({ added: 2, removed: 1 });
   });
 });
 
@@ -115,32 +85,28 @@ describe("every op kind", () => {
   ];
   const [restyle, move, remove, insert] = changesOf(ops, demoTree);
 
-  test("a restyle shows each token before and after, with swatches", () => {
-    expect(restyle.lines.map((l) => [l.sign, l.label, join(l.runs), l.swatch])).toEqual([
-      [" ", "button", "Yes, I want to build my Second Brain", undefined],
-      ["-", "color", "#1b3c46", "#1b3c46"],
-      ["+", "color", "#ffffff", "#ffffff"],
-      ["-", "background", "#ffbd00", "#ffbd00"],
-      ["+", "background", "#0a0d25", "#0a0d25"],
-    ]);
+  test("a restyle shows the element's look before and after, from the page's tokens", () => {
+    expect(restyle.title).toBe("Button stands out more");
+    expect(restyle.before?.lines).toEqual(["Yes, I want to build my Second Brain"]);
+    expect(restyle.before?.look).toMatchObject({ color: "#1b3c46", background: "#ffbd00" });
+    expect(restyle.after?.look).toMatchObject({ color: "#ffffff", background: "#0a0d25" });
+    expect(restyle.after?.look?.font).toEqual(restyle.before?.look?.font);
   });
 
-  test("a move removes the block where it was and adds it after its new neighbour", () => {
-    expect(move.lines.map((l) => l.sign)).toEqual(["-", "+"]);
-    expect(join(move.lines[1].runs)).toContain("now after button “View our Wall of Love”");
+  test("a move says which way it goes and what it now follows", () => {
+    expect(move.title).toBe("Button moved down");
+    expect(move.after).toBeNull();
+    expect(move.note).toBe("Now sits right after the “View our Wall of Love” button.");
   });
 
-  test("a remove is one red line", () => {
-    expect(remove.lines.map((l) => [l.sign, l.label])).toEqual([["-", "heading"]]);
+  test("a remove shows only what goes", () => {
+    expect([remove.title, remove.before?.lines.length, remove.after]).toEqual(["Headline removed", 1, null]);
   });
 
-  test("an insert adds the block and its children, indented", () => {
-    expect(insert.lines.map((l) => [l.sign, l.label, l.depth ?? 0])).toEqual([
-      [" ", "heading", 0],
-      ["+", "list", 0],
-      ["+", "list_item", 1],
-      ["+", "list_item", 1],
-    ]);
+  test("an insert shows the new block's words in reading order", () => {
+    expect(insert.title).toBe("New list");
+    expect(insert.before).toBeNull();
+    expect(insert.after).toEqual({ lines: ["No credit card", "Cancel anytime"] });
   });
 
   test("a source id the job's sources don't list cites nothing", () => {
@@ -157,18 +123,12 @@ describe("every op kind", () => {
       [{ op_id: "o1", rationale: "r", friction_id: null, source_id: null, op: "replace_text", id: "n36", text: "New" }],
       null,
     );
-    expect(rewrite.lines).toEqual([{ sign: "+", label: "n36", runs: [{ text: "New", marked: false }] }]);
+    expect([rewrite.title, rewrite.before, rewrite.after]).toEqual(["New text wording", null, { lines: ["New"] }]);
     expect(rewrite.anchor).toBeNull();
   });
 });
 
-describe("stat blocks and fold", () => {
-  test("five squares in proportion, at least one of each side present", () => {
-    expect(statBlocks({ added: 2, removed: 1 })).toEqual(["+", "+", "+", "-", "-"]);
-    expect(statBlocks({ added: 20, removed: 1 })).toEqual(["+", "+", "+", "+", "-"]);
-    expect(statBlocks({ added: 0, removed: 0 })).toEqual([" ", " ", " ", " ", " "]);
-  });
-
+describe("fold", () => {
   test("anchors below the fold have no place on the screenshot", () => {
     expect(onFold({ box: { x: 0, y: 950, w: 100, h: 10 }, kind: "block" })).toBeNull();
     expect(onFold({ box: { x: 144, y: 90, w: 144, h: 90 }, kind: "block" })).toEqual({ left: 0.1, top: 0.1, width: 0.1, height: 0.1 });

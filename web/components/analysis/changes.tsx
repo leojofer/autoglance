@@ -1,18 +1,9 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { changesOf, onFold, stat, statBlocks, type Change, type DiffLine } from "@/lib/analysis/diff";
+import { changesOf, onFold, type Change, type Sample } from "@/lib/analysis/diff";
 import type { PageImproved, PageTree, Source } from "@/lib/schema.gen";
 
-/** Git's diff colors: line backgrounds, the darker marks for changed words, the gutter. */
-const LINE = {
-  "-": { row: "bg-[#ffebe9]", mark: "bg-[#ff818266]", gutter: "bg-[#ffd7d5] text-[#82071e]", sign: "−" },
-  "+": { row: "bg-[#e6ffec]", mark: "bg-[#abf2bc]", gutter: "bg-[#ccffd8] text-[#116329]", sign: "+" },
-  " ": { row: "bg-background", mark: "", gutter: "bg-surface text-subtle", sign: " " },
-} as const;
-const BLOCK = { "+": "bg-[#2da44e]", "-": "bg-[#cf222e]", " ": "bg-muted" } as const;
-
-const MONO = "font-mono text-[13px] leading-[20px]";
 const NO_SOURCES: Source[] = [];
 
 /**
@@ -40,12 +31,10 @@ export function useChanges(improved: PageImproved, tree: PageTree | null): Chang
 }
 
 /**
- * The page's changes as a Git-style diff: a header with the count and
- * `+added −removed` with Git's five squares, then one hunk per change with
- * red and green lines (changed words marked darker), the reason under it,
- * and the study that backs it.
- * Pointing at a change reports it through `onActive`, so the screenshot can
- * pin where it is.
+ * The page's changes as a list of plain cards: what changed in a few words,
+ * the page's own words (or look) before and after, why, and the study that
+ * backs it. Pointing at a change reports it through `onActive`, so the
+ * screenshot can pin where it is.
  */
 export function Changes({
   changes,
@@ -56,43 +45,24 @@ export function Changes({
   active: string | null;
   onActive: (id: string | null) => void;
 }) {
-  const totals = stat(changes);
-
   return (
-    <section
-      aria-label="What changed"
-      className="w-full overflow-clip rounded-md shadow-[0_0_0_1px_rgb(17_17_17/0.12)] motion-safe:animate-panel-in"
-    >
-      <header className="flex flex-wrap items-center justify-between gap-xs border-b border-[rgb(17_17_17/0.12)] bg-surface px-sm py-[12px]">
-        <h2 className="font-display text-base leading-base font-ultrabold tracking-normal text-foreground">
+    <section aria-labelledby="changes-title" className="flex w-full flex-col gap-sm motion-safe:animate-panel-in">
+      <header className="flex flex-col gap-[4px]">
+        <h2 id="changes-title" className="font-display text-base leading-base font-ultrabold tracking-normal text-foreground">
           {changes.length} {changes.length === 1 ? "change" : "changes"} to your page
         </h2>
-        <div className={`flex items-center gap-[10px] ${MONO}`} aria-label={`${totals.added} lines added, ${totals.removed} removed`}>
-          <span className="text-[#116329]">+{totals.added}</span>
-          <span className="text-[#82071e]">−{totals.removed}</span>
-          <span className="flex gap-[2px]" aria-hidden>
-            {statBlocks(totals).map((kind, i) => (
-              <span key={i} className={`size-[8px] rounded-[1px] ${BLOCK[kind]}`} />
-            ))}
-          </span>
-        </div>
+        <p className="font-body text-sm leading-sm text-subtle">Each number matches a pin on your page.</p>
       </header>
-      <ol className="flex flex-col">
+      <ol className="flex flex-col gap-xs">
         {changes.map((change, i) => (
-          <Hunk
-            key={change.id}
-            number={i + 1}
-            change={change}
-            active={active === change.id}
-            onActive={onActive}
-          />
+          <Card key={change.id} number={i + 1} change={change} active={active === change.id} onActive={onActive} />
         ))}
       </ol>
     </section>
   );
 }
 
-function Hunk({
+function Card({
   number,
   change,
   active,
@@ -108,69 +78,110 @@ function Hunk({
     <li
       // Focusable so a keyboard user can pin it on the screenshot too.
       tabIndex={0}
-      aria-label={`Change ${number}: ${change.verb} ${change.target}`}
+      aria-label={`Change ${number}: ${change.title}`}
       onPointerEnter={() => onActive(change.id)}
       onPointerLeave={() => onActive(null)}
       onFocus={() => onActive(change.id)}
       onBlur={() => onActive(null)}
-      className={`border-b border-[rgb(17_17_17/0.08)] outline-none last:border-b-0 ${active ? "bg-[#fbf7f7]" : "bg-background"}`}
+      className={`@container flex flex-col gap-[12px] rounded-md px-sm py-[16px] outline-none motion-safe:transition-[background-color,box-shadow] motion-safe:duration-200 ${
+        active ? "bg-[#fbf7f7] shadow-[0_0_0_1.5px_var(--color-on-background)]" : "bg-background shadow-[0_0_0_1px_rgb(17_17_17/0.1)]"
+      }`}
     >
-      <div className="flex flex-wrap items-center gap-x-[10px] gap-y-[4px] px-sm pt-[12px] pb-[8px]">
+      <div className="flex items-start gap-[10px]">
         <Pin number={number} on={pinned} active={active} />
-        <span className="rounded-full bg-on-background px-[8px] py-[1px] font-body text-[11px] leading-[16px] tracking-[0.04em] text-on-primary uppercase">
-          {change.verb}
-        </span>
-        <span className={`${MONO} text-foreground`}>{change.target}</span>
-        <span className={`${MONO} ml-auto text-subtle`}>{change.id}</span>
+        <h3 className="font-display text-[17px] leading-[22px] font-ultrabold tracking-normal text-foreground">{change.title}</h3>
       </div>
-      <div className="mx-sm overflow-x-auto rounded-sm shadow-[0_0_0_1px_rgb(17_17_17/0.1)]">
-        <table className={`w-full border-collapse ${MONO}`}>
-          <tbody>
-            {change.lines.map((line, i) => (
-              <Line key={i} line={line} />
-            ))}
-          </tbody>
-        </table>
-      </div>
-      <p className={`px-sm pt-[8px] font-body text-sm leading-sm text-subtle ${change.source ? "pb-[10px]" : "pb-[14px]"}`}>
-        <span className="text-foreground">Why: </span>
-        {change.rationale}
-      </p>
+      {(change.before || change.after) && <Samples change={change} />}
+      {change.note && <p className="font-body text-sm leading-sm text-foreground">{change.note}</p>}
+      <p className="font-body text-sm leading-sm text-subtle">{change.rationale}</p>
       {change.source && <Citation source={change.source} />}
     </li>
   );
 }
 
+/** Before and after side by side with an arrow between, stacked when the card is narrow; one panel when only one side exists. */
+function Samples({ change }: { change: Change }) {
+  const { before, after } = change;
+  const both = before && after;
+  return (
+    <div className={both ? "grid grid-cols-1 items-stretch gap-[6px] @md:grid-cols-[1fr_auto_1fr]" : "flex"}>
+      {before && <Panel label={after ? "Before" : change.op === "remove" ? "Taken out" : "Moving"} sample={before} tone="before" />}
+      {both && (
+        <span aria-hidden className="self-center justify-self-center font-body text-[15px] leading-none text-subtle">
+          <span className="@md:hidden">↓</span>
+          <span className="hidden @md:inline">→</span>
+        </span>
+      )}
+      {after && <Panel label={before ? "After" : "New"} sample={after} tone="after" />}
+    </div>
+  );
+}
+
+function Panel({ label, sample, tone }: { label: string; sample: Sample; tone: "before" | "after" }) {
+  const after = tone === "after";
+  return (
+    <figure
+      className={`flex min-w-0 grow flex-col gap-[6px] rounded-sm px-[12px] py-[10px] ${
+        after ? "bg-background shadow-[0_0_0_1px_rgb(94_11_22/0.22)]" : "bg-surface"
+      }`}
+    >
+      <figcaption className={`font-body text-[11px] leading-[14px] tracking-[0.06em] uppercase ${after ? "text-on-background" : "text-subtle"}`}>
+        {label}
+      </figcaption>
+      {sample.look ? (
+        <Styled sample={sample} />
+      ) : (
+        <div className={`flex flex-col gap-[2px] font-body text-[15px] leading-[22px] break-words ${after ? "text-foreground" : "text-subtle"}`}>
+          {sample.lines.length > 0 ? sample.lines.map((line, i) => <p key={i}>{line}</p>) : <p>—</p>}
+        </div>
+      )}
+    </figure>
+  );
+}
+
+/** The element drawn with the look its tokens give it, so a restyle shows rather than tells. */
+function Styled({ sample }: { sample: Sample }) {
+  const { color, background, font, radius } = sample.look!;
+  return (
+    <span
+      className="max-w-full self-start font-body break-words shadow-[inset_0_0_0_1px_rgb(17_17_17/0.08)]"
+      style={{
+        color,
+        background,
+        fontFamily: font ? `"${font.family}", var(--font-body)` : undefined,
+        fontWeight: font?.weight,
+        fontSize: Math.min(20, Math.max(13, font?.size ?? 15)),
+        lineHeight: 1.3,
+        borderRadius: radius ?? 6,
+        padding: background ? "8px 14px" : "2px 0",
+        boxShadow: background ? undefined : "none",
+      }}
+    >
+      {sample.lines.join(" ") || "Aa"}
+    </span>
+  );
+}
+
 /**
- * The study behind a change: what it found, then who found it and where, linking to the source.
+ * The study behind a change, as a quiet footnote: what it found, then who
+ * and when, linking to the source.
  * Only ever drawn from the job's curated `sources`, never from model text.
  */
 function Citation({ source }: { source: Source }) {
   return (
-    <figure className="mx-sm mb-[14px] flex gap-[10px] rounded-sm bg-surface px-[12px] py-[10px] shadow-[inset_3px_0_0_var(--color-on-background)]">
-      <svg aria-hidden viewBox="0 0 16 16" className="mt-[2px] size-[14px] shrink-0 fill-on-background">
-        <path d="M2 2.75C2 2.34 2.34 2 2.75 2h3.5C7.2 2 8 2.4 8 3.25 8 2.4 8.8 2 9.75 2h3.5c.41 0 .75.34.75.75v9.5c0 .41-.34.75-.75.75H9.9c-.6 0-1.1.3-1.4.8a.6.6 0 0 1-1 0c-.3-.5-.8-.8-1.4-.8H2.75A.75.75 0 0 1 2 12.25Zm5.25 1.5c0-.5-.4-.75-1-.75H3.5v8h2.6c.42 0 .8.08 1.15.22Zm1.5 7.47c.35-.14.73-.22 1.15-.22h2.6v-8H9.75c-.6 0-1 .25-1 .75Z" />
-      </svg>
-      <div className="flex min-w-0 flex-col gap-[4px]">
-        <blockquote className="font-body text-sm leading-sm text-foreground">{source.finding}</blockquote>
-        <figcaption className="font-body text-[12px] leading-[18px] text-subtle">
-          <a
-            href={source.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-foreground underline decoration-[rgb(17_17_17/0.3)] underline-offset-2 hover:decoration-foreground"
-          >
-            {source.title}
-            <span aria-hidden> ↗</span>
-            <span className="sr-only"> (opens in a new tab)</span>
-          </a>
-          <span>
-            {" "}
-            · {source.authors}, {source.publisher}, {source.year}
-          </span>
-        </figcaption>
-      </div>
-    </figure>
+    <p className="border-t border-[rgb(17_17_17/0.08)] pt-[10px] font-body text-[12px] leading-[18px] text-subtle">
+      <span className="text-foreground">“{source.finding}”</span> {source.authors}, {source.year},{" "}
+      <a
+        href={source.url}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="underline decoration-[rgb(17_17_17/0.25)] underline-offset-2 hover:text-foreground hover:decoration-foreground"
+      >
+        {source.title}
+        <span aria-hidden>{"\u00a0"}↗</span>
+        <span className="sr-only"> (opens in a new tab)</span>
+      </a>
+    </p>
   );
 }
 
@@ -178,46 +189,13 @@ function Citation({ source }: { source: Source }) {
 function Pin({ number, on, active }: { number: number; on: boolean; active: boolean }) {
   return (
     <span
-      title={on ? "Pinned on the screenshot above" : "Below the fold"}
-      className={`flex size-[22px] shrink-0 items-center justify-center rounded-full font-display text-[12px] leading-none font-ultrabold ${
+      title={on ? "Pinned on the screenshot" : "Below the fold"}
+      className={`mt-[-1px] flex size-[24px] shrink-0 items-center justify-center rounded-full font-display text-[12px] leading-none font-ultrabold ${
         on ? (active ? "bg-on-background text-on-primary" : "bg-foreground text-on-primary") : "text-subtle shadow-[inset_0_0_0_1.5px_var(--color-muted)]"
       }`}
     >
       {number}
     </span>
-  );
-}
-
-function Line({ line }: { line: DiffLine }) {
-  const look = LINE[line.sign];
-  return (
-    <tr className={look.row}>
-      <td className={`w-[28px] min-w-[28px] text-center align-top select-none ${look.gutter}`} aria-hidden>
-        {look.sign}
-      </td>
-      <td className="w-px py-[2px] pr-[12px] pl-[10px] align-top whitespace-nowrap text-subtle" style={{ paddingLeft: 10 + (line.depth ?? 0) * 16 }}>
-        <span className="sr-only">{line.sign === "-" ? "removed " : line.sign === "+" ? "added " : ""}</span>
-        {line.label}
-      </td>
-      <td className="py-[2px] pr-sm align-top text-foreground">
-        {line.swatch && (
-          <span
-            aria-hidden
-            className="mr-[6px] inline-block size-[12px] translate-y-[1px] rounded-[3px] shadow-[inset_0_0_0_1px_rgb(17_17_17/0.2)]"
-            style={{ background: line.swatch }}
-          />
-        )}
-        {line.runs.map((run, i) =>
-          run.marked ? (
-            <mark key={i} className={`rounded-[2px] text-foreground ${look.mark}`}>
-              {run.text}
-            </mark>
-          ) : (
-            <span key={i}>{run.text}</span>
-          ),
-        )}
-      </td>
-    </tr>
   );
 }
 
@@ -248,7 +226,7 @@ export function ChangePins({ changes, active }: { changes: Change[]; active: str
             <div
               className={
                 insertion
-                  ? `absolute inset-x-0 top-0 h-[2px] -translate-y-1/2 bg-[#2da44e]`
+                  ? `absolute inset-x-0 top-0 h-[2px] -translate-y-1/2 bg-on-background`
                   : `absolute inset-0 rounded-[4px] ${strong ? "bg-[#5e0b16]/10 shadow-[0_0_0_2px_var(--color-on-background)]" : "shadow-[0_0_0_1.5px_rgb(94_11_22/0.7)]"}`
               }
             />
