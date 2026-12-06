@@ -1,4 +1,4 @@
-from modal_app.joblog import EventLog, read_after
+from modal_app.joblog import CHUNK, EventLog, read_after
 from modal_app.schema import JobDone, JobError, PageFound
 
 
@@ -31,7 +31,7 @@ def test_head_never_points_past_an_unwritten_entry():
     log = EventLog(Recording(), "job")
     log.append(PageFound(title="a"))
     log.append(PageFound(title="b"))
-    assert writes == [("job", 0), ("job", "head"), ("job", 1), ("job", "head")]
+    assert writes == [("job", "chunk", 0), ("job", "head"), ("job", "chunk", 0), ("job", "head")]
 
 
 def test_a_restarted_writer_continues_after_the_head():
@@ -50,3 +50,30 @@ def test_ended_after_error_or_done():
     log2 = EventLog({}, "job")
     log2.append(JobDone(report="https://r/x"))
     assert log2.ended
+
+
+def test_a_long_log_written_by_restarted_writers_reads_back_whole_and_from_any_point():
+    store: dict = {}
+    n = CHUNK * 3 + 5
+    for i in range(n):
+        log = EventLog(store, "job") if i % 7 == 0 else log
+        log.append(PageFound(title=str(i)))
+    assert [e.event.title for e in read_after(store, "job", -1)] == [str(i) for i in range(n)]
+    assert [e.seq for e in read_after(store, "job", CHUNK - 1)] == list(range(CHUNK, n))
+
+
+def test_replaying_a_full_job_takes_a_few_reads():
+    reads = []
+
+    class Counting(dict):
+        def get(self, key, default=None):
+            reads.append(key)
+            return super().get(key, default)
+
+    store = Counting()
+    log = EventLog(store, "job")
+    for _ in range(110):
+        log.append(PageFound(title="x"))
+    reads.clear()
+    assert len(read_after(store, "job", -1)) == 110
+    assert len(reads) <= 1 + 110 // CHUNK + 1
