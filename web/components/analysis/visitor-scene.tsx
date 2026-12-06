@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import { FOLD, type HeatCell } from "@/lib/analysis/heat";
 import type { Fixation, PageLayout } from "@/lib/schema.gen";
 import { GazeDot, HeatLayer, Monitor, Screenshot } from "./monitor";
+import { PersonaFigure } from "./persona-figure";
 import { Skeleton } from "./skeleton";
 
 /** Paper artboards 03–05, in artboard px. */
@@ -11,16 +12,18 @@ const MONITOR = { w: 996, h: 754, screenInset: 18, screenScale: 960 / 1440 };
 const CENTRED_LEFT = (1440 - MONITOR.w) / 2;
 const ASIDE_LEFT = 72;
 const TOP = (900 - MONITOR.h) / 2;
-/** `gaze` is where the red dot rests in the visitor's box, beside the emoji; it glides from there. */
+/** `gaze` is where the red dot rests in the visitor's box, beside the figure; it glides from there. */
 const VISITOR = { left: 1120, top: 300, gaze: 24 };
 /** The monitor's box in "aside" mode (05, and inside 07's merged scene), in artboard px. */
 export const ASIDE_MONITOR = { left: ASIDE_LEFT, top: TOP, width: MONITOR.w };
 
 export interface SceneVisitor {
   avatar: string;
+  /** Varies the drawn figure's skin and shirt; stable per visitor. */
+  seed?: string | number;
   /** Who this is, for screen readers. */
   label: string;
-  /** Animated once, then the gaze dot rests beside the emoji. */
+  /** Animated once, then the gaze dot rests beside the figure. */
   scanpath?: Fixation[];
 }
 
@@ -94,9 +97,7 @@ function Visitor({ visitor }: { visitor: SceneVisitor }) {
       style={{ left: VISITOR.left, top: VISITOR.top }}
     >
       <GlidingGaze scanpath={visitor.scanpath} />
-      <div className="absolute top-[52px] left-[40px] font-[Inter,system-ui,sans-serif] text-[160px] leading-[170px] text-black">
-        {visitor.avatar}
-      </div>
+      <PersonaFigure avatar={visitor.avatar} seed={visitor.seed} className="absolute top-[52px] left-[40px] h-[170px] w-[160px]" />
     </div>
   );
 }
@@ -111,7 +112,7 @@ const TRAIL = Array.from({ length: 10 }, (_, i) => {
 /**
  * A red dot that glides along the hero's scanpath, resting on each fixation
  * for its dwell, with a fading gradient trail behind it; then it settles back
- * beside the emoji. The trail catches up and hides under the dot whenever it rests.
+ * beside the figure. The trail catches up and hides under the dot whenever it rests.
  */
 function GlidingGaze({ scanpath }: { scanpath?: Fixation[] }) {
   const lead = useRef<HTMLDivElement>(null);
@@ -168,7 +169,7 @@ function scanpathDuration(scanpath: Fixation[]): number {
   return scanpath.reduce((sum, f) => sum + TRAVEL_MS + f.duration_ms, 0) + RETURN_MS;
 }
 
-/** The gaze glides to each fixation, rests there for its duration, then returns beside the emoji. */
+/** The gaze glides to each fixation, rests there for its duration, then returns beside the figure. */
 function gazeKeyframes(scanpath: Fixation[]): Keyframe[] {
   const total = scanpathDuration(scanpath);
   const rest = "translate(0px, 0px)";
