@@ -17,6 +17,8 @@ LANDMARK_ARIA = {"banner", "contentinfo", "navigation", "region", "complementary
 CONTAINER_TAGS = {"main", "body"}
 KEEP_EMPTY: set[NodeRole] = {"image", "video", "input", "logo"}
 
+ICON_MAX = 24.0
+"""Unlabelled images this small are decoration and stay out of the tree."""
 TALL_GROUP_VIEWPORTS = 2.0
 """A group taller than this many viewports is split into its children."""
 SECTION_GAP = 120.0
@@ -76,7 +78,9 @@ def _prune(w: _W) -> list[_W]:
     """Drop empty nodes and collapse wrappers. Returns w's replacement."""
     w.children = [k for c in w.children for k in _prune(c)]
     if not w.raw.text and not w.children:
-        keep = w.role in KEEP_EMPTY or (w.role in ("button", "link") and "aria-label" in w.raw.attrs)
+        labelled = bool(w.raw.attrs.keys() & {"alt", "aria-label"})
+        icon = w.role == "image" and not labelled and max(w.box.w, w.box.h) <= ICON_MAX
+        keep = (w.role in KEEP_EMPTY and not icon) or (w.role in ("button", "link") and labelled)
         return [w] if keep else []
     while w.is_bare_group and len(w.children) == 1:
         only = w.children[0]
@@ -100,6 +104,17 @@ def _opens_section(w: _W) -> bool:
     return first is not None and first.tag in ("h1", "h2")
 
 
+def _side_by_side(a: Box, b: Box) -> bool:
+    x_overlap = min(a.x + a.w, b.x + b.w) - max(a.x, b.x)
+    y_overlap = min(a.y + a.h, b.y + b.h) - max(a.y, b.y)
+    return x_overlap <= 8 and y_overlap > 0.5 * min(a.h, b.h)
+
+
+def _stacked(nodes: list[_W]) -> bool:
+    """Sections stack vertically; side-by-side children are one section's content."""
+    return not any(_side_by_side(a.box, b.box) for a, b in zip(nodes, nodes[1:]))
+
+
 def _segment(nodes: list[_W], viewport_h: float) -> list[list[_W]]:
     out: list[list[_W]] = []
     run: list[_W] = []
@@ -119,7 +134,12 @@ def _segment(nodes: list[_W], viewport_h: float) -> list[list[_W]]:
         run.clear()
 
     for n in nodes:
-        splittable = n.is_bare_group and len(n.children) >= 2 and n.tag not in ("header", "footer", "nav")
+        splittable = (
+            n.is_bare_group
+            and len(n.children) >= 2
+            and n.tag not in ("header", "footer", "nav")
+            and _stacked(n.children)
+        )
         contains_landmark = any(c.is_landmark for c in n.walk() if c is not n)
         if splittable and (
             n.tag in CONTAINER_TAGS
@@ -141,17 +161,37 @@ def _bottom(seg: list[_W]) -> float:
     return max(n.box.y + n.box.h for n in seg)
 
 
+def _top(seg: list[_W]) -> float:
+    return min(n.box.y for n in seg)
+
+
 def _merge_tiny(segs: list[list[_W]]) -> list[list[_W]]:
+    """Fold slivers and layered pieces (a hero's background media under its
+    copy) into the section before them. A leading top bar stays separate."""
     out: list[list[_W]] = []
     for seg in segs:
-        tiny = _bottom(seg) - min(n.box.y for n in seg) < TINY_SECTION
-        if tiny and out:
+        tiny = _bottom(seg) - _top(seg) < TINY_SECTION
+        layered = len(out) > 1 and _top(seg) < _bottom(out[-1]) - 8
+        if out and (tiny or layered):
             out[-1].extend(seg)
         else:
             out.append(seg)
-    if len(out) > 1 and _bottom(out[0]) - out[0][0].box.y < TINY_SECTION:
-        out[1][:0] = out.pop(0)
-    return out
+    if len(out) > 1 and _bottom(out[0]) - _top(out[0]) < TINY_SECTION:
+        first = out.pop(0)
+        out[0][:0] = first
+    # A section that is only a heading introduces the one after it.
+    merged: list[list[_W]] = []
+    for seg in out:
+        if merged and _heading_only(merged[-1]) and len(merged) > 1:
+            merged[-1].extend(seg)
+        else:
+            merged.append(seg)
+    return merged
+
+
+def _heading_only(seg: list[_W]) -> bool:
+    content = [n for w in seg for n in w.walk() if n.raw.text or n.role != "group"]
+    return bool(content) and all(n.role == "heading" for n in content)
 
 
 def _union(boxes: list[Box]) -> Box:

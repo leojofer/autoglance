@@ -32,11 +32,12 @@ from modal_app.schema import (
 HERE = Path(__file__).parent
 COLLECT_JS = (HERE / "collect.js").read_text()
 SNAPSHOT_JS = (HERE / "snapshot.js").read_text()
+DECLUTTER_JS = (HERE / "declutter.js").read_text()
 
 VIEWPORT = Size(w=1440, h=900)
 MOBILE = Size(w=390, h=844)
 LOAD_TIMEOUT_MS = 20_000
-IDLE_CAP_MS = 5_000
+IDLE_CAP_MS = 3_000
 MAX_SHOT_H = 12_000
 THUMB_W = 480
 USER_AGENT = (
@@ -142,7 +143,8 @@ async def _capture(pw: Playwright, guard: EgressGuard, url: str, out: Path, log:
         (out / "snapshot.html").write_text(await _snapshot(pw, page, guard))
 
         await page.set_viewport_size({"width": int(MOBILE.w), "height": int(MOBILE.h)})
-        await _scroll_through(page)
+        await _scroll_through(page, settle_ms=1_500)
+        await page.evaluate(DECLUTTER_JS)
         mobile_h = await page.evaluate("() => document.documentElement.scrollHeight")
         await _full_shot(page, out / OUTPUTS.mobile, MOBILE.w, mobile_h)
 
@@ -213,27 +215,42 @@ async def _quietly(coro: object, timeout_s: float) -> None:
         pass
 
 
-async def _scroll_through(page: Page) -> None:
+async def _scroll_through(page: Page, settle_ms: int = 3_000) -> None:
+    """Scroll to the bottom in steps so lazy content loads, keep going while
+    the page grows, then wait until its height holds still for a second."""
     await page.evaluate(
-        """async (cap) => {
+        """async ([cap, settleMs]) => {
           const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+          const height = () => document.documentElement.scrollHeight;
           const step = innerHeight * 0.8;
-          for (let y = 0; y < Math.min(document.documentElement.scrollHeight, cap); y += step) {
-            scrollTo(0, y);
-            await sleep(120);
+          let y = 0;
+          const deadline = Date.now() + settleMs;
+          for (;;) {
+            for (; y < Math.min(height(), cap); y += step) {
+              scrollTo(0, y);
+              await sleep(150);
+            }
+            let h = height(), stableSince = Date.now();
+            while (Date.now() - stableSince < 1000 && Date.now() < deadline) {
+              await sleep(250);
+              if (height() !== h) { h = height(); stableSince = Date.now(); }
+            }
+            if (y >= Math.min(height(), cap) || Date.now() >= deadline) break;
           }
           scrollTo(0, 0);
         }""",
-        MAX_SHOT_H,
+        [MAX_SHOT_H, settle_ms],
     )
-    await _quietly(page.wait_for_load_state("networkidle", timeout=3_000), 3.5)
     await _quietly(page.evaluate("() => document.fonts.ready.then(() => true)"), 3)
     await page.wait_for_timeout(300)
 
 
 async def _settle(page: Page) -> None:
     await _quietly(page.wait_for_load_state("networkidle", timeout=IDLE_CAP_MS), IDLE_CAP_MS / 1000 + 0.5)
+    await page.evaluate(DECLUTTER_JS)
     await _scroll_through(page)
+    # Popups often open on a timer or on scroll.
+    await page.evaluate(DECLUTTER_JS)
 
 
 async def _full_shot(page: Page, path: Path, width: float, height: float) -> None:
@@ -244,7 +261,8 @@ async def _full_shot(page: Page, path: Path, width: float, height: float) -> Non
 # ---- snapshot -------------------------------------------------------------
 
 CSS_URL_RE = re.compile(r"url\(\s*(['\"]?)([^'\")]+)\1\s*\)")
-MAX_FETCHED_SHEETS = 30
+MAX_FETCHED_SHEETS = 40
+SHEET_TIMEOUT_MS = 4_000
 
 
 async def _snapshot(pw: Playwright, page: Page, guard: EgressGuard) -> str:
@@ -253,20 +271,24 @@ async def _snapshot(pw: Playwright, page: Page, guard: EgressGuard) -> str:
     pending = [p for p in snap["pending"] if p["href"]][:MAX_FETCHED_SHEETS]
     if not pending:
         return html
-    req = await pw.request.new_context(proxy={"server": guard.server}, user_agent=USER_AGENT, timeout=5_000)
+    req = await pw.request.new_context(proxy={"server": guard.server}, user_agent=USER_AGENT, timeout=SHEET_TIMEOUT_MS)
+
+    async def fetch(href: str) -> str:
+        try:
+            r = await req.get(href)
+            if not r.ok:
+                return ""
+            css = await r.text()
+        except PlaywrightError:
+            return ""
+        return CSS_URL_RE.sub(
+            lambda m: m[0] if m[2].startswith("data:") else f'url("{urljoin(href, m[2])}")', css
+        ).replace("</style", "<\\/style")
+
     try:
-        for p in pending:
-            css = ""
-            try:
-                r = await req.get(p["href"])
-                if r.ok:
-                    css = CSS_URL_RE.sub(
-                        lambda m: m[0] if m[2].startswith("data:") else f'url("{urljoin(p["href"], m[2])}")',
-                        await r.text(),
-                    )
-            except PlaywrightError:
-                pass
-            html = html.replace(p["key"], css.replace("</style", "<\\/style"), 1)
+        sheets = await asyncio.gather(*(fetch(p["href"]) for p in pending))
     finally:
         await req.dispose()
+    for p, css in zip(pending, sheets):
+        html = html.replace(p["key"], css, 1)
     return html

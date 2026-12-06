@@ -41,7 +41,8 @@
   // An inline element whose whole subtree is inline text reads as part of its
   // parent's text (<p>Save <strong>50%</strong> today</p>).
   const isInlineText = (el) => {
-    if (ATOMIC.has(el.tagName.toUpperCase())) return false;
+    const tag = el.tagName.toUpperCase();
+    if (ATOMIC.has(tag) || SKIP.has(tag)) return false;
     const cs = getComputedStyle(el);
     if (cs.display !== "inline" || hidden(cs)) return false;
     for (const c of el.children) if (!isInlineText(c)) return false;

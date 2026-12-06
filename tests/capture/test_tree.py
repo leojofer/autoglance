@@ -153,3 +153,19 @@ def test_find_price(text, expected):
 def test_login_wall_detection():
     assert is_login_wall(recorded("login")[0])
     assert not is_login_wall(recorded("saas")[0])
+
+
+def test_sliver_above_the_header_joins_the_header_not_the_hero():
+    nodes = [
+        raw(0, None, "body", h=1000),
+        raw(1, 0, "a", "Skip to content", y=-1, h=30),
+        raw(2, 0, "div", "Free shipping this week", y=0, h=40),
+        raw(3, 0, "header", y=40, h=57),
+        raw(4, 3, "a", "Shop", y=50),
+        raw(5, 3, "a", "About", y=50),
+        raw(6, 0, "section", y=97, h=600),
+        raw(7, 6, "h1", "The wallet", y=200, h=60),
+        raw(8, 6, "p", "Holds twelve cards.", y=280),
+    ]
+    tree = build_tree(nodes, META, VIEWPORT, Size(w=1440, h=1000))
+    assert [(s.id, s.role) for s in tree.sections] == [("n1", "header"), ("n6", "hero")]

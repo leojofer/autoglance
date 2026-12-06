@@ -112,8 +112,8 @@ def node_role(n: RawNode) -> NodeRole:
 
 QUESTION_RE = re.compile(r"\?\s*$")
 PROOF_RE = re.compile(
-    r"\b(reviews?|testimonials?|ratings?|rated|customers (say|love)|loved by|trusted by|"
-    r"what (our|people) (say|are saying)|case stud(y|ies))\b",
+    r"\b(reviews|testimonials?|ratings?|rated|customers (say|love)|loved by|trusted by|used by|"
+    r"powering|what (our|people) (say|are saying)|case stud(y|ies)|join \d[\d,.]*\+?)\b",
     re.I,
 )
 STARS_RE = re.compile(r"[★⭐]")
@@ -154,10 +154,12 @@ def _is_footer(f: SectionFacts) -> bool:
 
 
 def _is_faq(f: SectionFacts) -> bool:
-    if "details" in f.tags or "summary" in f.tags:
-        return True
+    """Question-shaped headings or accordion toggles. A details/summary
+    accordion alone is not enough: product pages use it for specs."""
     questions = [t for t in f.heading_texts + f.button_texts if QUESTION_RE.search(t)]
-    return len(questions) >= 2 or any(re.search(r"\bFAQs?\b|frequently asked", t, re.I) for t in f.heading_texts)
+    accordion = "details" in f.tags or "summary" in f.tags
+    named = any(re.search(r"\bFAQs?\b|frequently asked|questions", t, re.I) for t in f.heading_texts)
+    return len(questions) >= 2 or named or (accordion and len(questions) >= 1)
 
 
 def _is_social_proof(f: SectionFacts) -> bool:
