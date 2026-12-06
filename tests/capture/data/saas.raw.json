@@ -1,0 +1,1436 @@
+{
+ "page": {
+  "w": 1440.0,
+  "h": 2301
+ },
+ "raw": [
+  {
+   "id": "n0",
+   "parent": null,
+   "tag": "body",
+   "aria_role": null,
+   "text": "",
+   "attrs": {},
+   "box": {
+    "x": 0,
+    "y": 0,
+    "w": 1440,
+    "h": 2300.875
+   },
+   "style": {
+    "color": "rgba(26,26,46,1)",
+    "background": null,
+    "font_family": "\"Helvetica Neue\", Arial, sans-serif",
+    "font_size": 16,
+    "font_weight": 400,
+    "line_height": "24px",
+    "radius": "0px"
+   }
+  },
+  {
+   "id": "n1",
+   "parent": "n0",
+   "tag": "header",
+   "aria_role": null,
+   "text": "",
+   "attrs": {},
+   "box": {
+    "x": 0,
+    "y": 0,
+    "w": 1440,
+    "h": 89
+   },
+   "style": {
+    "color": "rgba(26,26,46,1)",
+    "background": null,
+    "font_family": "\"Helvetica Neue\", Arial, sans-serif",
+    "font_size": 16,
+    "font_weight": 400,
+    "line_height": "24px",
+    "radius": "0px"
+   }
+  },
+  {
+   "id": "n2",
+   "parent": "n1",
+   "tag": "div",
+   "aria_role": null,
+   "text": "",
+   "attrs": {},
+   "box": {
+    "x": 170,
+    "y": 18,
+    "w": 1100,
+    "h": 52
+   },
+   "style": {
+    "color": "rgba(26,26,46,1)",
+    "background": null,
+    "font_family": "\"Helvetica Neue\", Arial, sans-serif",
+    "font_size": 16,
+    "font_weight": 400,
+    "line_height": "24px",
+    "radius": "0px"
+   }
+  },
+  {
+   "id": "n3",
+   "parent": "n2",
+   "tag": "a",
+   "aria_role": null,
+   "text": "",
+   "attrs": {
+    "href": "http://127.0.0.1:52135/"
+   },
+   "box": {
+    "x": 194,
+    "y": 25,
+    "w": 120,
+    "h": 38
+   },
+   "style": {
+    "color": "rgba(0,0,238,1)",
+    "background": null,
+    "font_family": "\"Helvetica Neue\", Arial, sans-serif",
+    "font_size": 16,
+    "font_weight": 400,
+    "line_height": "24px",
+    "radius": "0px"
+   }
+  },
+  {
+   "id": "n4",
+   "parent": "n3",
+   "tag": "img",
+   "aria_role": null,
+   "text": "",
+   "attrs": {
+    "src": "http://127.0.0.1:52135/img/logo.svg",
+    "alt": "Flowly logo"
+   },
+   "box": {
+    "x": 194,
+    "y": 25,
+    "w": 120,
+    "h": 32
+   },
+   "style": {
+    "color": "rgba(0,0,238,1)",
+    "background": null,
+    "font_family": "\"Helvetica Neue\", Arial, sans-serif",
+    "font_size": 16,
+    "font_weight": 400,
+    "line_height": "24px",
+    "radius": "0px"
+   }
+  },
+  {
+   "id": "n5",
+   "parent": "n2",
+   "tag": "nav",
+   "aria_role": null,
+   "text": "",
+   "attrs": {},
+   "box": {
+    "x": 585.765625,
+    "y": 32,
+    "w": 227.59375,
+    "h": 24
+   },
+   "style": {
+    "color": "rgba(26,26,46,1)",
+    "background": null,
+    "font_family": "\"Helvetica Neue\", Arial, sans-serif",
+    "font_size": 16,
+    "font_weight": 400,
+    "line_height": "24px",
+    "radius": "0px"
+   }
+  },
+  {
+   "id": "n6",
+   "parent": "n5",
+   "tag": "a",
+   "aria_role": null,
+   "text": "Features",
+   "attrs": {
+    "href": "http://127.0.0.1:52135/saas.html#features"
+   },
+   "box": {
+    "x": 609.765625,
+    "y": 35,
+    "w": 61.9375,
+    "h": 18
+   },
+   "style": {
+    "color": "rgba(26,26,46,1)",
+    "background": null,
+    "font_family": "\"Helvetica Neue\", Arial, sans-serif",
+    "font_size": 16,
+    "font_weight": 400,
+    "line_height": "24px",
+    "radius": "0px"
+   }
+  },
+  {
+   "id": "n7",
+   "parent": "n5",
+   "tag": "a",
+   "aria_role": null,
+   "text": "Pricing",
+   "attrs": {
+    "href": "http://127.0.0.1:52135/saas.html#pricing"
+   },
+   "box": {
+    "x": 695.703125,
+    "y": 35,
+    "w": 49.484375,
+    "h": 18
+   },
+   "style": {
+    "color": "rgba(26,26,46,1)",
+    "background": null,
+    "font_family": "\"Helvetica Neue\", Arial, sans-serif",
+    "font_size": 16,
+    "font_weight": 400,
+    "line_height": "24px",
+    "radius": "0px"
+   }
+  },
+  {
+   "id": "n8",
+   "parent": "n5",
+   "tag": "a",
+   "aria_role": null,
+   "text": "Log in",
+   "attrs": {
+    "href": "http://127.0.0.1:52135/login"
+   },
+   "box": {
+    "x": 769.1875,
+    "y": 35,
+    "w": 44.171875,
+    "h": 18
+   },
+   "style": {
+    "color": "rgba(26,26,46,1)",
+    "background": null,
+    "font_family": "\"Helvetica Neue\", Arial, sans-serif",
+    "font_size": 16,
+    "font_weight": 400,
+    "line_height": "24px",
+    "radius": "0px"
+   }
+  },
+  {
+   "id": "n9",
+   "parent": "n2",
+   "tag": "a",
+   "aria_role": null,
+   "text": "Start free trial",
+   "attrs": {
+    "href": "http://127.0.0.1:52135/signup"
+   },
+   "box": {
+    "x": 1085.109375,
+    "y": 18,
+    "w": 160.890625,
+    "h": 52
+   },
+   "style": {
+    "color": "rgba(255,255,255,1)",
+    "background": "rgba(91,61,245,1)",
+    "font_family": "\"Helvetica Neue\", Arial, sans-serif",
+    "font_size": 16,
+    "font_weight": 600,
+    "line_height": "24px",
+    "radius": "8px"
+   }
+  },
+  {
+   "id": "n10",
+   "parent": "n0",
+   "tag": "main",
+   "aria_role": null,
+   "text": "",
+   "attrs": {},
+   "box": {
+    "x": 0,
+    "y": 89,
+    "w": 1440,
+    "h": 2035.875
+   },
+   "style": {
+    "color": "rgba(26,26,46,1)",
+    "background": null,
+    "font_family": "\"Helvetica Neue\", Arial, sans-serif",
+    "font_size": 16,
+    "font_weight": 400,
+    "line_height": "24px",
+    "radius": "0px"
+   }
+  },
+  {
+   "id": "n11",
+   "parent": "n10",
+   "tag": "section",
+   "aria_role": null,
+   "text": "",
+   "attrs": {},
+   "box": {
+    "x": 0,
+    "y": 89,
+    "w": 1440,
+    "h": 361.59375
+   },
+   "style": {
+    "color": "rgba(26,26,46,1)",
+    "background": "rgba(245,243,255,1)",
+    "font_family": "\"Helvetica Neue\", Arial, sans-serif",
+    "font_size": 16,
+    "font_weight": 400,
+    "line_height": "24px",
+    "radius": "0px"
+   }
+  },
+  {
+   "id": "n12",
+   "parent": "n11",
+   "tag": "div",
+   "aria_role": null,
+   "text": "",
+   "attrs": {},
+   "box": {
+    "x": 170,
+    "y": 185,
+    "w": 1100,
+    "h": 169.59375
+   },
+   "style": {
+    "color": "rgba(26,26,46,1)",
+    "background": null,
+    "font_family": "\"Helvetica Neue\", Arial, sans-serif",
+    "font_size": 16,
+    "font_weight": 400,
+    "line_height": "24px",
+    "radius": "0px"
+   }
+  },
+  {
+   "id": "n13",
+   "parent": "n12",
+   "tag": "div",
+   "aria_role": null,
+   "text": "",
+   "attrs": {},
+   "box": {
+    "x": 194,
+    "y": 185,
+    "w": 1052,
+    "h": 169.59375
+   },
+   "style": {
+    "color": "rgba(26,26,46,1)",
+    "background": null,
+    "font_family": "\"Helvetica Neue\", Arial, sans-serif",
+    "font_size": 16,
+    "font_weight": 400,
+    "line_height": "24px",
+    "radius": "0px"
+   }
+  },
+  {
+   "id": "n14",
+   "parent": "n13",
+   "tag": "h1",
+   "aria_role": null,
+   "text": "Docs your team actually reads",
+   "attrs": {},
+   "box": {
+    "x": 194,
+    "y": 185,
+    "w": 1052,
+    "h": 61.59375
+   },
+   "style": {
+    "color": "rgba(26,26,46,1)",
+    "background": null,
+    "font_family": "\"Helvetica Neue\", Arial, sans-serif",
+    "font_size": 56,
+    "font_weight": 700,
+    "line_height": "61.6px",
+    "radius": "0px"
+   }
+  },
+  {
+   "id": "n15",
+   "parent": "n13",
+   "tag": "p",
+   "aria_role": null,
+   "text": "Flowly turns scattered notes into one living handbook. Set up in five minutes.",
+   "attrs": {},
+   "box": {
+    "x": 194,
+    "y": 262.59375,
+    "w": 1052,
+    "h": 24
+   },
+   "style": {
+    "color": "rgba(26,26,46,1)",
+    "background": null,
+    "font_family": "\"Helvetica Neue\", Arial, sans-serif",
+    "font_size": 16,
+    "font_weight": 400,
+    "line_height": "24px",
+    "radius": "0px"
+   }
+  },
+  {
+   "id": "n16",
+   "parent": "n13",
+   "tag": "a",
+   "aria_role": null,
+   "text": "Start free trial",
+   "attrs": {
+    "href": "http://127.0.0.1:52135/signup"
+   },
+   "box": {
+    "x": 194,
+    "y": 302.59375,
+    "w": 160.890625,
+    "h": 52
+   },
+   "style": {
+    "color": "rgba(255,255,255,1)",
+    "background": "rgba(91,61,245,1)",
+    "font_family": "\"Helvetica Neue\", Arial, sans-serif",
+    "font_size": 16,
+    "font_weight": 600,
+    "line_height": "24px",
+    "radius": "8px"
+   }
+  },
+  {
+   "id": "n17",
+   "parent": "n13",
+   "tag": "a",
+   "aria_role": null,
+   "text": "Watch demo",
+   "attrs": {
+    "href": "http://127.0.0.1:52135/demo"
+   },
+   "box": {
+    "x": 359.34375,
+    "y": 302.59375,
+    "w": 151.6875,
+    "h": 52
+   },
+   "style": {
+    "color": "rgba(91,61,245,1)",
+    "background": null,
+    "font_family": "\"Helvetica Neue\", Arial, sans-serif",
+    "font_size": 16,
+    "font_weight": 600,
+    "line_height": "24px",
+    "radius": "8px"
+   }
+  },
+  {
+   "id": "n18",
+   "parent": "n10",
+   "tag": "section",
+   "aria_role": null,
+   "text": "",
+   "attrs": {},
+   "box": {
+    "x": 0,
+    "y": 450.59375,
+    "w": 1440,
+    "h": 421.328125
+   },
+   "style": {
+    "color": "rgba(26,26,46,1)",
+    "background": null,
+    "font_family": "\"Helvetica Neue\", Arial, sans-serif",
+    "font_size": 16,
+    "font_weight": 400,
+    "line_height": "24px",
+    "radius": "0px"
+   }
+  },
+  {
+   "id": "n19",
+   "parent": "n18",
+   "tag": "div",
+   "aria_role": null,
+   "text": "",
+   "attrs": {},
+   "box": {
+    "x": 170,
+    "y": 566.5,
+    "w": 1100,
+    "h": 209.421875
+   },
+   "style": {
+    "color": "rgba(26,26,46,1)",
+    "background": null,
+    "font_family": "\"Helvetica Neue\", Arial, sans-serif",
+    "font_size": 16,
+    "font_weight": 400,
+    "line_height": "24px",
+    "radius": "0px"
+   }
+  },
+  {
+   "id": "n20",
+   "parent": "n19",
+   "tag": "h2",
+   "aria_role": null,
+   "text": "Everything in one place",
+   "attrs": {},
+   "box": {
+    "x": 194,
+    "y": 566.5,
+    "w": 1052,
+    "h": 36
+   },
+   "style": {
+    "color": "rgba(26,26,46,1)",
+    "background": null,
+    "font_family": "\"Helvetica Neue\", Arial, sans-serif",
+    "font_size": 24,
+    "font_weight": 700,
+    "line_height": "36px",
+    "radius": "0px"
+   }
+  },
+  {
+   "id": "n21",
+   "parent": "n19",
+   "tag": "div",
+   "aria_role": null,
+   "text": "",
+   "attrs": {},
+   "box": {
+    "x": 194,
+    "y": 622.40625,
+    "w": 1052,
+    "h": 153.515625
+   },
+   "style": {
+    "color": "rgba(26,26,46,1)",
+    "background": null,
+    "font_family": "\"Helvetica Neue\", Arial, sans-serif",
+    "font_size": 16,
+    "font_weight": 400,
+    "line_height": "24px",
+    "radius": "0px"
+   }
+  },
+  {
+   "id": "n22",
+   "parent": "n21",
+   "tag": "div",
+   "aria_role": null,
+   "text": "",
+   "attrs": {},
+   "box": {
+    "x": 194,
+    "y": 622.40625,
+    "w": 329.328125,
+    "h": 153.515625
+   },
+   "style": {
+    "color": "rgba(26,26,46,1)",
+    "background": "rgba(255,255,255,1)",
+    "font_family": "\"Helvetica Neue\", Arial, sans-serif",
+    "font_size": 16,
+    "font_weight": 400,
+    "line_height": "24px",
+    "radius": "12px"
+   }
+  },
+  {
+   "id": "n23",
+   "parent": "n22",
+   "tag": "h3",
+   "aria_role": null,
+   "text": "Live sync",
+   "attrs": {},
+   "box": {
+    "x": 218,
+    "y": 665.125,
+    "w": 281.328125,
+    "h": 28.078125
+   },
+   "style": {
+    "color": "rgba(26,26,46,1)",
+    "background": null,
+    "font_family": "\"Helvetica Neue\", Arial, sans-serif",
+    "font_size": 18.72,
+    "font_weight": 700,
+    "line_height": "28.08px",
+    "radius": "0px"
+   }
+  },
+  {
+   "id": "n24",
+   "parent": "n22",
+   "tag": "p",
+   "aria_role": null,
+   "text": "Edits show up for everyone instantly.",
+   "attrs": {},
+   "box": {
+    "x": 218,
+    "y": 711.921875,
+    "w": 281.328125,
+    "h": 24
+   },
+   "style": {
+    "color": "rgba(26,26,46,1)",
+    "background": null,
+    "font_family": "\"Helvetica Neue\", Arial, sans-serif",
+    "font_size": 16,
+    "font_weight": 400,
+    "line_height": "24px",
+    "radius": "0px"
+   }
+  },
+  {
+   "id": "n25",
+   "parent": "n21",
+   "tag": "div",
+   "aria_role": null,
+   "text": "",
+   "attrs": {},
+   "box": {
+    "x": 555.328125,
+    "y": 622.40625,
+    "w": 329.328125,
+    "h": 153.515625
+   },
+   "style": {
+    "color": "rgba(26,26,46,1)",
+    "background": "rgba(255,255,255,1)",
+    "font_family": "\"Helvetica Neue\", Arial, sans-serif",
+    "font_size": 16,
+    "font_weight": 400,
+    "line_height": "24px",
+    "radius": "12px"
+   }
+  },
+  {
+   "id": "n26",
+   "parent": "n25",
+   "tag": "h3",
+   "aria_role": null,
+   "text": "Smart search",
+   "attrs": {},
+   "box": {
+    "x": 579.328125,
+    "y": 665.125,
+    "w": 281.328125,
+    "h": 28.078125
+   },
+   "style": {
+    "color": "rgba(26,26,46,1)",
+    "background": null,
+    "font_family": "\"Helvetica Neue\", Arial, sans-serif",
+    "font_size": 18.72,
+    "font_weight": 700,
+    "line_height": "28.08px",
+    "radius": "0px"
+   }
+  },
+  {
+   "id": "n27",
+   "parent": "n25",
+   "tag": "p",
+   "aria_role": null,
+   "text": "Find any answer in under a second.",
+   "attrs": {},
+   "box": {
+    "x": 579.328125,
+    "y": 711.921875,
+    "w": 281.328125,
+    "h": 24
+   },
+   "style": {
+    "color": "rgba(26,26,46,1)",
+    "background": null,
+    "font_family": "\"Helvetica Neue\", Arial, sans-serif",
+    "font_size": 16,
+    "font_weight": 400,
+    "line_height": "24px",
+    "radius": "0px"
+   }
+  },
+  {
+   "id": "n28",
+   "parent": "n21",
+   "tag": "div",
+   "aria_role": null,
+   "text": "",
+   "attrs": {},
+   "box": {
+    "x": 916.65625,
+    "y": 622.40625,
+    "w": 329.34375,
+    "h": 153.515625
+   },
+   "style": {
+    "color": "rgba(26,26,46,1)",
+    "background": "rgba(255,255,255,1)",
+    "font_family": "\"Helvetica Neue\", Arial, sans-serif",
+    "font_size": 16,
+    "font_weight": 400,
+    "line_height": "24px",
+    "radius": "12px"
+   }
+  },
+  {
+   "id": "n29",
+   "parent": "n28",
+   "tag": "h3",
+   "aria_role": null,
+   "text": "Permissions",
+   "attrs": {},
+   "box": {
+    "x": 940.65625,
+    "y": 665.125,
+    "w": 281.34375,
+    "h": 28.078125
+   },
+   "style": {
+    "color": "rgba(26,26,46,1)",
+    "background": null,
+    "font_family": "\"Helvetica Neue\", Arial, sans-serif",
+    "font_size": 18.72,
+    "font_weight": 700,
+    "line_height": "28.08px",
+    "radius": "0px"
+   }
+  },
+  {
+   "id": "n30",
+   "parent": "n28",
+   "tag": "p",
+   "aria_role": null,
+   "text": "Share exactly what each team needs.",
+   "attrs": {},
+   "box": {
+    "x": 940.65625,
+    "y": 711.921875,
+    "w": 281.34375,
+    "h": 24
+   },
+   "style": {
+    "color": "rgba(26,26,46,1)",
+    "background": null,
+    "font_family": "\"Helvetica Neue\", Arial, sans-serif",
+    "font_size": 16,
+    "font_weight": 400,
+    "line_height": "24px",
+    "radius": "0px"
+   }
+  },
+  {
+   "id": "n31",
+   "parent": "n10",
+   "tag": "section",
+   "aria_role": null,
+   "text": "",
+   "attrs": {},
+   "box": {
+    "x": 0,
+    "y": 871.921875,
+    "w": 1440,
+    "h": 443.8125
+   },
+   "style": {
+    "color": "rgba(26,26,46,1)",
+    "background": null,
+    "font_family": "\"Helvetica Neue\", Arial, sans-serif",
+    "font_size": 16,
+    "font_weight": 400,
+    "line_height": "24px",
+    "radius": "0px"
+   }
+  },
+  {
+   "id": "n32",
+   "parent": "n31",
+   "tag": "div",
+   "aria_role": null,
+   "text": "",
+   "attrs": {},
+   "box": {
+    "x": 170,
+    "y": 987.828125,
+    "w": 1100,
+    "h": 231.90625
+   },
+   "style": {
+    "color": "rgba(26,26,46,1)",
+    "background": null,
+    "font_family": "\"Helvetica Neue\", Arial, sans-serif",
+    "font_size": 16,
+    "font_weight": 400,
+    "line_height": "24px",
+    "radius": "0px"
+   }
+  },
+  {
+   "id": "n33",
+   "parent": "n32",
+   "tag": "h2",
+   "aria_role": null,
+   "text": "Loved by 4,000 teams",
+   "attrs": {},
+   "box": {
+    "x": 194,
+    "y": 987.828125,
+    "w": 1052,
+    "h": 36
+   },
+   "style": {
+    "color": "rgba(26,26,46,1)",
+    "background": null,
+    "font_family": "\"Helvetica Neue\", Arial, sans-serif",
+    "font_size": 24,
+    "font_weight": 700,
+    "line_height": "36px",
+    "radius": "0px"
+   }
+  },
+  {
+   "id": "n34",
+   "parent": "n32",
+   "tag": "div",
+   "aria_role": null,
+   "text": "",
+   "attrs": {},
+   "box": {
+    "x": 194,
+    "y": 1043.734375,
+    "w": 1052,
+    "h": 176
+   },
+   "style": {
+    "color": "rgba(26,26,46,1)",
+    "background": null,
+    "font_family": "\"Helvetica Neue\", Arial, sans-serif",
+    "font_size": 16,
+    "font_weight": 400,
+    "line_height": "24px",
+    "radius": "0px"
+   }
+  },
+  {
+   "id": "n35",
+   "parent": "n34",
+   "tag": "blockquote",
+   "aria_role": null,
+   "text": "“Flowly cut our onboarding time in half. New hires find answers on day one.” — Dana, Head of Ops",
+   "attrs": {},
+   "box": {
+    "x": 234,
+    "y": 1059.734375,
+    "w": 249.328125,
+    "h": 144
+   },
+   "style": {
+    "color": "rgba(26,26,46,1)",
+    "background": "rgba(255,255,255,1)",
+    "font_family": "\"Helvetica Neue\", Arial, sans-serif",
+    "font_size": 16,
+    "font_weight": 400,
+    "line_height": "24px",
+    "radius": "12px"
+   }
+  },
+  {
+   "id": "n36",
+   "parent": "n34",
+   "tag": "blockquote",
+   "aria_role": null,
+   "text": "“The only docs tool our engineers did not fight. Search is absurdly fast.” — Lee, CTO",
+   "attrs": {},
+   "box": {
+    "x": 595.328125,
+    "y": 1059.734375,
+    "w": 249.328125,
+    "h": 144
+   },
+   "style": {
+    "color": "rgba(26,26,46,1)",
+    "background": "rgba(255,255,255,1)",
+    "font_family": "\"Helvetica Neue\", Arial, sans-serif",
+    "font_size": 16,
+    "font_weight": 400,
+    "line_height": "24px",
+    "radius": "12px"
+   }
+  },
+  {
+   "id": "n37",
+   "parent": "n10",
+   "tag": "section",
+   "aria_role": null,
+   "text": "",
+   "attrs": {},
+   "box": {
+    "x": 0,
+    "y": 1315.734375,
+    "w": 1440,
+    "h": 493.328125
+   },
+   "style": {
+    "color": "rgba(26,26,46,1)",
+    "background": null,
+    "font_family": "\"Helvetica Neue\", Arial, sans-serif",
+    "font_size": 16,
+    "font_weight": 400,
+    "line_height": "24px",
+    "radius": "0px"
+   }
+  },
+  {
+   "id": "n38",
+   "parent": "n37",
+   "tag": "div",
+   "aria_role": null,
+   "text": "",
+   "attrs": {},
+   "box": {
+    "x": 170,
+    "y": 1431.640625,
+    "w": 1100,
+    "h": 281.421875
+   },
+   "style": {
+    "color": "rgba(26,26,46,1)",
+    "background": null,
+    "font_family": "\"Helvetica Neue\", Arial, sans-serif",
+    "font_size": 16,
+    "font_weight": 400,
+    "line_height": "24px",
+    "radius": "0px"
+   }
+  },
+  {
+   "id": "n39",
+   "parent": "n38",
+   "tag": "h2",
+   "aria_role": null,
+   "text": "Simple pricing",
+   "attrs": {},
+   "box": {
+    "x": 194,
+    "y": 1431.640625,
+    "w": 1052,
+    "h": 36
+   },
+   "style": {
+    "color": "rgba(26,26,46,1)",
+    "background": null,
+    "font_family": "\"Helvetica Neue\", Arial, sans-serif",
+    "font_size": 24,
+    "font_weight": 700,
+    "line_height": "36px",
+    "radius": "0px"
+   }
+  },
+  {
+   "id": "n40",
+   "parent": "n38",
+   "tag": "div",
+   "aria_role": null,
+   "text": "",
+   "attrs": {},
+   "box": {
+    "x": 194,
+    "y": 1487.546875,
+    "w": 1052,
+    "h": 225.515625
+   },
+   "style": {
+    "color": "rgba(26,26,46,1)",
+    "background": null,
+    "font_family": "\"Helvetica Neue\", Arial, sans-serif",
+    "font_size": 16,
+    "font_weight": 400,
+    "line_height": "24px",
+    "radius": "0px"
+   }
+  },
+  {
+   "id": "n41",
+   "parent": "n40",
+   "tag": "div",
+   "aria_role": null,
+   "text": "",
+   "attrs": {},
+   "box": {
+    "x": 194,
+    "y": 1487.546875,
+    "w": 329.328125,
+    "h": 225.515625
+   },
+   "style": {
+    "color": "rgba(26,26,46,1)",
+    "background": "rgba(255,255,255,1)",
+    "font_family": "\"Helvetica Neue\", Arial, sans-serif",
+    "font_size": 16,
+    "font_weight": 400,
+    "line_height": "24px",
+    "radius": "12px"
+   }
+  },
+  {
+   "id": "n42",
+   "parent": "n41",
+   "tag": "h3",
+   "aria_role": null,
+   "text": "Team",
+   "attrs": {},
+   "box": {
+    "x": 218,
+    "y": 1530.265625,
+    "w": 281.328125,
+    "h": 28.078125
+   },
+   "style": {
+    "color": "rgba(26,26,46,1)",
+    "background": null,
+    "font_family": "\"Helvetica Neue\", Arial, sans-serif",
+    "font_size": 18.72,
+    "font_weight": 700,
+    "line_height": "28.08px",
+    "radius": "0px"
+   }
+  },
+  {
+   "id": "n43",
+   "parent": "n41",
+   "tag": "div",
+   "aria_role": null,
+   "text": "$29/mo",
+   "attrs": {},
+   "box": {
+    "x": 218,
+    "y": 1577.0625,
+    "w": 281.328125,
+    "h": 60
+   },
+   "style": {
+    "color": "rgba(26,26,46,1)",
+    "background": null,
+    "font_family": "\"Helvetica Neue\", Arial, sans-serif",
+    "font_size": 40,
+    "font_weight": 700,
+    "line_height": "60px",
+    "radius": "0px"
+   }
+  },
+  {
+   "id": "n44",
+   "parent": "n41",
+   "tag": "a",
+   "aria_role": null,
+   "text": "Start free trial",
+   "attrs": {
+    "href": "http://127.0.0.1:52135/signup"
+   },
+   "box": {
+    "x": 218,
+    "y": 1637.0625,
+    "w": 160.890625,
+    "h": 52
+   },
+   "style": {
+    "color": "rgba(255,255,255,1)",
+    "background": "rgba(91,61,245,1)",
+    "font_family": "\"Helvetica Neue\", Arial, sans-serif",
+    "font_size": 16,
+    "font_weight": 600,
+    "line_height": "24px",
+    "radius": "8px"
+   }
+  },
+  {
+   "id": "n45",
+   "parent": "n40",
+   "tag": "div",
+   "aria_role": null,
+   "text": "",
+   "attrs": {},
+   "box": {
+    "x": 555.328125,
+    "y": 1487.546875,
+    "w": 329.328125,
+    "h": 225.515625
+   },
+   "style": {
+    "color": "rgba(26,26,46,1)",
+    "background": "rgba(255,255,255,1)",
+    "font_family": "\"Helvetica Neue\", Arial, sans-serif",
+    "font_size": 16,
+    "font_weight": 400,
+    "line_height": "24px",
+    "radius": "12px"
+   }
+  },
+  {
+   "id": "n46",
+   "parent": "n45",
+   "tag": "h3",
+   "aria_role": null,
+   "text": "Business",
+   "attrs": {},
+   "box": {
+    "x": 579.328125,
+    "y": 1530.265625,
+    "w": 281.328125,
+    "h": 28.078125
+   },
+   "style": {
+    "color": "rgba(26,26,46,1)",
+    "background": null,
+    "font_family": "\"Helvetica Neue\", Arial, sans-serif",
+    "font_size": 18.72,
+    "font_weight": 700,
+    "line_height": "28.08px",
+    "radius": "0px"
+   }
+  },
+  {
+   "id": "n47",
+   "parent": "n45",
+   "tag": "div",
+   "aria_role": null,
+   "text": "$99/mo",
+   "attrs": {},
+   "box": {
+    "x": 579.328125,
+    "y": 1577.0625,
+    "w": 281.328125,
+    "h": 60
+   },
+   "style": {
+    "color": "rgba(26,26,46,1)",
+    "background": null,
+    "font_family": "\"Helvetica Neue\", Arial, sans-serif",
+    "font_size": 40,
+    "font_weight": 700,
+    "line_height": "60px",
+    "radius": "0px"
+   }
+  },
+  {
+   "id": "n48",
+   "parent": "n45",
+   "tag": "a",
+   "aria_role": null,
+   "text": "Start free trial",
+   "attrs": {
+    "href": "http://127.0.0.1:52135/signup"
+   },
+   "box": {
+    "x": 579.328125,
+    "y": 1637.0625,
+    "w": 160.890625,
+    "h": 52
+   },
+   "style": {
+    "color": "rgba(255,255,255,1)",
+    "background": "rgba(91,61,245,1)",
+    "font_family": "\"Helvetica Neue\", Arial, sans-serif",
+    "font_size": 16,
+    "font_weight": 600,
+    "line_height": "24px",
+    "radius": "8px"
+   }
+  },
+  {
+   "id": "n49",
+   "parent": "n10",
+   "tag": "section",
+   "aria_role": null,
+   "text": "",
+   "attrs": {},
+   "box": {
+    "x": 0,
+    "y": 1809.0625,
+    "w": 1440,
+    "h": 315.8125
+   },
+   "style": {
+    "color": "rgba(26,26,46,1)",
+    "background": null,
+    "font_family": "\"Helvetica Neue\", Arial, sans-serif",
+    "font_size": 16,
+    "font_weight": 400,
+    "line_height": "24px",
+    "radius": "0px"
+   }
+  },
+  {
+   "id": "n50",
+   "parent": "n49",
+   "tag": "div",
+   "aria_role": null,
+   "text": "",
+   "attrs": {},
+   "box": {
+    "x": 170,
+    "y": 1924.96875,
+    "w": 1100,
+    "h": 103.90625
+   },
+   "style": {
+    "color": "rgba(26,26,46,1)",
+    "background": null,
+    "font_family": "\"Helvetica Neue\", Arial, sans-serif",
+    "font_size": 16,
+    "font_weight": 400,
+    "line_height": "24px",
+    "radius": "0px"
+   }
+  },
+  {
+   "id": "n51",
+   "parent": "n50",
+   "tag": "h2",
+   "aria_role": null,
+   "text": "Questions",
+   "attrs": {},
+   "box": {
+    "x": 194,
+    "y": 1924.96875,
+    "w": 1052,
+    "h": 36
+   },
+   "style": {
+    "color": "rgba(26,26,46,1)",
+    "background": null,
+    "font_family": "\"Helvetica Neue\", Arial, sans-serif",
+    "font_size": 24,
+    "font_weight": 700,
+    "line_height": "36px",
+    "radius": "0px"
+   }
+  },
+  {
+   "id": "n52",
+   "parent": "n50",
+   "tag": "details",
+   "aria_role": null,
+   "text": "",
+   "attrs": {},
+   "box": {
+    "x": 194,
+    "y": 1980.875,
+    "w": 1052,
+    "h": 24
+   },
+   "style": {
+    "color": "rgba(26,26,46,1)",
+    "background": null,
+    "font_family": "\"Helvetica Neue\", Arial, sans-serif",
+    "font_size": 16,
+    "font_weight": 400,
+    "line_height": "24px",
+    "radius": "0px"
+   }
+  },
+  {
+   "id": "n53",
+   "parent": "n52",
+   "tag": "summary",
+   "aria_role": null,
+   "text": "Can I cancel anytime?",
+   "attrs": {},
+   "box": {
+    "x": 194,
+    "y": 1980.875,
+    "w": 1052,
+    "h": 24
+   },
+   "style": {
+    "color": "rgba(26,26,46,1)",
+    "background": null,
+    "font_family": "\"Helvetica Neue\", Arial, sans-serif",
+    "font_size": 16,
+    "font_weight": 400,
+    "line_height": "24px",
+    "radius": "0px"
+   }
+  },
+  {
+   "id": "n54",
+   "parent": "n50",
+   "tag": "details",
+   "aria_role": null,
+   "text": "",
+   "attrs": {},
+   "box": {
+    "x": 194,
+    "y": 2004.875,
+    "w": 1052,
+    "h": 24
+   },
+   "style": {
+    "color": "rgba(26,26,46,1)",
+    "background": null,
+    "font_family": "\"Helvetica Neue\", Arial, sans-serif",
+    "font_size": 16,
+    "font_weight": 400,
+    "line_height": "24px",
+    "radius": "0px"
+   }
+  },
+  {
+   "id": "n55",
+   "parent": "n54",
+   "tag": "summary",
+   "aria_role": null,
+   "text": "Is there a free plan?",
+   "attrs": {},
+   "box": {
+    "x": 194,
+    "y": 2004.875,
+    "w": 1052,
+    "h": 24
+   },
+   "style": {
+    "color": "rgba(26,26,46,1)",
+    "background": null,
+    "font_family": "\"Helvetica Neue\", Arial, sans-serif",
+    "font_size": 16,
+    "font_weight": 400,
+    "line_height": "24px",
+    "radius": "0px"
+   }
+  },
+  {
+   "id": "n56",
+   "parent": "n0",
+   "tag": "footer",
+   "aria_role": null,
+   "text": "",
+   "attrs": {},
+   "box": {
+    "x": 0,
+    "y": 2124.875,
+    "w": 1440,
+    "h": 176
+   },
+   "style": {
+    "color": "rgba(204,204,204,1)",
+    "background": "rgba(26,26,46,1)",
+    "font_family": "\"Helvetica Neue\", Arial, sans-serif",
+    "font_size": 16,
+    "font_weight": 400,
+    "line_height": "24px",
+    "radius": "0px"
+   }
+  },
+  {
+   "id": "n57",
+   "parent": "n56",
+   "tag": "div",
+   "aria_role": null,
+   "text": "",
+   "attrs": {},
+   "box": {
+    "x": 170,
+    "y": 2188.875,
+    "w": 1100,
+    "h": 64
+   },
+   "style": {
+    "color": "rgba(204,204,204,1)",
+    "background": null,
+    "font_family": "\"Helvetica Neue\", Arial, sans-serif",
+    "font_size": 16,
+    "font_weight": 400,
+    "line_height": "24px",
+    "radius": "0px"
+   }
+  },
+  {
+   "id": "n58",
+   "parent": "n57",
+   "tag": "p",
+   "aria_role": null,
+   "text": "© 2026 Flowly Inc.",
+   "attrs": {},
+   "box": {
+    "x": 194,
+    "y": 2188.875,
+    "w": 1052,
+    "h": 24
+   },
+   "style": {
+    "color": "rgba(204,204,204,1)",
+    "background": null,
+    "font_family": "\"Helvetica Neue\", Arial, sans-serif",
+    "font_size": 16,
+    "font_weight": 400,
+    "line_height": "24px",
+    "radius": "0px"
+   }
+  },
+  {
+   "id": "n59",
+   "parent": "n57",
+   "tag": "a",
+   "aria_role": null,
+   "text": "Privacy",
+   "attrs": {
+    "href": "http://127.0.0.1:52135/privacy"
+   },
+   "box": {
+    "x": 194,
+    "y": 2231.875,
+    "w": 52.4375,
+    "h": 18
+   },
+   "style": {
+    "color": "rgba(204,204,204,1)",
+    "background": null,
+    "font_family": "\"Helvetica Neue\", Arial, sans-serif",
+    "font_size": 16,
+    "font_weight": 400,
+    "line_height": "24px",
+    "radius": "0px"
+   }
+  },
+  {
+   "id": "n60",
+   "parent": "n57",
+   "tag": "a",
+   "aria_role": null,
+   "text": "Terms",
+   "attrs": {
+    "href": "http://127.0.0.1:52135/terms"
+   },
+   "box": {
+    "x": 250.890625,
+    "y": 2231.875,
+    "w": 42.984375,
+    "h": 18
+   },
+   "style": {
+    "color": "rgba(204,204,204,1)",
+    "background": null,
+    "font_family": "\"Helvetica Neue\", Arial, sans-serif",
+    "font_size": 16,
+    "font_weight": 400,
+    "line_height": "24px",
+    "radius": "0px"
+   }
+  }
+ ]
+}

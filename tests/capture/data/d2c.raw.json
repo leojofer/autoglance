@@ -1,0 +1,981 @@
+{
+ "page": {
+  "w": 1440.0,
+  "h": 2094
+ },
+ "raw": [
+  {
+   "id": "n0",
+   "parent": null,
+   "tag": "body",
+   "aria_role": null,
+   "text": "",
+   "attrs": {},
+   "box": {
+    "x": 0,
+    "y": 0,
+    "w": 1440,
+    "h": 2094.03125
+   },
+   "style": {
+    "color": "rgba(43,33,24,1)",
+    "background": "rgba(255,250,243,1)",
+    "font_family": "Georgia, serif",
+    "font_size": 16,
+    "font_weight": 400,
+    "line_height": "normal",
+    "radius": "0px"
+   }
+  },
+  {
+   "id": "n1",
+   "parent": "n0",
+   "tag": "div",
+   "aria_role": null,
+   "text": "Kostenloser Versand ab 50 €",
+   "attrs": {},
+   "box": {
+    "x": 0,
+    "y": 0,
+    "w": 1440,
+    "h": 31
+   },
+   "style": {
+    "color": "rgba(255,255,255,1)",
+    "background": "rgba(43,33,24,1)",
+    "font_family": "Georgia, serif",
+    "font_size": 13,
+    "font_weight": 400,
+    "line_height": "normal",
+    "radius": "0px"
+   }
+  },
+  {
+   "id": "n2",
+   "parent": "n0",
+   "tag": "div",
+   "aria_role": null,
+   "text": "",
+   "attrs": {},
+   "box": {
+    "x": 0,
+    "y": 31,
+    "w": 1440,
+    "h": 59
+   },
+   "style": {
+    "color": "rgba(43,33,24,1)",
+    "background": null,
+    "font_family": "Georgia, serif",
+    "font_size": 16,
+    "font_weight": 400,
+    "line_height": "normal",
+    "radius": "0px"
+   }
+  },
+  {
+   "id": "n3",
+   "parent": "n2",
+   "tag": "div",
+   "aria_role": null,
+   "text": "Kaffeeglück",
+   "attrs": {},
+   "box": {
+    "x": 40,
+    "y": 51,
+    "w": 97.65625,
+    "h": 19
+   },
+   "style": {
+    "color": "rgba(43,33,24,1)",
+    "background": null,
+    "font_family": "Georgia, serif",
+    "font_size": 16,
+    "font_weight": 400,
+    "line_height": "normal",
+    "radius": "0px"
+   }
+  },
+  {
+   "id": "n4",
+   "parent": "n2",
+   "tag": "div",
+   "aria_role": null,
+   "text": "",
+   "attrs": {},
+   "box": {
+    "x": 1267.15625,
+    "y": 51,
+    "w": 132.84375,
+    "h": 19
+   },
+   "style": {
+    "color": "rgba(43,33,24,1)",
+    "background": null,
+    "font_family": "Georgia, serif",
+    "font_size": 16,
+    "font_weight": 400,
+    "line_height": "normal",
+    "radius": "0px"
+   }
+  },
+  {
+   "id": "n5",
+   "parent": "n4",
+   "tag": "a",
+   "aria_role": null,
+   "text": "Shop",
+   "attrs": {
+    "href": "http://127.0.0.1:52135/shop"
+   },
+   "box": {
+    "x": 1283.15625,
+    "y": 51,
+    "w": 36.0625,
+    "h": 19
+   },
+   "style": {
+    "color": "rgba(43,33,24,1)",
+    "background": null,
+    "font_family": "Georgia, serif",
+    "font_size": 16,
+    "font_weight": 400,
+    "line_height": "normal",
+    "radius": "0px"
+   }
+  },
+  {
+   "id": "n6",
+   "parent": "n4",
+   "tag": "a",
+   "aria_role": null,
+   "text": "Über uns",
+   "attrs": {
+    "href": "http://127.0.0.1:52135/about"
+   },
+   "box": {
+    "x": 1335.21875,
+    "y": 51,
+    "w": 64.78125,
+    "h": 19
+   },
+   "style": {
+    "color": "rgba(43,33,24,1)",
+    "background": null,
+    "font_family": "Georgia, serif",
+    "font_size": 16,
+    "font_weight": 400,
+    "line_height": "normal",
+    "radius": "0px"
+   }
+  },
+  {
+   "id": "n7",
+   "parent": "n0",
+   "tag": "div",
+   "aria_role": null,
+   "text": "",
+   "attrs": {},
+   "box": {
+    "x": 0,
+    "y": 90,
+    "w": 1440,
+    "h": 560
+   },
+   "style": {
+    "color": "rgba(43,33,24,1)",
+    "background": null,
+    "font_family": "Georgia, serif",
+    "font_size": 16,
+    "font_weight": 400,
+    "line_height": "normal",
+    "radius": "0px"
+   }
+  },
+  {
+   "id": "n8",
+   "parent": "n7",
+   "tag": "img",
+   "aria_role": null,
+   "text": "",
+   "attrs": {
+    "src": "http://127.0.0.1:52135/img/product.png",
+    "alt": "Handmühle aus Walnuss"
+   },
+   "box": {
+    "x": 40,
+    "y": 170,
+    "w": 400,
+    "h": 400
+   },
+   "style": {
+    "color": "rgba(43,33,24,1)",
+    "background": null,
+    "font_family": "Georgia, serif",
+    "font_size": 16,
+    "font_weight": 400,
+    "line_height": "normal",
+    "radius": "0px"
+   }
+  },
+  {
+   "id": "n9",
+   "parent": "n7",
+   "tag": "div",
+   "aria_role": null,
+   "text": "",
+   "attrs": {},
+   "box": {
+    "x": 488,
+    "y": 283.5,
+    "w": 596,
+    "h": 173
+   },
+   "style": {
+    "color": "rgba(43,33,24,1)",
+    "background": null,
+    "font_family": "Georgia, serif",
+    "font_size": 16,
+    "font_weight": 400,
+    "line_height": "normal",
+    "radius": "0px"
+   }
+  },
+  {
+   "id": "n10",
+   "parent": "n9",
+   "tag": "h1",
+   "aria_role": null,
+   "text": "Die Handmühle, die bleibt",
+   "attrs": {},
+   "box": {
+    "x": 488,
+    "y": 283.5,
+    "w": 596,
+    "h": 50
+   },
+   "style": {
+    "color": "rgba(43,33,24,1)",
+    "background": null,
+    "font_family": "Georgia, serif",
+    "font_size": 44,
+    "font_weight": 700,
+    "line_height": "normal",
+    "radius": "0px"
+   }
+  },
+  {
+   "id": "n11",
+   "parent": "n9",
+   "tag": "p",
+   "aria_role": null,
+   "text": "Stahlmahlwerk, 40 Mahlgrade, ein Leben lang.",
+   "attrs": {},
+   "box": {
+    "x": 488,
+    "y": 349.5,
+    "w": 596,
+    "h": 19
+   },
+   "style": {
+    "color": "rgba(43,33,24,1)",
+    "background": null,
+    "font_family": "Georgia, serif",
+    "font_size": 16,
+    "font_weight": 400,
+    "line_height": "normal",
+    "radius": "0px"
+   }
+  },
+  {
+   "id": "n12",
+   "parent": "n9",
+   "tag": "div",
+   "aria_role": null,
+   "text": "€49,00",
+   "attrs": {},
+   "box": {
+    "x": 488,
+    "y": 384.5,
+    "w": 596,
+    "h": 19
+   },
+   "style": {
+    "color": "rgba(43,33,24,1)",
+    "background": null,
+    "font_family": "Georgia, serif",
+    "font_size": 16,
+    "font_weight": 400,
+    "line_height": "normal",
+    "radius": "0px"
+   }
+  },
+  {
+   "id": "n13",
+   "parent": "n9",
+   "tag": "button",
+   "aria_role": null,
+   "text": "In den Warenkorb",
+   "attrs": {},
+   "box": {
+    "x": 488,
+    "y": 403.5,
+    "w": 222.421875,
+    "h": 53
+   },
+   "style": {
+    "color": "rgba(255,255,255,1)",
+    "background": "rgba(200,80,30,1)",
+    "font_family": "Arial",
+    "font_size": 18,
+    "font_weight": 400,
+    "line_height": "normal",
+    "radius": "999px"
+   }
+  },
+  {
+   "id": "n14",
+   "parent": "n0",
+   "tag": "div",
+   "aria_role": null,
+   "text": "",
+   "attrs": {},
+   "box": {
+    "x": 0,
+    "y": 650,
+    "w": 1440,
+    "h": 368.25
+   },
+   "style": {
+    "color": "rgba(43,33,24,1)",
+    "background": null,
+    "font_family": "Georgia, serif",
+    "font_size": 16,
+    "font_weight": 400,
+    "line_height": "normal",
+    "radius": "0px"
+   }
+  },
+  {
+   "id": "n15",
+   "parent": "n14",
+   "tag": "h2",
+   "aria_role": null,
+   "text": "Warum Kaffeeglück",
+   "attrs": {},
+   "box": {
+    "x": 40,
+    "y": 749.90625,
+    "w": 1360,
+    "h": 27
+   },
+   "style": {
+    "color": "rgba(43,33,24,1)",
+    "background": null,
+    "font_family": "Georgia, serif",
+    "font_size": 24,
+    "font_weight": 700,
+    "line_height": "normal",
+    "radius": "0px"
+   }
+  },
+  {
+   "id": "n16",
+   "parent": "n14",
+   "tag": "div",
+   "aria_role": null,
+   "text": "",
+   "attrs": {},
+   "box": {
+    "x": 40,
+    "y": 796.8125,
+    "w": 1360,
+    "h": 141.4375
+   },
+   "style": {
+    "color": "rgba(43,33,24,1)",
+    "background": null,
+    "font_family": "Georgia, serif",
+    "font_size": 16,
+    "font_weight": 400,
+    "line_height": "normal",
+    "radius": "0px"
+   }
+  },
+  {
+   "id": "n17",
+   "parent": "n16",
+   "tag": "div",
+   "aria_role": null,
+   "text": "",
+   "attrs": {},
+   "box": {
+    "x": 40,
+    "y": 796.8125,
+    "w": 437.328125,
+    "h": 141.4375
+   },
+   "style": {
+    "color": "rgba(43,33,24,1)",
+    "background": "rgba(255,255,255,1)",
+    "font_family": "Georgia, serif",
+    "font_size": 16,
+    "font_weight": 400,
+    "line_height": "normal",
+    "radius": "6px"
+   }
+  },
+  {
+   "id": "n18",
+   "parent": "n17",
+   "tag": "h3",
+   "aria_role": null,
+   "text": "Präzise",
+   "attrs": {},
+   "box": {
+    "x": 64,
+    "y": 839.53125,
+    "w": 389.328125,
+    "h": 21
+   },
+   "style": {
+    "color": "rgba(43,33,24,1)",
+    "background": null,
+    "font_family": "Georgia, serif",
+    "font_size": 18.72,
+    "font_weight": 700,
+    "line_height": "normal",
+    "radius": "0px"
+   }
+  },
+  {
+   "id": "n19",
+   "parent": "n17",
+   "tag": "p",
+   "aria_role": null,
+   "text": "Gleichmäßiger Mahlgrad für jede Methode.",
+   "attrs": {},
+   "box": {
+    "x": 64,
+    "y": 879.25,
+    "w": 389.328125,
+    "h": 19
+   },
+   "style": {
+    "color": "rgba(43,33,24,1)",
+    "background": null,
+    "font_family": "Georgia, serif",
+    "font_size": 16,
+    "font_weight": 400,
+    "line_height": "normal",
+    "radius": "0px"
+   }
+  },
+  {
+   "id": "n20",
+   "parent": "n16",
+   "tag": "div",
+   "aria_role": null,
+   "text": "",
+   "attrs": {},
+   "box": {
+    "x": 501.328125,
+    "y": 796.8125,
+    "w": 437.34375,
+    "h": 141.4375
+   },
+   "style": {
+    "color": "rgba(43,33,24,1)",
+    "background": "rgba(255,255,255,1)",
+    "font_family": "Georgia, serif",
+    "font_size": 16,
+    "font_weight": 400,
+    "line_height": "normal",
+    "radius": "6px"
+   }
+  },
+  {
+   "id": "n21",
+   "parent": "n20",
+   "tag": "h3",
+   "aria_role": null,
+   "text": "Langlebig",
+   "attrs": {},
+   "box": {
+    "x": 525.328125,
+    "y": 839.53125,
+    "w": 389.34375,
+    "h": 21
+   },
+   "style": {
+    "color": "rgba(43,33,24,1)",
+    "background": null,
+    "font_family": "Georgia, serif",
+    "font_size": 18.72,
+    "font_weight": 700,
+    "line_height": "normal",
+    "radius": "0px"
+   }
+  },
+  {
+   "id": "n22",
+   "parent": "n20",
+   "tag": "p",
+   "aria_role": null,
+   "text": "Walnussholz und Edelstahl, kein Plastik.",
+   "attrs": {},
+   "box": {
+    "x": 525.328125,
+    "y": 879.25,
+    "w": 389.34375,
+    "h": 19
+   },
+   "style": {
+    "color": "rgba(43,33,24,1)",
+    "background": null,
+    "font_family": "Georgia, serif",
+    "font_size": 16,
+    "font_weight": 400,
+    "line_height": "normal",
+    "radius": "0px"
+   }
+  },
+  {
+   "id": "n23",
+   "parent": "n16",
+   "tag": "div",
+   "aria_role": null,
+   "text": "",
+   "attrs": {},
+   "box": {
+    "x": 962.671875,
+    "y": 796.8125,
+    "w": 437.328125,
+    "h": 141.4375
+   },
+   "style": {
+    "color": "rgba(43,33,24,1)",
+    "background": "rgba(255,255,255,1)",
+    "font_family": "Georgia, serif",
+    "font_size": 16,
+    "font_weight": 400,
+    "line_height": "normal",
+    "radius": "6px"
+   }
+  },
+  {
+   "id": "n24",
+   "parent": "n23",
+   "tag": "h3",
+   "aria_role": null,
+   "text": "Leise",
+   "attrs": {},
+   "box": {
+    "x": 986.671875,
+    "y": 839.53125,
+    "w": 389.328125,
+    "h": 21
+   },
+   "style": {
+    "color": "rgba(43,33,24,1)",
+    "background": null,
+    "font_family": "Georgia, serif",
+    "font_size": 18.72,
+    "font_weight": 700,
+    "line_height": "normal",
+    "radius": "0px"
+   }
+  },
+  {
+   "id": "n25",
+   "parent": "n23",
+   "tag": "p",
+   "aria_role": null,
+   "text": "Morgens niemanden wecken.",
+   "attrs": {},
+   "box": {
+    "x": 986.671875,
+    "y": 879.25,
+    "w": 389.328125,
+    "h": 19
+   },
+   "style": {
+    "color": "rgba(43,33,24,1)",
+    "background": null,
+    "font_family": "Georgia, serif",
+    "font_size": 16,
+    "font_weight": 400,
+    "line_height": "normal",
+    "radius": "0px"
+   }
+  },
+  {
+   "id": "n26",
+   "parent": "n0",
+   "tag": "div",
+   "aria_role": null,
+   "text": "",
+   "attrs": {},
+   "box": {
+    "x": 0,
+    "y": 1018.25,
+    "w": 1440,
+    "h": 347.8125
+   },
+   "style": {
+    "color": "rgba(43,33,24,1)",
+    "background": null,
+    "font_family": "Georgia, serif",
+    "font_size": 16,
+    "font_weight": 400,
+    "line_height": "normal",
+    "radius": "0px"
+   }
+  },
+  {
+   "id": "n27",
+   "parent": "n26",
+   "tag": "h2",
+   "aria_role": null,
+   "text": "Was Kunden sagen",
+   "attrs": {},
+   "box": {
+    "x": 40,
+    "y": 1118.15625,
+    "w": 1360,
+    "h": 27
+   },
+   "style": {
+    "color": "rgba(43,33,24,1)",
+    "background": null,
+    "font_family": "Georgia, serif",
+    "font_size": 24,
+    "font_weight": 700,
+    "line_height": "normal",
+    "radius": "0px"
+   }
+  },
+  {
+   "id": "n28",
+   "parent": "n26",
+   "tag": "div",
+   "aria_role": null,
+   "text": "",
+   "attrs": {},
+   "box": {
+    "x": 40,
+    "y": 1165.0625,
+    "w": 1360,
+    "h": 121
+   },
+   "style": {
+    "color": "rgba(43,33,24,1)",
+    "background": null,
+    "font_family": "Georgia, serif",
+    "font_size": 16,
+    "font_weight": 400,
+    "line_height": "normal",
+    "radius": "0px"
+   }
+  },
+  {
+   "id": "n29",
+   "parent": "n28",
+   "tag": "div",
+   "aria_role": null,
+   "text": "★★★★★",
+   "attrs": {},
+   "box": {
+    "x": 40,
+    "y": 1165.0625,
+    "w": 668,
+    "h": 121
+   },
+   "style": {
+    "color": "rgba(43,33,24,1)",
+    "background": "rgba(255,255,255,1)",
+    "font_family": "Georgia, serif",
+    "font_size": 16,
+    "font_weight": 400,
+    "line_height": "normal",
+    "radius": "6px"
+   }
+  },
+  {
+   "id": "n30",
+   "parent": "n29",
+   "tag": "p",
+   "aria_role": null,
+   "text": "Beste Mühle, die ich je hatte. Mahlt fein und gleichmäßig.",
+   "attrs": {},
+   "box": {
+    "x": 64,
+    "y": 1227.0625,
+    "w": 620,
+    "h": 19
+   },
+   "style": {
+    "color": "rgba(43,33,24,1)",
+    "background": null,
+    "font_family": "Georgia, serif",
+    "font_size": 16,
+    "font_weight": 400,
+    "line_height": "normal",
+    "radius": "0px"
+   }
+  },
+  {
+   "id": "n31",
+   "parent": "n28",
+   "tag": "div",
+   "aria_role": null,
+   "text": "★★★★★",
+   "attrs": {},
+   "box": {
+    "x": 732,
+    "y": 1165.0625,
+    "w": 668,
+    "h": 121
+   },
+   "style": {
+    "color": "rgba(43,33,24,1)",
+    "background": "rgba(255,255,255,1)",
+    "font_family": "Georgia, serif",
+    "font_size": 16,
+    "font_weight": 400,
+    "line_height": "normal",
+    "radius": "6px"
+   }
+  },
+  {
+   "id": "n32",
+   "parent": "n31",
+   "tag": "p",
+   "aria_role": null,
+   "text": "Sieht in der Küche toll aus und hält, was sie verspricht.",
+   "attrs": {},
+   "box": {
+    "x": 756,
+    "y": 1227.0625,
+    "w": 620,
+    "h": 19
+   },
+   "style": {
+    "color": "rgba(43,33,24,1)",
+    "background": null,
+    "font_family": "Georgia, serif",
+    "font_size": 16,
+    "font_weight": 400,
+    "line_height": "normal",
+    "radius": "0px"
+   }
+  },
+  {
+   "id": "n33",
+   "parent": "n0",
+   "tag": "div",
+   "aria_role": null,
+   "text": "",
+   "attrs": {},
+   "box": {
+    "x": 0,
+    "y": 1366.0625,
+    "w": 1440,
+    "h": 436.96875
+   },
+   "style": {
+    "color": "rgba(43,33,24,1)",
+    "background": null,
+    "font_family": "Georgia, serif",
+    "font_size": 16,
+    "font_weight": 400,
+    "line_height": "normal",
+    "radius": "0px"
+   }
+  },
+  {
+   "id": "n34",
+   "parent": "n33",
+   "tag": "h2",
+   "aria_role": null,
+   "text": "Häufige Fragen",
+   "attrs": {},
+   "box": {
+    "x": 40,
+    "y": 1465.96875,
+    "w": 1360,
+    "h": 27
+   },
+   "style": {
+    "color": "rgba(43,33,24,1)",
+    "background": null,
+    "font_family": "Georgia, serif",
+    "font_size": 24,
+    "font_weight": 700,
+    "line_height": "normal",
+    "radius": "0px"
+   }
+  },
+  {
+   "id": "n35",
+   "parent": "n33",
+   "tag": "h4",
+   "aria_role": null,
+   "text": "Wie lange dauert der Versand?",
+   "attrs": {},
+   "box": {
+    "x": 40,
+    "y": 1514.234375,
+    "w": 1360,
+    "h": 19
+   },
+   "style": {
+    "color": "rgba(43,33,24,1)",
+    "background": null,
+    "font_family": "Georgia, serif",
+    "font_size": 16,
+    "font_weight": 700,
+    "line_height": "normal",
+    "radius": "0px"
+   }
+  },
+  {
+   "id": "n36",
+   "parent": "n33",
+   "tag": "p",
+   "aria_role": null,
+   "text": "Zwei bis drei Werktage.",
+   "attrs": {},
+   "box": {
+    "x": 40,
+    "y": 1554.5,
+    "w": 1360,
+    "h": 19
+   },
+   "style": {
+    "color": "rgba(43,33,24,1)",
+    "background": null,
+    "font_family": "Georgia, serif",
+    "font_size": 16,
+    "font_weight": 400,
+    "line_height": "normal",
+    "radius": "0px"
+   }
+  },
+  {
+   "id": "n37",
+   "parent": "n33",
+   "tag": "h4",
+   "aria_role": null,
+   "text": "Kann ich die Mühle zurückgeben?",
+   "attrs": {},
+   "box": {
+    "x": 40,
+    "y": 1594.765625,
+    "w": 1360,
+    "h": 19
+   },
+   "style": {
+    "color": "rgba(43,33,24,1)",
+    "background": null,
+    "font_family": "Georgia, serif",
+    "font_size": 16,
+    "font_weight": 700,
+    "line_height": "normal",
+    "radius": "0px"
+   }
+  },
+  {
+   "id": "n38",
+   "parent": "n33",
+   "tag": "p",
+   "aria_role": null,
+   "text": "Ja, 30 Tage lang.",
+   "attrs": {},
+   "box": {
+    "x": 40,
+    "y": 1635.03125,
+    "w": 1360,
+    "h": 19
+   },
+   "style": {
+    "color": "rgba(43,33,24,1)",
+    "background": null,
+    "font_family": "Georgia, serif",
+    "font_size": 16,
+    "font_weight": 400,
+    "line_height": "normal",
+    "radius": "0px"
+   }
+  },
+  {
+   "id": "n39",
+   "parent": "n33",
+   "tag": "button",
+   "aria_role": null,
+   "text": "In den Warenkorb",
+   "attrs": {},
+   "box": {
+    "x": 40,
+    "y": 1670.03125,
+    "w": 222.421875,
+    "h": 53
+   },
+   "style": {
+    "color": "rgba(255,255,255,1)",
+    "background": "rgba(200,80,30,1)",
+    "font_family": "Arial",
+    "font_size": 18,
+    "font_weight": 400,
+    "line_height": "normal",
+    "radius": "999px"
+   }
+  },
+  {
+   "id": "n40",
+   "parent": "n0",
+   "tag": "div",
+   "aria_role": null,
+   "text": "",
+   "attrs": {},
+   "box": {
+    "x": 0,
+    "y": 1963.03125,
+    "w": 1440,
+    "h": 131
+   },
+   "style": {
+    "color": "rgba(43,33,24,1)",
+    "background": "rgba(239,230,218,1)",
+    "font_family": "Georgia, serif",
+    "font_size": 16,
+    "font_weight": 400,
+    "line_height": "normal",
+    "radius": "0px"
+   }
+  },
+  {
+   "id": "n41",
+   "parent": "n40",
+   "tag": "p",
+   "aria_role": null,
+   "text": "Kaffeeglück GmbH · Impressum · Datenschutz",
+   "attrs": {},
+   "box": {
+    "x": 40,
+    "y": 2019.03125,
+    "w": 1360,
+    "h": 19
+   },
+   "style": {
+    "color": "rgba(43,33,24,1)",
+    "background": null,
+    "font_family": "Georgia, serif",
+    "font_size": 16,
+    "font_weight": 400,
+    "line_height": "normal",
+    "radius": "0px"
+   }
+  }
+ ]
+}
