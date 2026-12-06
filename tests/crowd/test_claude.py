@@ -122,3 +122,16 @@ def test_the_api_key_switches_both_models_on(monkeypatch):
     assert isinstance(crowd, ClaudeCrowdLLM) and isinstance(rewrite, ClaudeRewriteLLM)
     assert crowd.claude is rewrite.claude, "one client, one concurrency cap"
     models.claude.cache_clear()
+
+
+def test_the_recursive_insert_block_is_unrolled_to_a_fixed_depth():
+    from anthropic.lib._parse._transform import transform_schema
+
+    from modal_app.claude import NESTING, unroll
+
+    schema = unroll(transform_schema(RewriteOutput), depth=3)
+    assert '"#/$defs/InsertBlock"' not in json.dumps(schema)
+    assert schema["$defs"]["InsertBlock_0"]["properties"]["children"]["items"] == {"$ref": "#/$defs/InsertBlock_1"}
+    assert "children" not in schema["$defs"]["InsertBlock_2"]["properties"]
+    flat = unroll(transform_schema(RewriteOutput))
+    assert "children" not in flat["$defs"][f"InsertBlock_{NESTING - 1}"]["properties"]

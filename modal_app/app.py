@@ -31,7 +31,8 @@ capture_image = (
 web_image = (
     modal.Image.debian_slim(python_version="3.13")
     .uv_pip_install(
-        "fastapi[standard]==0.165.2", "pydantic==2.14.4", "pillow==13.0.0", "numpy==2.5.5", "httpx==0.29.0"
+        "fastapi[standard]==0.165.2", "pydantic==2.14.4", "pillow==13.0.0", "numpy==2.5.5", "httpx==0.29.0",
+        "anthropic==2.17.0",
     )
     .add_local_python_source("modal_app", ignore=["**/__pycache__/**"])
 )
@@ -48,6 +49,9 @@ events_dict = modal.Dict.from_name("autoglance-events", create_if_missing=True)
 jobs_dict = modal.Dict.from_name("autoglance-jobs", create_if_missing=True)
 """job_id -> {url, call_id, created_at}. Only the gateway writes it, once per job."""
 artifacts_volume = modal.Volume.from_name("autoglance-artifacts", create_if_missing=True)
+llm_secret = modal.Secret.from_name("autoglance-llm", required_keys=["ANTHROPIC_API_KEY"])
+"""Claude for the crowd and the rewrite (modal_app/claude.py). Mounted only where
+those run: `pipeline.run` and `pipeline.visit`. Never in capture sandboxes."""
 gateway_secret = modal.Secret.from_name("autoglance-gateway", required_keys=["AUTOGLANCE_GATEWAY_SECRET"])
 
 CAPTURE_TIMEOUT_S = 90

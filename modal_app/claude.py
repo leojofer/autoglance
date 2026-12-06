@@ -16,6 +16,7 @@ the job set by `for_job`; `job_usage` is a job's running total in this process.
 
 from __future__ import annotations
 
+import copy
 import json
 import logging
 import os
@@ -130,7 +131,7 @@ class ClaudeClient:
         """One schema-constrained answer. Asked twice at most: a second time
         only when the first doesn't validate (cut off, refused, or a
         constraint structured outputs can't enforce, like maxLength)."""
-        fmt = {"type": "json_schema", "schema": transform_schema(output)}
+        fmt = {"type": "json_schema", "schema": unroll(transform_schema(output))}
         for attempt in (0, 1):
             t0 = time.perf_counter()
             with self._gate:
@@ -160,6 +161,54 @@ class ClaudeClient:
                 _by_job.setdefault(job, Usage()).add(usage)
         log.info(json.dumps({"event": "llm_call", "job": job, "role": role, "model": model, "stop": stop,
                              "latency_s": round(latency_s, 2), **asdict(usage)}))
+
+
+NESTING = 1
+"""How deep a self-referencing type may nest in an answer. Structured outputs
+reject recursive schemas, and at 2 the rewrite's op grammar is already over the
+API's size limit ("compiled grammar is too large"), so inserted blocks have no
+children."""
+
+
+def unroll(schema: dict, depth: int = NESTING) -> dict:
+    """Each definition that references itself becomes `depth` copies, each
+    pointing at the next; the last drops the properties that recursed."""
+    defs = schema.get("$defs", {})
+    recursive = [name for name, d in defs.items() if _refs(d, name)]
+    if not recursive:
+        return schema
+    rest = {k: v for k, v in schema.items() if k != "$defs"} | {
+        "$defs": {k: v for k, v in defs.items() if k not in recursive}
+    }
+    copies = {}
+    for name in recursive:
+        for level in range(depth):
+            body = copy.deepcopy(defs[name])
+            if level == depth - 1:
+                props = body.get("properties", {})
+                for key in [k for k, v in props.items() if _refs(v, name)]:
+                    del props[key]
+                    if key in body.get("required", []):
+                        body["required"].remove(key)
+            copies[f"{name}_{level}"] = _retarget(body, name, f"{name}_{level + 1}")
+    for name in recursive:
+        rest = _retarget(rest, name, f"{name}_0")
+        copies = {k: v if k.startswith(f"{name}_") else _retarget(v, name, f"{name}_0") for k, v in copies.items()}
+    rest["$defs"] |= copies
+    return rest
+
+
+def _refs(node, name: str) -> bool:
+    return f'"#/$defs/{name}"' in json.dumps(node)
+
+
+def _retarget(node, name: str, to: str):
+    if isinstance(node, dict):
+        return {k: f"#/$defs/{to}" if k == "$ref" and v == f"#/$defs/{name}" else _retarget(v, name, to)
+                for k, v in node.items()}
+    if isinstance(node, list):
+        return [_retarget(v, name, to) for v in node]
+    return node
 
 
 def cached(text: str) -> dict:
