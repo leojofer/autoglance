@@ -1,1 +1,1 @@
-{"seq": 1, "event": {"t": "error", "code": "unreachable", "message": "DNS lookup failed for error.example.com"}}
+{"seq": 0, "event": {"t": "error", "code": "unreachable", "message": "DNS lookup failed for error.example.com"}}

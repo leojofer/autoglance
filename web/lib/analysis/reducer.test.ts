@@ -16,10 +16,10 @@ const run = (events: Envelope[], from: AnalysisState = INITIAL) => events.reduce
 describe("reduce", () => {
   test("the demo log reaches the sales page with layout and screenshots", () => {
     const state = run(demo);
-    expect(state.seq).toBe(3);
-    expect(state.found?.title).toContain("Halden");
+    expect(state.seq).toBe(demo[2].seq);
+    expect(state.found?.title).toContain("Second Brain");
     expect(state.layout?.blocks.length).toBeGreaterThan(0);
-    expect(state.captured?.fold).toBe("/fixtures/demo/fold.webp");
+    expect(state.captured?.fold).toBe("/fixtures/demo/fold.jpg");
     expect(state.reached).toBe(1);
     expect(state.error).toBeNull();
   });
@@ -42,7 +42,7 @@ describe("reduce", () => {
 
   test("an out-of-order lower seq is ignored", () => {
     const state = run([demo[0], demo[2], demo[1]]);
-    expect(state.seq).toBe(3);
+    expect(state.seq).toBe(demo[2].seq);
     expect(state.layout).toBeNull();
     expect(state.captured).not.toBeNull();
   });

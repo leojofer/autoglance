@@ -23,12 +23,12 @@ test("streams every envelope with its seq as the SSE id", async () => {
   const { status, frames } = await readFrames({});
   expect(status).toBe(200);
   expect(frames[0]).toBe("retry: 2000");
-  expect(frames.slice(1).map((f) => f.split("\n")[0])).toEqual(["id: 1", "id: 2", "id: 3"]);
+  expect(frames.slice(1).map((f) => f.split("\n")[0])).toEqual(["id: 0", "id: 1", "id: 2"]);
 });
 
 test("resumes after Last-Event-ID", async () => {
-  const { frames } = await readFrames({ "last-event-id": "2" });
-  expect(frames.slice(1).map((f) => f.split("\n")[0])).toEqual(["id: 3"]);
+  const { frames } = await readFrames({ "last-event-id": "1" });
+  expect(frames.slice(1).map((f) => f.split("\n")[0])).toEqual(["id: 2"]);
 });
 
 test("an unknown job is a 404", async () => {

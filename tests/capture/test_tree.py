@@ -5,7 +5,7 @@ import pytest
 
 from modal_app.capture.raw import RawNode, RawNodes
 from modal_app.capture.roles import find_price
-from modal_app.capture.tree import build_tree, is_login_wall
+from modal_app.capture.tree import build_tree, is_login_wall, layout_blocks
 from modal_app.schema import Node, PageMeta, PageTree, Size
 
 DATA = Path(__file__).parent / "data"
@@ -172,3 +172,12 @@ def test_sliver_above_the_header_joins_the_header_not_the_hero():
     ]
     tree = build_tree(nodes, META, VIEWPORT, Size(w=1440, h=1000))
     assert [(s.id, s.role) for s in tree.sections] == [("n1", "header"), ("n6", "hero"), ("n9", "footer")]
+
+
+@pytest.mark.parametrize("name", ["saas", "d2c"])
+def test_layout_blocks_show_content_not_wrappers(name: str):
+    tree = tree_of(name)
+    blocks = layout_blocks(tree)
+    assert blocks and all(b.role != "group" for b in blocks)
+    above_fold = [b for b in blocks if b.box.y < VIEWPORT.h]
+    assert any(b.role == "heading" for b in above_fold)

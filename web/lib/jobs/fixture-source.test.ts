@@ -30,8 +30,8 @@ describe("fixture source", () => {
     const all = await collect(source.events(id, -1, new AbortController().signal)!, 3);
     expect(all.map((e) => e.event.t)).toEqual(["page.found", "page.layout", "page.captured"]);
 
-    const resumed = await collect(source.events(id, 2, new AbortController().signal)!, 1);
-    expect(resumed.map((e) => e.seq)).toEqual([3]);
+    const resumed = await collect(source.events(id, 1, new AbortController().signal)!, 1);
+    expect(resumed.map((e) => e.seq)).toEqual([2]);
   });
 
   test("events become available on the recorded schedule", async () => {
@@ -39,7 +39,7 @@ describe("fixture source", () => {
     const source = createFixtureSource(clock);
     const id = await source.create("https://halden.example/");
     const [found] = await collect(source.events(id, -1, new AbortController().signal)!, 1);
-    expect(found.seq).toBe(1);
+    expect(found.seq).toBe(0);
     expect(clock.now()).toBeGreaterThan(1_000_000);
   });
 

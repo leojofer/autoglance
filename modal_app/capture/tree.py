@@ -343,8 +343,28 @@ def _node(w: _W, palette: Palette) -> Node:
     )
 
 
+CONTAINER_ROLES = frozenset({"group", "nav"})
+
+
 def layout_blocks(tree: PageTree) -> list[LayoutBlock]:
-    return [LayoutBlock(role=b.role, box=b.box) for s in tree.sections for b in s.children]
+    """The skeleton's shapes: the outermost non-group node on every path.
+
+    Groups and navs are containers, so the skeleton looks through them to the
+    headings, images, buttons and links they hold. Empty groups draw nothing.
+    """
+    out: list[LayoutBlock] = []
+
+    def visit(node: Node) -> None:
+        if node.role not in CONTAINER_ROLES or (node.role == "nav" and not node.children):
+            out.append(LayoutBlock(role=node.role, box=node.box))
+            return
+        for child in node.children:
+            visit(child)
+
+    for section in tree.sections:
+        for block in section.children:
+            visit(block)
+    return out
 
 
 LOGIN_WALL_MAX_OUTSIDE_TEXT = 600
