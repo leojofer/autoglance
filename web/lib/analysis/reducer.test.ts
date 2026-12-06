@@ -64,6 +64,13 @@ describe("reduce", () => {
     expect(state.error?.code).toBe("timeout");
     expect(state.reached).toBe(0);
   });
+
+  test("done keeps the captured page and moves seq", () => {
+    const state = run([...demo, { seq: 3, event: { t: "done", report: "https://art/r.json" } }]);
+    expect(state.seq).toBe(3);
+    expect(state.captured).toEqual(run(demo).captured);
+    expect(state.reached).toBe(run(demo).reached);
+  });
 });
 
 describe("parseEnvelope", () => {

@@ -47,3 +47,4 @@ next-env.d.ts
 
 # fonts are copied locally by `bun run fonts` (license unconfirmed)
 /public/fonts/
+!.dev.vars.example

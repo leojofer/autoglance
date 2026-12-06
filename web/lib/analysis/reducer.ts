@@ -34,10 +34,17 @@ export function reduce(state: AnalysisState, { seq, event }: Envelope): Analysis
       return { ...next, captured: event };
     case "error":
       return { ...next, error: event };
+    case "done":
+      return next;
   }
 }
 
-const EVENT_TYPES = new Set<string>(["page.found", "page.layout", "page.captured", "error"]);
+const EVENT_TYPES = new Set<string>(["page.found", "page.layout", "page.captured", "error", "done"]);
+
+/** The last event of a job's log: nothing follows it. */
+export function isTerminal({ event }: Envelope): boolean {
+  return event.t === "error" || event.t === "done";
+}
 
 /** Parses one SSE `data` payload. Returns null for anything this client can't apply. */
 export function parseEnvelope(data: string): Envelope | null {

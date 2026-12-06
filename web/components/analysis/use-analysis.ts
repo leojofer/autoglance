@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useReducer, useState } from "react";
-import { INITIAL, parseEnvelope, reduce, type AnalysisState } from "@/lib/analysis/reducer";
+import { INITIAL, isTerminal, parseEnvelope, reduce, type AnalysisState } from "@/lib/analysis/reducer";
 import { advance, START, visibleStep, type Playhead, type StepId } from "@/lib/analysis/steps";
 
 /**
@@ -19,7 +19,7 @@ export function useJobEvents(id: string): { state: AnalysisState; lost: boolean 
       const envelope = parseEnvelope(message.data);
       if (!envelope) return;
       dispatch(envelope);
-      if (envelope.event.t === "error") source.close();
+      if (isTerminal(envelope)) source.close();
     };
     source.onerror = () => {
       if (source.readyState === EventSource.CLOSED) setLost(true);

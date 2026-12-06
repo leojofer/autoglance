@@ -1,0 +1,5 @@
+# Copy to .dev.vars (gitignored) to run jobs on Modal in `bun run preview` / `next dev`.
+# Leave MODAL_GATEWAY_URL unset to replay the recorded fixtures instead.
+MODAL_GATEWAY_URL=https://<workspace>--autoglance-gateway.us-east.modal.run
+# The value of AUTOGLANCE_GATEWAY_SECRET in the `autoglance-gateway` Modal secret.
+MODAL_GATEWAY_SECRET=

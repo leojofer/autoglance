@@ -16,6 +16,7 @@ const DELAY_MS: Record<Envelope["event"]["t"], number> = {
   "page.layout": 1800,
   "page.captured": 4500,
   error: 2500,
+  done: 500,
 };
 
 interface Clock {
@@ -44,7 +45,7 @@ export function createFixtureSource(clock: Clock = realClock): JobSource {
       return `${pickFixture(url)}-${clock.now().toString(36)}-${random}`;
     },
 
-    events(id, after, signal) {
+    async events(id, after, signal) {
       const job = parseJobId(id);
       if (!job) return null;
       return replay(FIXTURES[job.fixture], job.createdAt, after, signal, clock);

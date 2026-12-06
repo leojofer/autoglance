@@ -27,10 +27,10 @@ describe("fixture source", () => {
     const clock = fakeClock(1_000_000);
     const source = createFixtureSource(clock);
     const id = await source.create("https://halden.example/");
-    const all = await collect(source.events(id, -1, new AbortController().signal)!, 3);
+    const all = await collect((await source.events(id, -1, new AbortController().signal))!, 3);
     expect(all.map((e) => e.event.t)).toEqual(["page.found", "page.layout", "page.captured"]);
 
-    const resumed = await collect(source.events(id, 1, new AbortController().signal)!, 1);
+    const resumed = await collect((await source.events(id, 1, new AbortController().signal))!, 1);
     expect(resumed.map((e) => e.seq)).toEqual([2]);
   });
 
@@ -38,7 +38,7 @@ describe("fixture source", () => {
     const clock = fakeClock(1_000_000);
     const source = createFixtureSource(clock);
     const id = await source.create("https://halden.example/");
-    const [found] = await collect(source.events(id, -1, new AbortController().signal)!, 1);
+    const [found] = await collect((await source.events(id, -1, new AbortController().signal))!, 1);
     expect(found.seq).toBe(0);
     expect(clock.now()).toBeGreaterThan(1_000_000);
   });
@@ -46,7 +46,7 @@ describe("fixture source", () => {
   test("a hostname containing 'error' replays a log that ends in an error", async () => {
     const source = createFixtureSource(fakeClock(0));
     const id = await source.create("https://error.example.com/");
-    const events = await collect(source.events(id, -1, new AbortController().signal)!, 10);
+    const events = await collect((await source.events(id, -1, new AbortController().signal))!, 10);
     expect(events.at(-1)?.event).toMatchObject({ t: "error", code: "unreachable" });
   });
 
@@ -54,15 +54,15 @@ describe("fixture source", () => {
     const source = createFixtureSource(fakeClock(0));
     const id = await source.create("https://halden.example/");
     const abort = new AbortController();
-    const iterator = source.events(id, 3, abort.signal)![Symbol.asyncIterator]();
+    const iterator = (await source.events(id, 3, abort.signal))![Symbol.asyncIterator]();
     const pending = iterator.next();
     abort.abort();
     expect((await pending).done).toBe(true);
   });
 
-  test("unknown job ids are rejected", () => {
+  test("unknown job ids are rejected", async () => {
     const source = createFixtureSource(fakeClock(0));
-    expect(source.events("nope", -1, new AbortController().signal)).toBeNull();
-    expect(source.events("hacked-1-1", -1, new AbortController().signal)).toBeNull();
+    expect(await source.events("nope", -1, new AbortController().signal)).toBeNull();
+    expect(await source.events("hacked-1-1", -1, new AbortController().signal)).toBeNull();
   });
 });

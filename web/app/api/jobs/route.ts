@@ -6,6 +6,6 @@ export async function POST(request: Request) {
   const input = (body as { url?: unknown } | null)?.url;
   const target = parseTargetUrl(typeof input === "string" ? input : "");
   if (!target.ok) return Response.json({ error: target.message }, { status: 400 });
-  const id = await jobSource.create(target.url);
+  const id = await jobSource().create(target.url);
   return Response.json({ id }, { status: 201 });
 }

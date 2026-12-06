@@ -9,7 +9,7 @@ export async function GET(request: Request, ctx: RouteContext<"/api/jobs/[id]/ev
 
   const abort = new AbortController();
   request.signal.addEventListener("abort", () => abort.abort(), { once: true });
-  const events = jobSource.events(id, after, abort.signal);
+  const events = await jobSource().events(id, after, abort.signal);
   if (!events) return new Response("Unknown job", { status: 404 });
 
   const encoder = new TextEncoder();
