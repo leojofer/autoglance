@@ -12,6 +12,7 @@ from typing import Any
 from playwright.async_api import async_playwright
 
 from modal_app.capture.assets import Bundle
+from modal_app.render import OUTPUT_FILES
 from modal_app.capture.driver import MOBILE, VIEWPORT, _full_shot, _quietly
 from modal_app.render.plan import compile_plan
 from modal_app.rewrite.apply import apply_to_tree
@@ -20,7 +21,6 @@ from modal_app.schema import Box, Op, PageTree
 
 APPLY_JS = (Path(__file__).parent / "apply.js").read_text()
 LOAD_TIMEOUT_S = 20
-OUTPUT_FILES = ("fold.jpg", "full.jpg", "mobile.jpg", "snapshot.html", "tree.json")
 
 
 class InvalidOps(ValueError):

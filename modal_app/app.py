@@ -29,18 +29,12 @@ capture_image = (
 
 web_image = (
     modal.Image.debian_slim(python_version="3.13")
-    .uv_pip_install("fastapi[standard]==0.165.2", "pydantic==2.14.4")
-    .add_local_python_source("modal_app", ignore=["**/__pycache__/**"])
-)
-
-worker_image = (
-    modal.Image.debian_slim(python_version="3.13")
     .uv_pip_install(
         "fastapi[standard]==0.165.2", "pydantic==2.14.4", "pillow==13.0.0", "numpy==2.5.5", "httpx==0.29.0"
     )
     .add_local_python_source("modal_app", ignore=["**/__pycache__/**"])
 )
-"""The pipeline and the visit workers: images, scoring, model clients."""
+"""Gateway, pipeline and visit workers. The gateway imports the pipeline, so they share it."""
 
 ARTIFACTS_MOUNT = "/artifacts"
 

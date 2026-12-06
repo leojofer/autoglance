@@ -179,3 +179,32 @@ def test_no_valid_op_still_finishes_with_an_unchanged_page():
     assert by["page.improved"].ops == [] and not by["page.improved"].simulated
     assert by["results"].delta.conversion_rate == 0
     assert by["results"].simulated, "the crowd was still simulated"
+
+
+def test_the_deployed_web_image_can_import_every_function_without_playwright():
+    """The gateway, pipeline and visit workers run on web_image, which has no browser."""
+    import subprocess
+    import sys
+
+    code = "import sys; sys.modules['playwright'] = None; import modal_app.deploy"
+    subprocess.run([sys.executable, "-c", code], check=True, cwd=Path(__file__).resolve().parents[2])
+
+
+def test_batched_groups_a_burst_streams_a_trickle_and_raises_what_the_source_raised():
+    import time
+
+    from modal_app.pipeline import batched
+
+    assert list(batched(iter(range(5)), 0.2)) == [[0, 1, 2, 3, 4]]
+
+    def trickle():
+        yield 1
+        time.sleep(0.15)
+        yield 2
+        raise TimeoutError("late")
+
+    seen = []
+    with pytest.raises(TimeoutError):
+        for batch in batched(trickle(), 0.05):
+            seen.append(batch)
+    assert seen == [[1], [2]]

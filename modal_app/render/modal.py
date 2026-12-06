@@ -12,8 +12,8 @@ from pathlib import Path
 import modal
 
 from modal_app.app import app, capture_image
-from modal_app.capture.assets import BUNDLE_NAME
-from modal_app.render.driver import OUTPUT_FILES
+from modal_app.capture import BUNDLE_NAME
+from modal_app.render import OUTPUT_FILES
 from modal_app.schema import Op, RewriteOutput
 
 RENDER_TIMEOUT_S = 60

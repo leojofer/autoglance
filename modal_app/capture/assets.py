@@ -15,10 +15,10 @@ import tarfile
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from modal_app.capture import BUNDLE_NAME
 from playwright.async_api import Error as PlaywrightError
 from playwright.async_api import Response, Route
 
-BUNDLE_NAME = "assets.tar"
 KEPT_TYPES = frozenset({"image", "font", "stylesheet"})  # never "media": videos are big and never shown
 MAX_TOTAL_BYTES = 40_000_000
 MAX_FILE_BYTES = 8_000_000
