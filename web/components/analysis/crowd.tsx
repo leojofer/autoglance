@@ -198,7 +198,8 @@ const GHOSTS = [
   { left: 40, top: 700, opacity: 0.18 },
   { left: 1144, top: 700, opacity: 0.18 },
 ];
-const ONE = { left: 380, top: 237, width: 680 };
+/** 07's merged scene: artboard 05 at this box, in artboard px. */
+export const ONE = { left: 380, top: 237, width: 680 };
 
 /** Paper's 07: the grid fades and collapses into one monitor with the crowd's merged heat map. */
 export function Consolidate({

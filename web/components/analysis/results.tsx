@@ -1,105 +1,268 @@
+"use client";
+
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { money, percent, points, relativeChange } from "@/lib/analysis/format";
-import type { Results as ResultsEvent } from "@/lib/schema.gen";
-import { Monitor, Screenshot } from "./monitor";
+import type { PageImproved, Results as ResultsEvent } from "@/lib/schema.gen";
+import { BeforeAfter, FullPage, reducedMotion } from "./before-after";
+import { ONE } from "./crowd";
+import { Monitor } from "./monitor";
+import { ARTBOARD } from "./stage";
+import { ASIDE_MONITOR } from "./visitor-scene";
 
 const BAR_MAX = 160;
+const COUNT_MS = 1400;
+/** The placeholder bars' lengths before the numbers arrive, as a share of BAR_MAX. */
+const PLACEHOLDER_BARS = [0.8, 0.55];
+
+/** 07's merged monitor, in artboard px: 05's aside monitor inside the merged scene. */
+const K = ONE.width / ARTBOARD.w;
+const FROM_07 = { left: ONE.left + ASIDE_MONITOR.left * K, top: ONE.top + ASIDE_MONITOR.top * K, width: ASIDE_MONITOR.width * K };
 
 /**
- * Paper's 09 without the Week 1–8 chart (see ARCHITECTURE.md): the improved
- * page in a monitor, conversion rate big, then revenue per visitor (hidden
- * when there's no price) and bounce rate with before/after bars.
+ * The transform that puts `monitor` where 07 drew its merged monitor, in a
+ * 1440×900 artboard scaled to fit `scene` (as Stage does).
  */
-export function Results({ results, fold }: { results: ResultsEvent; fold: string }) {
-  const { before, after, delta } = results;
-  const revenue =
-    before.revenue_per_visitor !== null && after.revenue_per_visitor !== null && delta.revenue_per_visitor !== null
-      ? { before: before.revenue_per_visitor, after: after.revenue_per_visitor, delta: delta.revenue_per_visitor }
-      : null;
+function from07(scene: DOMRect, monitor: DOMRect): string {
+  const scale = Math.min(scene.width / ARTBOARD.w, scene.height / ARTBOARD.h);
+  const x = scene.left + scene.width / 2 + (FROM_07.left - ARTBOARD.w / 2) * scale;
+  const y = scene.top + scene.height / 2 + (FROM_07.top - ARTBOARD.h / 2) * scale;
+  return `translate(${x - monitor.left}px, ${y - monitor.top}px) scale(${(FROM_07.width * scale) / monitor.width})`;
+}
+
+/**
+ * The final screen (Paper's 08 and 09 in one, without 09's Week 1–8 chart,
+ * see ARCHITECTURE.md): the before/after slider in a monitor, grown out of
+ * 07's merged monitor, beside conversion rate big, then revenue per visitor
+ * (hidden when there's no price) and bounce rate with before/after bars.
+ * Until `results` arrives the metrics hold their place with a placeholder.
+ */
+export function Results({
+  before,
+  improved,
+  results,
+  hasPrice,
+}: {
+  before: string;
+  improved: PageImproved;
+  results: ResultsEvent | null;
+  /** Whether the page shows a price, so the revenue slot is kept before `results` says. */
+  hasPrice: boolean;
+}) {
+  const scene = useRef<HTMLElement>(null);
+  const monitor = useRef<HTMLDivElement>(null);
+  const [full, setFull] = useState(false);
+
+  useLayoutEffect(() => {
+    // Measured before the first paint, then the monitor flies in from 07's.
+    const element = monitor.current!;
+    element.style.setProperty("--from", from07(scene.current!.getBoundingClientRect(), element.getBoundingClientRect()));
+    element.classList.add("motion-safe:animate-from-merged");
+  }, []);
 
   return (
-    <main className="flex min-h-dvh w-full items-center justify-center bg-background px-sm py-md tablet:px-[80px]">
-      <div className="flex w-full max-w-[1280px] flex-col items-center gap-md lg:flex-row lg:justify-between lg:gap-gutter">
-        <Monitor className="w-full max-w-[664px] shrink-0 motion-safe:animate-settle-in">
-          <Screenshot src={fold} />
-        </Monitor>
-        <div className="flex w-full max-w-[544px] min-w-0 flex-col gap-[40px] motion-safe:animate-stats-in lg:basis-0 lg:grow">
-          <div className="flex flex-col gap-[6px]">
-            <Label>Conversion rate</Label>
-            <div className="flex flex-wrap items-center gap-sm">
-              <span className="font-display text-[56px] leading-[60px] font-ultrabold tracking-hero text-foreground tablet:text-display tablet:leading-[84px]">
-                {percent(after.conversion_rate)}
-              </span>
-              <span className="flex h-[36px] items-center rounded-[18px] bg-on-background px-[14px] font-display text-[16px] leading-[20px] font-ultrabold text-on-primary">
-                {relativeChange(before.conversion_rate, delta.conversion_rate)}
-              </span>
+    <main ref={scene} className="h-dvh w-full overflow-y-auto bg-background">
+      <div className="flex min-h-full w-full items-center justify-center px-sm py-md tablet:px-[80px]">
+        <div className="flex w-full max-w-[1280px] flex-col items-center gap-md lg:flex-row lg:justify-between lg:gap-gutter">
+          <div className="flex w-full max-w-[664px] shrink-0 flex-col items-center gap-sm">
+            <div ref={monitor} className="w-full origin-top-left">
+              <Monitor className="w-full">
+                <BeforeAfter before={before} after={improved.fold} />
+              </Monitor>
             </div>
-            <Label>
-              {delta.conversion_rate > 0 ? "up from" : delta.conversion_rate < 0 ? "down from" : "same as"}{" "}
-              {percent(before.conversion_rate)} before autoglance
-            </Label>
+            <div className="flex flex-col items-center gap-xs motion-safe:animate-panel-in">
+              <button
+                type="button"
+                onClick={() => setFull(true)}
+                className="flex h-[40px] items-center rounded-[20px] bg-background px-sm font-body text-sm leading-sm text-foreground shadow-[0_0_0_1px_rgb(17_17_17/0.12),0_8px_24px_rgb(17_17_17/0.12)]"
+              >
+                Open full page
+              </button>
+              {improved.ops.length === 0 && (
+                <p className="text-center font-body text-sm leading-sm text-subtle">
+                  No changes proposed: this page already does what the crowd needed.
+                </p>
+              )}
+            </div>
           </div>
-          <div className="flex flex-col gap-[40px] tablet:flex-row">
-            {revenue && (
-              <Secondary
-                label="Revenue per visitor"
-                value={money(revenue.after)}
-                change={relativeChange(revenue.before, revenue.delta)}
-                beforeText={`${money(revenue.before)} before`}
-                before={revenue.before}
-                after={revenue.after}
-              />
-            )}
-            <Secondary
-              label="Bounce rate"
-              value={percent(after.bounce_rate, 0)}
-              change={points(delta.bounce_rate)}
-              beforeText={`${percent(before.bounce_rate, 0)} before`}
-              before={before.bounce_rate}
-              after={after.bounce_rate}
-            />
-          </div>
+          <Metrics results={results} hasPrice={hasPrice} />
         </div>
       </div>
+      {full && <FullPage src={improved.full} onClose={() => setFull(false)} />}
     </main>
   );
 }
 
-function Label({ children }: { children: React.ReactNode }) {
-  return <div className="font-body text-[15px] leading-[18px] text-subtle">{children}</div>;
-}
+function Metrics({ results, hasPrice }: { results: ResultsEvent | null; hasPrice: boolean }) {
+  const revenue = results ? revenueOf(results) : hasPrice ? null : undefined;
 
-function Secondary(props: {
-  label: string;
-  value: string;
-  change: string;
-  beforeText: string;
-  before: number;
-  after: number;
-}) {
-  const scale = BAR_MAX / Math.max(props.before, props.after, Number.EPSILON);
   return (
-    <div className="flex basis-0 flex-col gap-[14px] tablet:grow">
-      <Label>{props.label}</Label>
-      <div className="flex items-baseline gap-[10px]">
-        <span className="font-display text-xl leading-xl font-ultrabold tracking-[-0.03em] text-foreground">
-          {props.value}
-        </span>
-        <span className="font-display text-[15px] leading-[18px] font-ultrabold text-on-background">
-          {props.change}
-        </span>
+    <div
+      aria-busy={!results}
+      className="flex w-full max-w-[544px] min-w-0 flex-col gap-[40px] motion-safe:animate-stats-in lg:basis-0 lg:grow"
+    >
+      <div className="flex flex-col gap-[6px]">
+        <Label>Conversion rate</Label>
+        <div className="flex flex-wrap items-center gap-sm">
+          <span className="font-display text-[56px] leading-[60px] font-ultrabold tracking-hero text-foreground tablet:text-display tablet:leading-[84px]">
+            {results ? <CountUp value={results.after.conversion_rate} format={percent} /> : <Pending />}
+          </span>
+          {results && (
+            <span className="flex h-[36px] items-center rounded-[18px] bg-on-background px-[14px] font-display text-[16px] leading-[20px] font-ultrabold text-on-primary motion-safe:animate-fade-in">
+              {relativeChange(results.before.conversion_rate, results.delta.conversion_rate)}
+            </span>
+          )}
+        </div>
+        {results ? (
+          <Label>
+            {results.delta.conversion_rate > 0 ? "up from" : results.delta.conversion_rate < 0 ? "down from" : "same as"}{" "}
+            {percent(results.before.conversion_rate)} before autoglance
+          </Label>
+        ) : (
+          <div role="status" className="font-body text-[15px] leading-[18px] text-subtle motion-safe:animate-breathe">
+            Testing the new version on the same visitors…
+          </div>
+        )}
       </div>
-      <div className="flex flex-col gap-[6px]" aria-hidden>
-        <Bar width={props.before * scale} color="bg-[#D6D1D1]" text={props.beforeText} textColor="text-subtle" />
-        <Bar width={props.after * scale} color="bg-on-background" text="after" textColor="text-foreground" />
+      <div className="flex flex-col gap-[40px] tablet:flex-row">
+        {revenue !== undefined && (
+          <Secondary
+            label="Revenue per visitor"
+            data={
+              revenue && {
+                value: revenue.after,
+                format: money,
+                change: relativeChange(revenue.before, revenue.delta),
+                beforeText: `${money(revenue.before)} before`,
+                before: revenue.before,
+              }
+            }
+          />
+        )}
+        <Secondary
+          label="Bounce rate"
+          data={
+            results && {
+              value: results.after.bounce_rate,
+              format: (rate) => percent(rate, 0),
+              change: points(results.delta.bounce_rate),
+              beforeText: `${percent(results.before.bounce_rate, 0)} before`,
+              before: results.before.bounce_rate,
+            }
+          }
+        />
       </div>
     </div>
   );
 }
 
-function Bar({ width, color, text, textColor }: { width: number; color: string; text: string; textColor: string }) {
+/** Revenue per visitor before and after, or undefined when the page has no price. */
+function revenueOf({ before, after, delta }: ResultsEvent) {
+  return before.revenue_per_visitor !== null && after.revenue_per_visitor !== null && delta.revenue_per_visitor !== null
+    ? { before: before.revenue_per_visitor, after: after.revenue_per_visitor, delta: delta.revenue_per_visitor }
+    : undefined;
+}
+
+function Label({ children }: { children: ReactNode }) {
+  return <div className="font-body text-[15px] leading-[18px] text-subtle">{children}</div>;
+}
+
+/** A metric's slot before its number arrives: same line box, quiet. */
+function Pending() {
+  return (
+    <span aria-label="Not measured yet" className="text-muted motion-safe:animate-breathe">
+      —
+    </span>
+  );
+}
+
+/** Counts from 0 up to `value` once, easing out; shows `value` at once under reduced motion. */
+function CountUp({ value, format }: { value: number; format: (value: number) => string }) {
+  const [shown, setShown] = useState(() => (reducedMotion() ? value : 0));
+
+  useEffect(() => {
+    if (reducedMotion()) return;
+    const start = performance.now();
+    let id = 0;
+    const tick = (now: number) => {
+      const t = Math.min(1, (now - start) / COUNT_MS);
+      setShown(value * (1 - (1 - t) ** 3));
+      if (t < 1) id = requestAnimationFrame(tick);
+    };
+    id = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(id);
+  }, [value]);
+
+  return (
+    <>
+      <span aria-hidden className="tabular-nums">
+        {format(shown)}
+      </span>
+      <span className="sr-only">{format(value)}</span>
+    </>
+  );
+}
+
+function Secondary({
+  label,
+  data,
+}: {
+  label: string;
+  data: {
+    value: number;
+    format: (value: number) => string;
+    change: string;
+    beforeText: string;
+    before: number;
+  } | null;
+}) {
+  const scale = data ? BAR_MAX / Math.max(data.before, data.value, Number.EPSILON) : BAR_MAX;
+  return (
+    <div className="flex basis-0 flex-col gap-[14px] tablet:grow">
+      <Label>{label}</Label>
+      <div className="flex items-baseline gap-[10px]">
+        <span className="font-display text-xl leading-xl font-ultrabold tracking-[-0.03em] text-foreground">
+          {data ? <CountUp value={data.value} format={data.format} /> : <Pending />}
+        </span>
+        {data && (
+          <span className="font-display text-[15px] leading-[18px] font-ultrabold text-on-background motion-safe:animate-fade-in">
+            {data.change}
+          </span>
+        )}
+      </div>
+      {data ? (
+        <div key="bars" className="flex flex-col gap-[6px]" aria-hidden>
+          <Bar width={data.before * scale} color="bg-[#D6D1D1]" text={data.beforeText} textColor="text-subtle" />
+          <Bar width={data.value * scale} color="bg-on-background" text="after" textColor="text-foreground" />
+        </div>
+      ) : (
+        <div key="placeholder" className="flex flex-col gap-[6px] motion-safe:animate-breathe" aria-hidden>
+          <Bar width={PLACEHOLDER_BARS[0] * BAR_MAX} color="bg-surface" text="before" textColor="text-muted" still />
+          <Bar width={PLACEHOLDER_BARS[1] * BAR_MAX} color="bg-surface" text="after" textColor="text-muted" still />
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Bar({
+  width,
+  color,
+  text,
+  textColor,
+  still = false,
+}: {
+  width: number;
+  color: string;
+  text: string;
+  textColor: string;
+  still?: boolean;
+}) {
   return (
     <div className="flex items-center gap-[10px]">
-      <div className={`h-[10px] shrink-0 rounded-r-[4px] motion-safe:animate-bar-in ${color}`} style={{ width }} />
+      <div
+        className={`h-[10px] shrink-0 rounded-r-[4px] ${still ? "" : "motion-safe:animate-bar-in"} ${color}`}
+        style={{ width }}
+      />
       <span className={`shrink-0 font-body text-[12px] leading-[16px] whitespace-pre ${textColor}`}>{text}</span>
     </div>
   );

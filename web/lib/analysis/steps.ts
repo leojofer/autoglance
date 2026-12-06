@@ -13,7 +13,7 @@ export interface Step {
 }
 
 /**
- * The nine steps of the analysis sequence, in order. A step becomes reachable
+ * The eight steps of the analysis sequence, in order. A step becomes reachable
  * when its trigger event arrives. Steps that share a trigger play one after
  * the other, each after the previous one's dwell.
  */
@@ -25,8 +25,8 @@ export const STEPS = [
   { id: "visitor", artboard: "05 — Visitor with cursor", trigger: "crowd.hero", minDwellMs: 6500 },
   { id: "crowd", artboard: "06 — 100 visitors", trigger: "crowd.visit", minDwellMs: 3000 },
   { id: "consolidate", artboard: "07 — Consolidate", trigger: "crowd.merged", minDwellMs: 3500 },
-  { id: "optimized", artboard: "08 — Optimized", trigger: "page.improved", minDwellMs: 6000 },
-  { id: "results", artboard: "09 — Results", trigger: "results", minDwellMs: 0 },
+  // Paper's 08 (before/after) and 09 (results) as one screen; its metrics fill in when `results` arrives.
+  { id: "results", artboard: "08 — Results", trigger: "page.improved", minDwellMs: 0 },
 ] as const satisfies readonly Step[];
 
 export type StepId = (typeof STEPS)[number]["id"];

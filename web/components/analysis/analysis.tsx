@@ -7,7 +7,6 @@ import type { AnalysisState } from "@/lib/analysis/reducer";
 import { STEPS, type StepId } from "@/lib/analysis/steps";
 import { Consolidate, CrowdGrid } from "./crowd";
 import { ErrorState } from "./error-state";
-import { Optimized } from "./optimized";
 import { Results } from "./results";
 import { SimulatedTag } from "./simulated-tag";
 import { Stage } from "./stage";
@@ -28,7 +27,6 @@ const SCENE: Record<StepId, string> = {
   visitor: "page",
   crowd: "crowd",
   consolidate: "consolidate",
-  optimized: "optimized",
   results: "results",
 };
 const LEAVE_MS = 600;
@@ -41,7 +39,7 @@ export default function Analysis({ id }: { id: string }) {
   if (state.error) return <ErrorState code={state.error.code} />;
   if (lost) return <ErrorState code="internal" />;
   if (step === null || !state.layout) return <Wordmark className="animate-breathe" />;
-  const waiting = STEPS.findIndex((s) => s.id === step) === state.reached && !state.results;
+  const waiting = STEPS.findIndex((s) => s.id === step) === state.reached && step !== "results";
 
   return (
     <>
@@ -108,10 +106,8 @@ function isSimulated(step: StepId, state: AnalysisState): boolean {
       return state.visits.some((visit) => visit.simulated);
     case "consolidate":
       return Boolean(state.merged?.simulated);
-    case "optimized":
-      return Boolean(state.improved?.simulated);
     case "results":
-      return Boolean(state.results?.simulated);
+      return Boolean(state.improved?.simulated || state.results?.simulated);
   }
 }
 
@@ -166,9 +162,14 @@ function Scene({
       return <CrowdGrid thumb={captured!.thumb} visits={visits} hero={hero} />;
     case "consolidate":
       return <Consolidate thumb={captured!.thumb} fold={captured!.fold} visits={visits} merged={merged!} hero={hero} />;
-    case "optimized":
-      return <Optimized before={captured!.fold} improved={improved!} />;
     case "results":
-      return <Results results={results!} fold={improved?.fold ?? captured!.fold} />;
+      return (
+        <Results
+          before={captured!.fold}
+          improved={improved!}
+          results={results}
+          hasPrice={layout!.blocks.some((block) => block.role === "price")}
+        />
+      );
   }
 }

@@ -24,12 +24,15 @@ function play(reachedAt: [number, number][], until: number): [string, number][] 
 
 describe("triggers", () => {
   test("each built event unlocks its step; planned ones exist in the machine", () => {
-    expect(STEPS).toHaveLength(9);
+    expect(STEPS).toHaveLength(8);
     expect(lastStepFor("page.found")).toBe(-1);
     expect(lastStepFor("page.layout")).toBe(SKELETON);
     expect(lastStepFor("page.captured")).toBe(SALES);
     expect(lastStepFor("attention.map")).toBe(indexOf("heat-map"));
-    expect(lastStepFor("results")).toBe(STEPS.length - 1);
+    expect(lastStepFor("page.improved")).toBe(STEPS.length - 1);
+    expect(STEPS.at(-1)!.id).toBe("results");
+    // The metrics fill in on the final screen; their arrival unlocks no step of its own.
+    expect(lastStepFor("results")).toBe(-1);
   });
 });
 
@@ -70,6 +73,14 @@ describe("advance", () => {
     expect(first.playhead.step).toBe(monitor);
     expect(first.wakeAt).toBe(5000 + STEPS[monitor].minDwellMs);
     expect(advance(first.playhead, heat, first.wakeAt!).playhead.step).toBe(heat);
+  });
+});
+
+describe("artboards", () => {
+  test("are numbered 01, 02, … in step order", () => {
+    expect(STEPS.map((step) => step.artboard.slice(0, 2))).toEqual(
+      STEPS.map((_, i) => String(i + 1).padStart(2, "0")),
+    );
   });
 });
 

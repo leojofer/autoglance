@@ -2,7 +2,7 @@
 
 import { useEffect, useReducer, useState } from "react";
 import { INITIAL, isTerminal, parseEnvelope, reduce, type AnalysisState } from "@/lib/analysis/reducer";
-import { advance, START, visibleStep, type Playhead, type StepId } from "@/lib/analysis/steps";
+import { advance, START, STEPS, visibleStep, type Playhead, type StepId } from "@/lib/analysis/steps";
 
 /**
  * Folds the job's event stream into AnalysisState. The browser's EventSource
@@ -58,7 +58,8 @@ const key = (id: string) => `autoglance:playhead:${id}`;
 function restore(id: string): Playhead {
   try {
     const step = parseInt(sessionStorage.getItem(key(id)) ?? "", 10);
-    return step >= 0 ? { step, since: 0 } : START;
+    // Clamped: a playhead saved before the machine lost a step can't point past its end.
+    return step >= 0 ? { step: Math.min(step, STEPS.length - 1), since: 0 } : START;
   } catch {
     return START;
   }

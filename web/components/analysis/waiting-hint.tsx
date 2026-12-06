@@ -8,7 +8,6 @@ const NEXT: Partial<Record<StepId, string>> = {
   visitor: "Sending in 100 visitors…",
   crowd: "Watching them browse…",
   consolidate: "Rewriting the page…",
-  optimized: "Testing the new version on the same visitors…",
 };
 
 /** Shown only when the playhead has caught up with the data, so the screen never sits still. */

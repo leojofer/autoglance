@@ -12,6 +12,8 @@ const CENTRED_LEFT = (1440 - MONITOR.w) / 2;
 const ASIDE_LEFT = 72;
 const TOP = (900 - MONITOR.h) / 2;
 const VISITOR = { left: 1120, top: 300, tip: 6 };
+/** The monitor's box in "aside" mode (05, and inside 07's merged scene), in artboard px. */
+export const ASIDE_MONITOR = { left: ASIDE_LEFT, top: TOP, width: MONITOR.w };
 
 export interface SceneVisitor {
   avatar: string;
