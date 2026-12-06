@@ -8,6 +8,7 @@ schema the output must satisfy. Page text only ever appears inside the
 from __future__ import annotations
 
 import base64
+from concurrent.futures import ThreadPoolExecutor
 import json
 import os
 import random
@@ -255,9 +256,12 @@ class OpenAICompatCrowdLLM:
         return decision.to_step(len(history))
 
 
+BIO_CHUNK = 20
+
+
 class ClaudeCrowdLLM:
-    """The crowd on Claude (modal_app/claude.py): visitor steps on the small,
-    fast model at low effort, audience and bios on the main one."""
+    """The crowd on Claude (modal_app/claude.py): visitor steps and bios on the
+    small, fast model at low effort, the audience on the main one."""
 
     simulated = False
 
@@ -270,11 +274,18 @@ class ClaudeCrowdLLM:
                                  role="audience", max_tokens=8000, effort="medium", timeout_s=180)
 
     def write_bios(self, personas: list[Persona]) -> list[tuple[str, str]]:
-        system, messages = from_openai(bios_prompt(personas)[0])
-        out = self.claude.parse(Bios, model=self.claude.model, system=system, messages=messages,
-                                role="bios", max_tokens=16000, effort="low", timeout_s=300)
-        bios = {b.id: b for b in out.bios}
+        """On the small model, in chunks written in parallel: one 100-persona
+        call on the main model took ~47 s and cost as much as every visitor step."""
+        chunks = [personas[i : i + BIO_CHUNK] for i in range(0, len(personas), BIO_CHUNK)]
+        with ThreadPoolExecutor(len(chunks) or 1) as pool:
+            parts = list(pool.map(self._bios, chunks))
+        bios = {b.id: b for part in parts for b in part}
         return [(bios[p.id].name, bios[p.id].bio) if p.id in bios else ("", "") for p in personas]
+
+    def _bios(self, personas: list[Persona]) -> list[Bio]:
+        system, messages = from_openai(bios_prompt(personas)[0])
+        return self.claude.parse(Bios, model=self.claude.step_model, system=system, messages=messages,
+                                 role="bios", max_tokens=4000, effort="low", timeout_s=120).bios
 
     def step(self, persona, viewport_image, scanpath, tree_slice, history) -> VisitStep:
         system, messages = from_openai(step_prompt(persona, viewport_image, scanpath, tree_slice, history)[0])

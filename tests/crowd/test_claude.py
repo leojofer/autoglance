@@ -135,3 +135,16 @@ def test_the_recursive_insert_block_is_unrolled_to_a_fixed_depth():
     assert "children" not in schema["$defs"]["InsertBlock_2"]["properties"]
     flat = unroll(transform_schema(RewriteOutput))
     assert "children" not in flat["$defs"][f"InsertBlock_{NESTING - 1}"]["properties"]
+
+
+def test_bios_are_written_on_the_small_model_in_parallel_chunks():
+    personas = sample_crowd(FakeCrowdLLM().infer_audience(tree()), 45)
+    answers = [reply({"bios": [{"id": p.id, "name": "Ann", "bio": f"Bio of {p.id}."} for p in personas[i : i + 20]]})
+               for i in range(0, 45, 20)]
+    claude, seen = claude_with(*answers)
+    bios = ClaudeCrowdLLM(claude).write_bios(personas)
+    assert len(seen) == 3
+    assert {r["model"] for r in seen} == {claude.step_model}
+    # Each persona vector carries one age_band: count them per request.
+    assert sorted(json.dumps(r["messages"]).count("age_band") for r in seen) == [5, 20, 20]
+    assert bios[0] == ("Ann", f"Bio of {personas[0].id}.") and bios[-1] == ("Ann", f"Bio of {personas[-1].id}.")
