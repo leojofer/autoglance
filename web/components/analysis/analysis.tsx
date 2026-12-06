@@ -98,7 +98,7 @@ function Scene({
     case "consolidate":
       return <Consolidate thumb={captured!.thumb} fold={captured!.fold} visits={visits} merged={merged!} hero={hero} />;
     case "optimized":
-      return <Optimized improved={improved!} />;
+      return <Optimized before={captured!.fold} improved={improved!} />;
     case "results":
       return <Results results={results!} fold={improved?.fold ?? captured!.fold} />;
   }
