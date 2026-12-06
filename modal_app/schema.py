@@ -205,7 +205,8 @@ class Envelope(Model):
 # Stage 6 proposes these, stage 7 renders them. Self-contained: nothing above
 # refers to this section. PageImproved is not in JobEvent yet.
 
-OpId = Annotated[str, Field(pattern=r"^o\d+$")]
+OpId = Annotated[str, Field(pattern=r"^o[1-9]\d{0,2}$")]
+"""o1 … o999. The number also fixes the ids of the nodes the op creates."""
 
 FrictionId = Annotated[str, Field(min_length=1, max_length=32)]
 

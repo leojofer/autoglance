@@ -33,13 +33,18 @@ ROLE_TAG = {
 """The tag of a new block that borrows no existing node's look."""
 
 
+ID_STRIDE = 1000
+"""Each op numbers its new nodes in its own block of ids."""
+
+
 def new_ids(tree: PageTree, ops: Sequence[Op]) -> dict[str, list[str]]:
     """The ids of the nodes each clone or insert creates, in preorder.
 
-    Numbered after the tree's highest id in op order, so the improved tree and
-    the improved snapshot agree."""
+    Op o5 numbers from 5 * ID_STRIDE above the tree's ids, so a node keeps its
+    id whichever other ops are kept, and the improved tree and the improved
+    snapshot agree."""
     idx = TreeIndex(tree)
-    next_id = idx.max_id() + 1
+    base = (idx.max_id() // ID_STRIDE + 1) * ID_STRIDE
     out: dict[str, list[str]] = {}
     for op in ops:
         if isinstance(op, Clone):
@@ -48,8 +53,10 @@ def new_ids(tree: PageTree, ops: Sequence[Op]) -> dict[str, list[str]]:
             count = _block_count(op.block)
         else:
             continue
-        out[op.op_id] = [f"n{i}" for i in range(next_id, next_id + count)]
-        next_id += count
+        if count >= ID_STRIDE:
+            raise ValueError(f"{op.op_id} creates {count} nodes; at most {ID_STRIDE - 1} fit")
+        start = base + int(op.op_id[1:]) * ID_STRIDE
+        out[op.op_id] = [f"n{i}" for i in range(start, start + count)]
     return out
 
 

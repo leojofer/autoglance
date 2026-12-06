@@ -134,14 +134,14 @@ def test_apply_to_tree(tree):
     by_section = {s.id: s for s in improved.sections}
 
     hero_text = by_section["n32"].children[0].children[0]
-    assert [n.id for n in hero_text.children] == ["n36", "n39", "n295", "n37"]
+    assert [n.id for n in hero_text.children] == ["n36", "n39", "n5000", "n37"]
     assert hero_text.children[0].text == "Organize your digital life and unlock your creative potential"
     assert hero_text.children[1].style.typography == "t11"
     assert hero_text.children[2].tag == "p" and hero_text.children[2].role == "paragraph"
 
     social = [n.id for n in by_section["n175"].children]
-    assert social[social.index("n180") + 1] == "n296"
-    clone = by_section["n175"].children[social.index("n296")]
+    assert social[social.index("n180") + 1] == "n6000"
+    clone = by_section["n175"].children[social.index("n6000")]
     assert clone.text == "Get the free Quickstart Guide"
     assert clone.style.typography == "t5", "a clone copies the original, not the restyled node"
 
