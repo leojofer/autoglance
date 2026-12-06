@@ -10,8 +10,10 @@ from modal_app.rewrite.validate import validate
 from modal_app.schema import Box, Clone, Move, ReplaceText, RewriteOutput
 from tests.rewrite.test_prompt import FRICTION, tree
 
-GOOD = ReplaceText(op_id="o1", id="n36", text="Organize your digital life", rationale="Shorter")
-BAD = ReplaceText(op_id="o2", id="n99999", text="x", rationale="Unknown node")
+GOOD = ReplaceText(op_id="o1", id="n36", text="Organize your digital life", rationale="Shorter",
+                   source_id="nng-how-users-read")
+BAD = ReplaceText(op_id="o2", id="n99999", text="x", rationale="Unknown node", source_id="nng-how-users-read")
+UNCITED = ReplaceText(op_id="o3", id="n36", text="Organize your life", rationale="Shorter")
 
 
 class Scripted:
@@ -39,6 +41,12 @@ def test_rejections_are_fed_back_once_and_the_second_answers_rejects_are_dropped
     assert "<rejections>" in llm.prompts[1].user and "n99999" in llm.prompts[1].user
 
 
+def test_an_uncited_change_is_sent_back_and_dropped_if_still_uncited():
+    llm = Scripted([UNCITED], [UNCITED])
+    assert rewrite(tree(), FRICTION, llm) == []
+    assert "missing_source" in llm.prompts[1].user
+
+
 def test_the_openai_client_asks_for_schema_constrained_json():
     seen = {}
 
@@ -57,7 +65,7 @@ def test_the_openai_client_asks_for_schema_constrained_json():
 
 def test_the_stand_in_proposes_a_small_valid_set_tied_to_friction():
     ops = FakeRewriteLLM().propose(build_prompt(tree(), FRICTION)).ops
-    assert validate(ops, tree())[1] == []
+    assert validate(ops, tree(), require_source=True)[1] == []
     by_type = {type(op): op for op in ops}
     assert by_type[ReplaceText].id == "n36" and len(by_type[ReplaceText].text) < 60
     assert by_type[Clone].id == "n39" and by_type[Clone].after_id == "n209"
@@ -79,7 +87,7 @@ def test_the_stand_in_moves_a_cta_that_sits_below_the_fold():
     ops = FakeRewriteLLM().propose(build_prompt(t, FRICTION)).ops
     move = next(op for op in ops if isinstance(op, Move))
     assert (move.id, move.after_id) == ("n39", "n36")
-    assert validate(ops, t)[1] == []
+    assert validate(ops, t, require_source=True)[1] == []
 
 
 def test_a_repeated_primary_cta_is_primary_in_the_improved_tree():
@@ -99,5 +107,5 @@ def test_the_stand_in_always_proposes_at_least_two_valid_ops(name):
     t = _fixture_trees()[name]
     ops = FakeRewriteLLM().propose(build_prompt(t, [])).ops
     assert len(ops) >= 2
-    assert validate(ops, t)[1] == []
+    assert validate(ops, t, require_source=True)[1] == []
     assert len({op.op_id for op in ops}) == len(ops)

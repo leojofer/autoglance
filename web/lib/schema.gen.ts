@@ -249,6 +249,7 @@ export interface PageImproved {
   fold: string;
   full: string;
   preview: string;
+  sources: Source[];
   simulated: boolean;
 }
 /**
@@ -259,6 +260,7 @@ export interface ReplaceText {
   op_id: string;
   rationale: string;
   friction_id: string | null;
+  source_id: string | null;
   op: "replace_text";
   id: string;
   text: string;
@@ -271,6 +273,7 @@ export interface Restyle {
   op_id: string;
   rationale: string;
   friction_id: string | null;
+  source_id: string | null;
   op: "restyle";
   id: string;
   token_refs: StyleRefs;
@@ -295,6 +298,7 @@ export interface Move {
   op_id: string;
   rationale: string;
   friction_id: string | null;
+  source_id: string | null;
   op: "move";
   id: string;
   after_id: string;
@@ -307,6 +311,7 @@ export interface Clone {
   op_id: string;
   rationale: string;
   friction_id: string | null;
+  source_id: string | null;
   op: "clone";
   id: string;
   after_id: string;
@@ -328,6 +333,7 @@ export interface Insert {
   op_id: string;
   rationale: string;
   friction_id: string | null;
+  source_id: string | null;
   op: "insert";
   after_id: string;
   block: InsertBlock;
@@ -356,8 +362,25 @@ export interface Remove {
   op_id: string;
   rationale: string;
   friction_id: string | null;
+  source_id: string | null;
   op: "remove";
   id: string;
+}
+/**
+ * A published study or article a change cites. Only ever copied from the
+ * curated catalogue, never written by a model, so it can't be made up.
+ *
+ * This interface was referenced by `Schema`'s JSON-Schema
+ * via the `definition` "Source".
+ */
+export interface Source {
+  id: string;
+  title: string;
+  authors: string;
+  publisher: string;
+  year: number;
+  url: string;
+  finding: string;
 }
 /**
  * Numbers for exactly one op set; see ARCHITECTURE.md, State ownership.
@@ -683,6 +706,9 @@ export interface Rejection {
     | "text_too_long"
     | "not_text_leaf"
     | "unknown_role"
-    | "unknown_href";
+    | "unknown_href"
+    | "missing_source"
+    | "unknown_source"
+    | "unfit_source";
   detail: string;
 }

@@ -52,6 +52,19 @@ describe("changes of the demo job", () => {
     expect(changes.map((c) => c.rationale)).toEqual(improved.ops.map((op) => op.rationale));
   });
 
+  test("each change carries the study its op cites", () => {
+    const cited = changesOf(improved.ops, demoTree, improved.sources);
+    expect(cited.map((c) => c.source?.id ?? null)).toEqual(improved.ops.map((op) => op.source_id));
+    for (const change of cited) {
+      expect(change.source?.url).toStartWith("https://");
+      expect(change.source?.finding.length).toBeGreaterThan(0);
+    }
+  });
+
+  test("without the job's sources a change shows no citation", () => {
+    expect(changes.map((c) => c.source)).toEqual(improved.ops.map(() => null));
+  });
+
   test("a rewrite shows the old text from the tree against the new", () => {
     const rewrite = changes[0];
     expect(rewrite.verb).toBe("Rewrite");
@@ -83,16 +96,18 @@ describe("every op kind", () => {
       op_id: "o1",
       rationale: "r",
       friction_id: null,
+      source_id: null,
       op: "restyle",
       id: "n39",
       token_refs: { ...NO_STYLE, color: "c2", background: "c0" },
     },
-    { op_id: "o2", rationale: "r", friction_id: null, op: "move", id: "n39", after_id: "n209" },
-    { op_id: "o3", rationale: "r", friction_id: null, op: "remove", id: "n36" },
+    { op_id: "o2", rationale: "r", friction_id: null, source_id: null, op: "move", id: "n39", after_id: "n209" },
+    { op_id: "o3", rationale: "r", friction_id: null, source_id: null, op: "remove", id: "n36" },
     {
       op_id: "o4",
       rationale: "r",
       friction_id: null,
+      source_id: null,
       op: "insert",
       after_id: "n36",
       block: block("list", null, [block("list_item", "No credit card"), block("list_item", "Cancel anytime")]),
@@ -128,9 +143,18 @@ describe("every op kind", () => {
     ]);
   });
 
+  test("a source id the job's sources don't list cites nothing", () => {
+    const [change] = changesOf(
+      [{ op_id: "o1", rationale: "r", friction_id: null, source_id: "made-up", op: "remove", id: "n36" }],
+      demoTree,
+      improved.sources,
+    );
+    expect(change.source).toBeNull();
+  });
+
   test("without the tree a change still says what it adds", () => {
     const [rewrite] = changesOf(
-      [{ op_id: "o1", rationale: "r", friction_id: null, op: "replace_text", id: "n36", text: "New" }],
+      [{ op_id: "o1", rationale: "r", friction_id: null, source_id: null, op: "replace_text", id: "n36", text: "New" }],
       null,
     );
     expect(rewrite.lines).toEqual([{ sign: "+", label: "n36", runs: [{ text: "New", marked: false }] }]);

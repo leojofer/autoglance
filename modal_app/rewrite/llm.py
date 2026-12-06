@@ -29,11 +29,12 @@ class RewriteLLM(Protocol):
 
 def rewrite(tree: PageTree, friction: Sequence[Friction], llm: RewriteLLM) -> list[Op]:
     """Propose ops, then re-prompt once with whatever the validator rejected.
-    Returns only valid ops; the second attempt's rejects are dropped."""
+    Returns only valid ops, each citing a catalogue source that backs it;
+    the second attempt's rejects are dropped."""
     proposed = llm.propose(build_prompt(tree, friction)).ops
-    valid, rejected = validate(proposed, tree)
+    valid, rejected = validate(proposed, tree, require_source=True)
     if rejected:
-        valid, _ = validate(llm.propose(build_prompt(tree, friction, rejected)).ops, tree)
+        valid, _ = validate(llm.propose(build_prompt(tree, friction, rejected)).ops, tree, require_source=True)
     return valid
 
 
@@ -123,7 +124,7 @@ class FakeRewriteLLM:
             if fallback and len(accepted) >= MIN_FAKE_OPS:
                 continue
             trial = [*accepted, make(f"o{len(accepted) + 1}")]
-            if not validate(trial, tree)[1]:
+            if not validate(trial, tree, require_source=True)[1]:
                 accepted = trial
             if len(accepted) == MAX_FAKE_OPS:
                 break
@@ -141,13 +142,14 @@ def _candidates(tree: PageTree, idx: TreeIndex, by_kind: dict[str, str]) -> list
     if (cta and cta.id in tree.meta.primary_cta_ids and headline and cta.box.y + cta.box.h / 2 > fold
             and not _interactive_above(headline.id, idx)):
         out.append((lambda o: Move(op_id=o, id=cta.id, after_id=headline.id, friction_id=by_kind.get("cta_unseen"),
+                                  source_id="nng-scrolling-attention",
                                   rationale="Bring the main call to action above the fold, right under the headline."), False))
 
     if headline and headline.text and len(headline.text) > LONG_HEADLINE and not headline.children:
         short = _tighten(headline.text)
         if short != headline.text:
             out.append((lambda o: ReplaceText(op_id=o, id=headline.id, text=short,
-                                              friction_id=by_kind.get("depth_dropoff"),
+                                              friction_id=by_kind.get("depth_dropoff"), source_id="nng-how-users-read",
                                               rationale="Shorten the headline so the promise lands in one glance."),
                         False))
 
@@ -155,6 +157,7 @@ def _candidates(tree: PageTree, idx: TreeIndex, by_kind: dict[str, str]) -> list
         refs = _louder(tree, cta)
         if refs:
             out.append((lambda o: Restyle(op_id=o, id=cta.id, token_refs=refs, friction_id=by_kind.get("cta_ignored"),
+                                          source_id="nng-flat-ui",
                                           rationale="Make the main call to action stand out with the page's own "
                                                     "colours and type."), False))
 
@@ -163,6 +166,7 @@ def _candidates(tree: PageTree, idx: TreeIndex, by_kind: dict[str, str]) -> list
         current = {t.id: t.size for t in tree.tokens.typography}.get(headline.style.typography or "", 0)
         if biggest and biggest.size > current:
             out.append((lambda o: Restyle(op_id=o, id=headline.id, token_refs=StyleRefs(typography=biggest.id),
+                                          source_id="nng-layer-cake",
                                           rationale="Give the headline the page's largest type, so it reads first."),
                         False))
 
@@ -173,13 +177,15 @@ def _candidates(tree: PageTree, idx: TreeIndex, by_kind: dict[str, str]) -> list
     accent = _accent(tree)
     if headline and accent and not touches_fold and accent.id != headline.style.color:
         out.append((lambda o: Restyle(op_id=o, id=headline.id, token_refs=StyleRefs(color=accent.id),
+                                      source_id="nng-layer-cake",
                                       rationale="Colour the headline with the brand's accent, so the promise is the "
                                                 "first thing people see."), False))
 
     if cta:
-        for k, (anchor, why) in enumerate(_clone_anchors(tree, idx, cta)):
-            out.append((lambda o, a=anchor, w=why: Clone(op_id=o, id=cta.id, after_id=a,
-                                                         friction_id=by_kind.get("cta_ignored"), rationale=w), k > 0))
+        for k, (anchor, why, source) in enumerate(_clone_anchors(tree, idx, cta)):
+            out.append((lambda o, a=anchor, w=why, src=source: Clone(op_id=o, id=cta.id, after_id=a,
+                                                                     friction_id=by_kind.get("cta_ignored"),
+                                                                     source_id=src, rationale=w), k > 0))
     return out
 
 
@@ -235,8 +241,9 @@ def _accent(tree: PageTree):
     return best if best and _saturation(best.value) > 0.25 else None
 
 
-def _clone_anchors(tree: PageTree, idx: TreeIndex, cta: Node) -> list[tuple[str, str]]:
-    """Where a repeated CTA can go: after the social proof, then mid-page."""
+def _clone_anchors(tree: PageTree, idx: TreeIndex, cta: Node) -> list[tuple[str, str, str]]:
+    """Where a repeated CTA can go, why, and the source that backs it: after
+    the social proof, then mid-page."""
     inside = {n.id for n in idx.subtree(cta.id)}
 
     def last_block(section) -> str | None:
@@ -249,13 +256,15 @@ def _clone_anchors(tree: PageTree, idx: TreeIndex, cta: Node) -> list[tuple[str,
     proof = [s for s in tree.sections if s.role == "social_proof" and s.children]
     middle = sorted((s for s in tree.sections if s.children and s.role not in ("header", "footer")
                      and s.box.y > tree.viewport.h), key=lambda s: abs(s.box.y - tree.page.h / 2))
-    for section, why in [*((s, "Repeat the call to action right after the testimonials, where trust peaks.")
-                           for s in proof[:1]),
-                         *((s, "Repeat the call to action mid-page, for visitors who scroll past the first one.")
-                           for s in middle[:2])]:
+    for section, why, source in [
+        *((s, "Repeat the call to action right after the testimonials, where trust peaks.", "nng-social-proof")
+          for s in proof[:1]),
+        *((s, "Repeat the call to action mid-page, for visitors who scroll past the first one.", "fitts-1954")
+          for s in middle[:2]),
+    ]:
         anchor = last_block(section)
-        if anchor and anchor not in {a for a, _ in out}:
-            out.append((anchor, why))
+        if anchor and anchor not in {a for a, _, _ in out}:
+            out.append((anchor, why, source))
     return out
 
 

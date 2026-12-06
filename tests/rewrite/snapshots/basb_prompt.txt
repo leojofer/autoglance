@@ -19,9 +19,24 @@ Ops (return at most 8):
   to an existing node of the same role to borrow its look. `href` must be a link already on the page.
 - remove(id): drop a node and everything inside it. Never remove the last primary CTA.
 
+Every op must be backed by one of these studies. Set source_id to its id. A study backs only
+the op kinds listed with it. If no study backs an op, don't propose that op.
+- nng-scrolling-attention (clone, insert, move): Eyetracking: 57% of page-viewing time is spent above the fold and 74% in the first two screenfuls.
+- nng-f-pattern (insert, move, replace_text): Eyetracking: people read the first two words of a line far more often than the third, so the most important information has to come first.
+- nng-how-users-read (remove, replace_text): 79% of test users scanned rather than read; cutting the word count about in half made the text 58% more usable.
+- nng-layer-cake (insert, replace_text, restyle): Eyetracking: scanning headings that stand out and describe their section is by far the most effective way people scan a page.
+- nng-flat-ui (restyle): Eyetracking: with weak visual cues that something is clickable, people took 22% longer and made 25% more fixations to find it.
+- nng-minimalist-design (remove, replace_text): Every extra unit of information competes with the relevant units and makes them less visible.
+- nng-social-proof (clone, insert, move): People look to what others did to guide their own behaviour, even when they say they don't.
+- spiegel-online-reviews (insert, move): A product with five reviews was 270% more likely to be bought than one with none.
+- nng-show-price (insert, move, restyle): In usability studies, people left for competitors' sites when a site didn't show its prices.
+- lindgaard-2006 (restyle): People rated a page's visual appeal after 50 ms, and those ratings matched the ones they gave after looking longer.
+- rello-2016 (restyle): Eyetracking with 104 readers: up to 18 pt, larger text was read faster and understood better.
+- fitts-1954 (clone, move, restyle): The time to hit a target grows with its distance and shrinks as the target gets bigger.
+
 Rules: target only ids in <page_data>. Don't put buttons or links inside buttons or links.
 Give each op a unique op_id (o1, o2, ...), a one-line rationale a marketer would accept,
-and the friction_id it addresses (null if none).
+the friction_id it addresses (null if none) and its source_id.
 Reply with JSON matching the output schema and nothing else.
 
 === user ===

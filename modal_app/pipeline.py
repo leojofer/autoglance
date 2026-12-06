@@ -32,6 +32,7 @@ from modal_app.claude import for_job
 from modal_app.models import EyeModel, Seen, crowd_llm, eye_model, from_table, look, rewrite_llm
 from modal_app.render.modal import render_in_sandbox
 from modal_app.rewrite.llm import RewriteLLM, rewrite
+from modal_app.rewrite.sources import cited
 from modal_app.schema import (
     AttentionMap,
     CrowdMerged,
@@ -193,7 +194,7 @@ def analyse(job_id: str, files: dict[str, bytes], log: EventLog, artifacts: Arti
         })
     fold_url = urls[f"{job_id}/{AFTER}fold.jpg"]
     log.append(PageImproved(ops=ops, fold=fold_url, full=urls[f"{job_id}/{AFTER}full.jpg"], preview=fold_url,
-                            simulated=stages.rewrite.simulated))
+                            sources=cited(ops), simulated=stages.rewrite.simulated))
 
     with stage("revisit", t):
         improved = VisitPage.of(out["tree.json"], out["full.jpg"], out["mobile.jpg"])

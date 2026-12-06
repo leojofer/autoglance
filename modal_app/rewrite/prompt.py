@@ -11,6 +11,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from modal_app.rewrite.index import TreeIndex
+from modal_app.rewrite.sources import CATALOGUE
 from modal_app.rewrite.validate import MAX_GROWTH
 from modal_app.schema import Friction, Node, PageTree, Rejection, RewriteOutput
 
@@ -38,10 +39,19 @@ Ops (return at most {MAX_OPS}):
   to an existing node of the same role to borrow its look. `href` must be a link already on the page.
 - remove(id): drop a node and everything inside it. Never remove the last primary CTA.
 
+Every op must be backed by one of these studies. Set source_id to its id. A study backs only
+the op kinds listed with it. If no study backs an op, don't propose that op.
+{{SOURCES}}
+
 Rules: target only ids in <page_data>. Don't put buttons or links inside buttons or links.
 Give each op a unique op_id (o1, o2, ...), a one-line rationale a marketer would accept,
-and the friction_id it addresses (null if none).
+the friction_id it addresses (null if none) and its source_id.
 Reply with JSON matching the output schema and nothing else."""
+
+SYSTEM = SYSTEM.replace(
+    "{SOURCES}",
+    "\n".join(f"- {e.source.id} ({', '.join(sorted(e.backs))}): {e.source.finding}" for e in CATALOGUE),
+)
 
 
 @dataclass(frozen=True)
@@ -101,10 +111,24 @@ def build_prompt(
     return RewritePrompt(
         system=SYSTEM,
         user="\n\n".join(parts),
-        output_schema=RewriteOutput.model_json_schema(),
+        output_schema=output_schema(),
         tree=tree,
         friction=tuple(friction),
     )
+
+
+def output_schema() -> dict[str, Any]:
+    """RewriteOutput's JSON schema with each op's source_id narrowed to the
+    catalogue ids that back that op kind, and required, so constrained
+    decoding can't cite anything else."""
+    schema = RewriteOutput.model_json_schema()
+    for model in schema.get("$defs", {}).values():
+        props = model.get("properties", {})
+        if "source_id" in props:
+            kind = props["op"]["const"]
+            props["source_id"] = {"enum": [e.source.id for e in CATALOGUE if kind in e.backs], "type": "string"}
+            model["required"] = sorted({*model.get("required", []), "source_id"})
+    return schema
 
 
 def _json(value: Any) -> str:

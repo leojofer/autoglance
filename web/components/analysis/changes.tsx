@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { changesOf, onFold, stat, statBlocks, type Change, type DiffLine } from "@/lib/analysis/diff";
-import type { PageImproved, PageTree } from "@/lib/schema.gen";
+import type { PageImproved, PageTree, Source } from "@/lib/schema.gen";
 
 /** Git's diff colors: line backgrounds, the darker marks for changed words, the gutter. */
 const LINE = {
@@ -13,6 +13,7 @@ const LINE = {
 const BLOCK = { "+": "bg-[#2da44e]", "-": "bg-[#cf222e]", " ": "bg-muted" } as const;
 
 const MONO = "font-mono text-[13px] leading-[20px]";
+const NO_SOURCES: Source[] = [];
 
 /**
  * Fetches the captured page tree once, for the text each change replaces.
@@ -33,13 +34,16 @@ export function usePageTree(src: string | null): PageTree | null {
 }
 
 export function useChanges(improved: PageImproved, tree: PageTree | null): Change[] {
-  return useMemo(() => changesOf(improved.ops, tree), [improved.ops, tree]);
+  // A report from before citations existed has no `sources`.
+  const sources = improved.sources ?? NO_SOURCES;
+  return useMemo(() => changesOf(improved.ops, tree, sources), [improved.ops, tree, sources]);
 }
 
 /**
  * The page's changes as a Git-style diff: a header with the count and
  * `+added −removed` with Git's five squares, then one hunk per change with
- * red and green lines (changed words marked darker) and the reason under it.
+ * red and green lines (changed words marked darker), the reason under it,
+ * and the study that backs it.
  * Pointing at a change reports it through `onActive`, so the screenshot can
  * pin where it is.
  */
@@ -128,11 +132,45 @@ function Hunk({
           </tbody>
         </table>
       </div>
-      <p className="px-sm pt-[8px] pb-[14px] font-body text-sm leading-sm text-subtle">
+      <p className={`px-sm pt-[8px] font-body text-sm leading-sm text-subtle ${change.source ? "pb-[10px]" : "pb-[14px]"}`}>
         <span className="text-foreground">Why: </span>
         {change.rationale}
       </p>
+      {change.source && <Citation source={change.source} />}
     </li>
+  );
+}
+
+/**
+ * The study behind a change: what it found, then who found it and where, linking to the source.
+ * Only ever drawn from the job's curated `sources`, never from model text.
+ */
+function Citation({ source }: { source: Source }) {
+  return (
+    <figure className="mx-sm mb-[14px] flex gap-[10px] rounded-sm bg-surface px-[12px] py-[10px] shadow-[inset_3px_0_0_var(--color-on-background)]">
+      <svg aria-hidden viewBox="0 0 16 16" className="mt-[2px] size-[14px] shrink-0 fill-on-background">
+        <path d="M2 2.75C2 2.34 2.34 2 2.75 2h3.5C7.2 2 8 2.4 8 3.25 8 2.4 8.8 2 9.75 2h3.5c.41 0 .75.34.75.75v9.5c0 .41-.34.75-.75.75H9.9c-.6 0-1.1.3-1.4.8a.6.6 0 0 1-1 0c-.3-.5-.8-.8-1.4-.8H2.75A.75.75 0 0 1 2 12.25Zm5.25 1.5c0-.5-.4-.75-1-.75H3.5v8h2.6c.42 0 .8.08 1.15.22Zm1.5 7.47c.35-.14.73-.22 1.15-.22h2.6v-8H9.75c-.6 0-1 .25-1 .75Z" />
+      </svg>
+      <div className="flex min-w-0 flex-col gap-[4px]">
+        <blockquote className="font-body text-sm leading-sm text-foreground">{source.finding}</blockquote>
+        <figcaption className="font-body text-[12px] leading-[18px] text-subtle">
+          <a
+            href={source.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-foreground underline decoration-[rgb(17_17_17/0.3)] underline-offset-2 hover:decoration-foreground"
+          >
+            {source.title}
+            <span aria-hidden> ↗</span>
+            <span className="sr-only"> (opens in a new tab)</span>
+          </a>
+          <span>
+            {" "}
+            · {source.authors}, {source.publisher}, {source.year}
+          </span>
+        </figcaption>
+      </div>
+    </figure>
   );
 }
 

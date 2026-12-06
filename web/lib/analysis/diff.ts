@@ -1,4 +1,4 @@
-import type { Box, InsertBlock, Node, PageImproved, PageTree, StyleRefs } from "@/lib/schema.gen";
+import type { Box, InsertBlock, Node, PageImproved, PageTree, Source, StyleRefs } from "@/lib/schema.gen";
 
 export type Op = PageImproved["ops"][number];
 
@@ -45,6 +45,8 @@ export interface Change {
   lines: DiffLine[];
   rationale: string;
   frictionId: string | null;
+  /** The study that backs the change, from the job's own `sources`; null when the op cites none we know. */
+  source: Source | null;
   anchor: Anchor | null;
 }
 
@@ -194,13 +196,22 @@ const gapAfter = (node: Indexed | undefined): Anchor | null => (node ? { box: no
 /**
  * The page's changes, one per op, in the order the rewrite proposed them.
  * `tree` is the captured page tree; without it, a change still shows what it
- * adds and why, but not the text it replaces.
+ * adds and why, but not the text it replaces. `sources` are the studies the
+ * ops cite (`page.improved.sources`); each change carries the one it names.
  */
-export function changesOf(ops: Op[], tree: PageTree | null): Change[] {
+export function changesOf(ops: Op[], tree: PageTree | null, sources: readonly Source[] = []): Change[] {
   const nodes = index(tree);
+  const cited = new Map(sources.map((source) => [source.id, source]));
 
   return ops.map((op): Change => {
-    const base = { id: op.op_id, op: op.op, verb: VERBS[op.op], rationale: op.rationale, frictionId: op.friction_id ?? null };
+    const base = {
+      id: op.op_id,
+      op: op.op,
+      verb: VERBS[op.op],
+      rationale: op.rationale,
+      frictionId: op.friction_id ?? null,
+      source: (op.source_id && cited.get(op.source_id)) || null,
+    };
     switch (op.op) {
       case "replace_text": {
         const node = nodes.get(op.id);
