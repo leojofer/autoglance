@@ -4,9 +4,8 @@ Unset env means a deterministic stand-in, and every event it produces is
 marked `simulated`. Real models plug in by env alone:
 
 - eyes:    EYES_CLS = "<app>:<Cls>", e.g. "autoglance-eyes-spike:EyesSnap" (modal_app/eyes/app.py)
-- crowd and rewrite: ANTHROPIC_API_KEY (the `autoglance-llm` Secret) for Claude
-  (modal_app/claude.py); else CROWD_LLM_BASE_URL / REWRITE_LLM_BASE_URL for an
-  OpenAI-compatible endpoint
+- crowd and rewrite: LLM_CLS = "<app>:<Cls>", e.g. "autoglance-llm-spike:Server", DeepSeek V4.1
+  Flash on Modal (modal_app/llm/serve.py, client in modal_app/llm/client.py), or LLM_BASE_URL
 """
 
 from __future__ import annotations
@@ -23,11 +22,11 @@ from typing import Protocol
 
 from PIL import Image
 
-from modal_app.claude import ClaudeClient
-from modal_app.crowd.llm import ClaudeCrowdLLM, CrowdLLM, FakeCrowdLLM, OpenAICompatCrowdLLM
+from modal_app.crowd.llm import CrowdLLM, FakeCrowdLLM, ModalCrowdLLM
 from modal_app.crowd.sample import DESKTOP, MOBILE
 from modal_app.crowd.visit import FixationsFor, Tile, VisitPage, stub_fixations
-from modal_app.rewrite.llm import ClaudeRewriteLLM, FakeRewriteLLM, OpenAICompatRewriteLLM, RewriteLLM
+from modal_app.llm.client import ModalLLM
+from modal_app.rewrite.llm import FakeRewriteLLM, ModalRewriteLLM, RewriteLLM
 from modal_app.schema import Device, Fixation, Persona
 
 PATHS_PER_TILE = 8
@@ -223,18 +222,19 @@ def eye_model() -> EyeModel:
 
 
 @functools.cache
-def claude() -> ClaudeClient | None:
+def llm() -> ModalLLM | None:
     """One per process, so its concurrency cap covers the crowd and the rewrite."""
-    return ClaudeClient.from_env()
+    return ModalLLM.from_env()
+
+
+def warm_llm() -> Callable[[], None]:
+    """Keep the LLM up for a job; returns a stop function. A no-op on the stand-ins."""
+    return m.warm() if (m := llm()) else (lambda: None)
 
 
 def crowd_llm() -> CrowdLLM:
-    if c := claude():
-        return ClaudeCrowdLLM(c)
-    return OpenAICompatCrowdLLM() if os.environ.get("CROWD_LLM_BASE_URL") else FakeCrowdLLM()
+    return ModalCrowdLLM(m) if (m := llm()) else FakeCrowdLLM()
 
 
 def rewrite_llm() -> RewriteLLM:
-    if c := claude():
-        return ClaudeRewriteLLM(c)
-    return OpenAICompatRewriteLLM() if os.environ.get("REWRITE_LLM_BASE_URL") else FakeRewriteLLM()
+    return ModalRewriteLLM(m) if (m := llm()) else FakeRewriteLLM()

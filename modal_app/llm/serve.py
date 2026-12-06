@@ -2,6 +2,11 @@
 
     modal run modal_app/llm/serve.py::download_weights   # one-off, CPU only, ~510 GB
     modal deploy modal_app/llm/serve.py                    # serving (B200:2, scale to zero)
+    AUTOGLANCE_LLM_MIN_CONTAINERS=1 modal deploy modal_app/llm/serve.py   # keep one warm (~$18/h)
+
+The pipeline finds it by name (modal_app/llm/client.py). A cold start takes 11 to 33
+minutes (spikes/llm/results_run*.json), longer than a job may run, so keep one container
+warm while people use autoglance.
 
 The serve flags are vLLM 0.34.0's own recipe for this model on B200, single-node TP2
 (recipes/models/deepseek-ai/DeepSeek-V4.1-Flash.yaml): Engram tables (183 GiB) in pinned
@@ -16,20 +21,25 @@ import time
 
 import modal
 
+from modal_app.llm.presets import EFFORT, SERVED_NAME  # noqa: F401  (EFFORT: re-exported for the spikes)
+
 MINUTES = 60
 GIB = 1024  # MiB
 
 MODEL_ID = "deepseek-ai/DeepSeek-V4.1-Flash-1017"
 MODEL_REVISION = "08c8657f02291e11b6f6b63e0e16014f8e748518"
-SERVED_NAME = "deepseek-v4.1-flash"
 WEIGHTS_DIR = "/weights"
 MODEL_DIR = f"{WEIGHTS_DIR}/{MODEL_ID}"
 PORT = 8000
 
 GPU = "B200:2"
 TP = 2
-# Every container kills itself after this, whatever it is doing.
-MAX_CONTAINER_SECONDS = 90 * MINUTES
+MIN_CONTAINERS = int(os.environ.get("AUTOGLANCE_LLM_MIN_CONTAINERS", "0"))
+"""Read at deploy time. 1 keeps a container up, so jobs never wait on a cold start."""
+# Every container kills itself after this, whatever it is doing. Not when one is
+# kept warm: Modal would start its replacement at once, and jobs would wait out
+# a cold start every 90 minutes.
+MAX_CONTAINER_SECONDS = 90 * MINUTES if MIN_CONTAINERS == 0 else None
 
 app = modal.App("autoglance-llm-spike")
 
@@ -52,18 +62,12 @@ vllm_image = (
             "VLLM_ENGINE_READY_TIMEOUT_S": "3600",
             "VLLM_CACHE_ROOT": "/vllm-cache",
             "PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True",
+            # So the container reads the same MIN_CONTAINERS the deploy did.
+            "AUTOGLANCE_LLM_MIN_CONTAINERS": str(MIN_CONTAINERS),
         }
     )
     .add_local_python_source("modal_app")
 )
-
-# Request presets. vLLM's deepseek_v41 tokenizer mode reads these from chat_template_kwargs
-# (vllm/tokenizers/deepseek_v41.py): thinking defaults to on, effort to "high" (75).
-EFFORT = {
-    "crowd": {"thinking": False},
-    "crowd_think": {"thinking": True, "reasoning_effort": 10},
-    "rewrite": {"thinking": True, "reasoning_effort": 75},
-}
 
 
 def serve_command() -> list[str]:
@@ -135,14 +139,15 @@ def _self_destruct(seconds: int):
     volumes={WEIGHTS_DIR: weights, "/vllm-cache": compile_cache},
     timeout=60 * MINUTES,
     scaledown_window=5 * MINUTES,
-    min_containers=0,
+    min_containers=MIN_CONTAINERS,
     max_containers=1,
 )
 @modal.concurrent(max_inputs=256, target_inputs=128)
 class Server:
     @modal.enter()
     def start(self):
-        _self_destruct(MAX_CONTAINER_SECONDS)
+        if MAX_CONTAINER_SECONDS:
+            _self_destruct(MAX_CONTAINER_SECONDS)
         self.t0 = time.time()
         print(f"[timing] container_enter {self.t0:.1f}")
         self.proc = subprocess.Popen(serve_command())

@@ -1,20 +1,12 @@
-"""The rewrite call's language model, behind an interface, and the one-retry loop.
-
-TODO(modal_app/llm/serve.py): the DeepSeek deployment there serves the
-OpenAI-compatible endpoint `OpenAICompatRewriteLLM` talks to. Point
-REWRITE_LLM_BASE_URL at it once it is deployed.
-"""
+"""The rewrite call's language model, behind an interface, and the one-retry loop."""
 
 from __future__ import annotations
 
-import os
 import re
 from collections.abc import Sequence
 from typing import Protocol
 
-import httpx
-
-from modal_app.claude import ClaudeClient, cached
+from modal_app.llm.client import ModalLLM
 from modal_app.rewrite.index import INTERACTIVE, TreeIndex
 from modal_app.rewrite.prompt import RewritePrompt, build_prompt
 from modal_app.rewrite.validate import validate
@@ -38,56 +30,20 @@ def rewrite(tree: PageTree, friction: Sequence[Friction], llm: RewriteLLM) -> li
     return valid
 
 
-class OpenAICompatRewriteLLM:
-    """Any OpenAI-compatible chat endpoint with JSON-schema constrained output.
-
-    Env: REWRITE_LLM_BASE_URL (…/v1), REWRITE_LLM_MODEL, optional REWRITE_LLM_API_KEY.
-    """
+class ModalRewriteLLM:
+    """The rewrite on DeepSeek on Modal (modal_app/llm/client.py), thinking at effort 75."""
 
     simulated = False
 
-    def __init__(
-        self,
-        base_url: str | None = None,
-        model: str | None = None,
-        api_key: str | None = None,
-        client: httpx.Client | None = None,
-    ) -> None:
-        self.base_url = (base_url or os.environ["REWRITE_LLM_BASE_URL"]).rstrip("/")
-        self.model = model or os.environ["REWRITE_LLM_MODEL"]
-        key = api_key or os.environ.get("REWRITE_LLM_API_KEY")
-        headers = {"Authorization": f"Bearer {key}"} if key else {}
-        self.client = client or httpx.Client(timeout=180, headers=headers)
+    def __init__(self, llm: ModalLLM) -> None:
+        self.llm = llm
 
     def propose(self, prompt: RewritePrompt) -> RewriteOutput:
-        body = {
-            "model": self.model,
-            "messages": [{"role": "system", "content": prompt.system}, {"role": "user", "content": prompt.user}],
-            "max_tokens": 4000,
-            "temperature": 0.3,
-            "response_format": {
-                "type": "json_schema",
-                "json_schema": {"name": "rewrite", "schema": prompt.output_schema},
-            },
-        }
-        r = self.client.post(f"{self.base_url}/chat/completions", json=body)
-        r.raise_for_status()
-        return RewriteOutput.model_validate_json(r.json()["choices"][0]["message"]["content"])
-
-
-class ClaudeRewriteLLM:
-    """The rewrite on Claude's main model (modal_app/claude.py) at high effort."""
-
-    simulated = False
-
-    def __init__(self, claude: ClaudeClient) -> None:
-        self.claude = claude
-
-    def propose(self, prompt: RewritePrompt) -> RewriteOutput:
-        return self.claude.parse(
-            RewriteOutput, model=self.claude.model, system=[cached(prompt.system)],
-            messages=[{"role": "user", "content": prompt.user}],
-            role="rewrite", max_tokens=16000, effort="high", timeout_s=600,
+        return self.llm.parse(
+            RewriteOutput,
+            messages=[{"role": "system", "content": prompt.system}, {"role": "user", "content": prompt.user}],
+            schema=prompt.output_schema, role="rewrite", preset="rewrite",
+            max_tokens=32000, temperature=0.3, timeout_s=600,
         )
 
 

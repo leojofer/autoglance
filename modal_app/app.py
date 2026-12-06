@@ -16,6 +16,7 @@ from pathlib import Path
 import modal
 from modal.exception import SandboxFilesystemNotFoundError
 
+from modal_app.llm.presets import DEFAULT_CLS as DEFAULT_LLM_CLS
 from modal_app.schema import Envelope
 
 app = modal.App("autoglance")
@@ -32,7 +33,6 @@ web_image = (
     modal.Image.debian_slim(python_version="3.13")
     .uv_pip_install(
         "fastapi[standard]==0.165.2", "pydantic==2.14.4", "pillow==13.0.0", "numpy==2.5.5", "httpx==0.29.0",
-        "anthropic==2.17.0",
     )
     .add_local_python_source("modal_app", ignore=["**/__pycache__/**"])
 )
@@ -40,18 +40,20 @@ web_image = (
 
 ARTIFACTS_MOUNT = "/artifacts"
 
-model_env = modal.Secret.from_dict({"EYES_CLS": os.environ.get("AUTOGLANCE_EYES_CLS", "autoglance-eyes-spike:EyesSnap")})
-"""Which real models the pipeline uses; see modal_app/models.py. Read at deploy
-time: deploy with AUTOGLANCE_EYES_CLS= to run on the stub eyes."""
+model_env = modal.Secret.from_dict({
+    "EYES_CLS": os.environ.get("AUTOGLANCE_EYES_CLS", "autoglance-eyes-spike:EyesSnap"),
+    "LLM_CLS": os.environ.get("AUTOGLANCE_LLM_CLS", DEFAULT_LLM_CLS),
+})
+"""Which real models the pipeline uses; see modal_app/models.py. Both run on
+Modal, found by name. Read at deploy time: deploy with AUTOGLANCE_EYES_CLS= or
+AUTOGLANCE_LLM_CLS= to run on the stand-ins. Mounted only where models run:
+`pipeline.run` and `pipeline.visit`. Never in capture sandboxes."""
 
 events_dict = modal.Dict.from_name("autoglance-events", create_if_missing=True)
 """The event logs. Only `pipeline.run` writes a job's entries; see joblog.py."""
 jobs_dict = modal.Dict.from_name("autoglance-jobs", create_if_missing=True)
 """job_id -> {url, call_id, created_at}. Only the gateway writes it, once per job."""
 artifacts_volume = modal.Volume.from_name("autoglance-artifacts", create_if_missing=True)
-llm_secret = modal.Secret.from_name("autoglance-llm", required_keys=["ANTHROPIC_API_KEY"])
-"""Claude for the crowd and the rewrite (modal_app/claude.py). Mounted only where
-those run: `pipeline.run` and `pipeline.visit`. Never in capture sandboxes."""
 gateway_secret = modal.Secret.from_name("autoglance-gateway", required_keys=["AUTOGLANCE_GATEWAY_SECRET"])
 
 CAPTURE_TIMEOUT_S = 90
