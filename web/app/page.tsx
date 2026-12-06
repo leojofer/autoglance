@@ -13,7 +13,7 @@ export default function Home() {
       data-night
       className="group/start relative flex min-h-dvh flex-col justify-center overflow-clip bg-night px-12 text-on-night transition-colors duration-700 ease-[cubic-bezier(0.65,0,0.35,1)] selection:bg-on-background selection:text-on-night has-[[data-leaving]]:bg-background"
     >
-      <NightGlow className="transition-opacity duration-700 ease-out group-has-[[data-leaving]]/start:opacity-0" />
+      <NightGlow className="transition-opacity duration-400 ease-out group-has-[[data-leaving]]/start:opacity-0" />
       <Wordmark tone="text-on-night transition-colors duration-700 ease-[cubic-bezier(0.65,0,0.35,1)] group-has-[[data-leaving]]/start:text-on-background" />
       <UrlForm />
     </main>
