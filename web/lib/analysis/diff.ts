@@ -2,25 +2,18 @@ import type { Box, InsertBlock, Node, PageImproved, PageTree, Source, StyleRefs 
 
 export type Op = PageImproved["ops"][number];
 
-/** A run of a diff line; `marked` runs are the words that actually changed (Git's word diff). */
-export interface Run {
-  text: string;
-  marked: boolean;
+/** How a sample looks, resolved from the page's style tokens. */
+export interface Look {
+  color?: string;
+  background?: string;
+  font?: { family: string; size: number; weight: number };
+  radius?: number;
 }
 
-/**
- * One line of a change's diff. `-` is what the page had, `+` what it gets,
- * ` ` is context that stays as it was.
- */
-export interface DiffLine {
-  sign: "-" | "+" | " ";
-  /** What kind of thing the line shows: a role ("heading"), or a style key ("color"). */
-  label: string;
-  runs: Run[];
-  /** A CSS color to show beside the line, for color tokens. */
-  swatch?: string;
-  /** Nesting depth, for an inserted block's children. */
-  depth?: number;
+/** A piece of the page as a reader sees it: its words, line by line, and for a restyle how it looks. */
+export interface Sample {
+  lines: string[];
+  look?: Look;
 }
 
 /** Where a change sits on the original page, in page px, for pinning it on the screenshot. */
@@ -31,18 +24,20 @@ export interface Anchor {
 }
 
 /**
- * One op as a reviewable change: what it does, where, the lines it removes
- * and adds, and why. Keyed by `id` (the op id), so later work can hang more
- * on each change (a cited study, an accept toggle) without touching this.
+ * One op told in plain words: a short title, the page's own words (or look)
+ * before and after, a note on where it lands, and why. Keyed by `id` (the op id).
  */
 export interface Change {
   id: string;
   op: Op["op"];
-  /** A short verb for the op, like "Rewrite". */
-  verb: string;
-  /** What the op acts on, in words: `h1 heading`. */
-  target: string;
-  lines: DiffLine[];
+  /** What changed, in a few words: "Shorter headline", "Button moved up". */
+  title: string;
+  /** What the page had; null when the change adds something new. */
+  before: Sample | null;
+  /** What the page gets; null when the change takes something away. */
+  after: Sample | null;
+  /** Where the change lands, when that's the point of it: "Now right after the “Wall of Love” link." */
+  note: string | null;
   rationale: string;
   frictionId: string | null;
   /** The study that backs the change, from the job's own `sources`; null when the op cites none we know. */
@@ -50,21 +45,30 @@ export interface Change {
   anchor: Anchor | null;
 }
 
-export const VERBS: Record<Op["op"], string> = {
-  replace_text: "Rewrite",
-  restyle: "Restyle",
-  move: "Move",
-  clone: "Repeat",
-  insert: "Add",
-  remove: "Remove",
-};
-
 const QUOTE_MAX = 140;
-/** Context lines only say where a change is, so they stay short. */
-const CONTEXT_MAX = 64;
 const NO_STYLE: StyleRefs = { color: null, background: null, typography: null, radius: null };
 
 type Indexed = Pick<Node, "id" | "role" | "tag" | "text" | "attrs" | "box" | "style" | "children">;
+type Role = Node["role"] | InsertBlock["role"];
+
+/** Each role in everyday words. */
+const NOUNS: Record<Role, string> = {
+  heading: "heading",
+  paragraph: "text",
+  list: "list",
+  list_item: "list item",
+  image: "image",
+  video: "video",
+  button: "button",
+  link: "link",
+  form: "form",
+  input: "field",
+  price: "price",
+  testimonial: "testimonial",
+  logo: "logo",
+  nav: "menu",
+  group: "section",
+};
 
 /** Every node in the tree by id, sections included (a section reads as a group). */
 function index(tree: PageTree | null): Map<string, Indexed> {
@@ -94,101 +98,66 @@ function textOf(node: Indexed): string {
   return inner ? clip(inner) : "";
 }
 
-/** `h1 heading` (a heading's level says something; an `a` or `div` doesn't), or the node id when the tree is missing. */
-function nameOf(node: Indexed | undefined, id: string): string {
-  if (!node) return id;
-  return /^h[1-6]$/.test(node.tag) ? `${node.tag} ${node.role}` : node.role;
+/** A node in everyday words: the page's main heading is its headline; unknown nodes are "element". */
+function nounOf(node: Indexed | undefined): string {
+  if (!node) return "element";
+  return node.tag === "h1" ? "headline" : NOUNS[node.role];
 }
 
-/** `button “Join now”`, for pointing at a neighbour. */
-function mention(node: Indexed | undefined, id: string): string {
-  if (!node) return id;
+/** `the “View our Wall of Love” link`, for pointing at a neighbour. */
+function mention(node: Indexed | undefined): string {
+  if (!node) return "another part of the page";
   const text = textOf(node);
-  return text ? `${node.role} “${clip(text, 48)}”` : nameOf(node, id);
+  return text ? `the “${clip(text, 48)}” ${nounOf(node)}` : `the ${nounOf(node)}`;
 }
 
-const plain = (text: string): Run[] => [{ text, marked: false }];
+const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
-/**
- * Word diff of two strings: the shared words stay plain, the rest are marked,
- * on each side. Whitespace is kept with the word before it, so the runs
- * join back into the original text.
- */
-export function wordDiff(before: string, after: string): { removed: Run[]; added: Run[] } {
-  const a = before.match(/\S+\s*/g) ?? [];
-  const b = after.match(/\S+\s*/g) ?? [];
-  const key = (word: string) => word.trim();
-  // Longest common subsequence over words, small enough for a headline or a paragraph.
-  const table = Array.from({ length: a.length + 1 }, () => new Array<number>(b.length + 1).fill(0));
-  for (let i = a.length - 1; i >= 0; i--)
-    for (let j = b.length - 1; j >= 0; j--)
-      table[i][j] = key(a[i]) === key(b[j]) ? table[i + 1][j + 1] + 1 : Math.max(table[i + 1][j], table[i][j + 1]);
-
-  const removed: Run[] = [];
-  const added: Run[] = [];
-  const push = (runs: Run[], text: string, marked: boolean) => {
-    const last = runs.at(-1);
-    if (last && last.marked === marked) last.text += text;
-    else runs.push({ text, marked });
-  };
-  let i = 0;
-  let j = 0;
-  while (i < a.length || j < b.length) {
-    if (i < a.length && j < b.length && key(a[i]) === key(b[j])) {
-      push(removed, a[i++], false);
-      push(added, b[j++], false);
-    } else if (j < b.length && (i === a.length || table[i][j + 1] >= table[i + 1][j])) {
-      push(added, b[j++], true);
-    } else {
-      push(removed, a[i++], true);
-    }
-  }
-  return { removed, added };
+/** What a rewrite did, judged by how the length moved: "Shorter headline". */
+function rewriteTitle(noun: string, before: string, after: string): string {
+  if (!before) return `New ${noun} wording`;
+  const ratio = after.length / before.length;
+  if (ratio < 0.8) return `Shorter ${noun}`;
+  if (ratio > 1.25) return `More specific ${noun}`;
+  return `Clearer ${noun}`;
 }
 
-/** A style reference in words: `#ffbd00`, `Poppins 16/26 600`, `8px`, with a swatch for colors. */
-function token(tree: PageTree | null, id: string): { text: string; swatch?: string } {
+/** The look a set of style refs gives, from the page's tokens; refs the tokens don't know are left out. */
+function lookOf(tree: PageTree | null, refs: StyleRefs): Look {
   const tokens = tree?.tokens;
-  const color = tokens?.colors.find((t) => t.id === id);
-  if (color) return { text: color.value, swatch: color.value };
-  const type = tokens?.typography.find((t) => t.id === id);
-  if (type) return { text: `${type.family} ${Math.round(type.size)}/${Math.round(type.line_height)} ${type.weight}` };
-  const radius = tokens?.radii.find((t) => t.id === id);
-  if (radius) return { text: `${radius.value}px` };
-  return { text: id };
+  const color = (id: string | null) => (id ? tokens?.colors.find((t) => t.id === id)?.value : undefined);
+  const type = refs.typography ? tokens?.typography.find((t) => t.id === refs.typography) : undefined;
+  const radius = refs.radius ? tokens?.radii.find((t) => t.id === refs.radius)?.value : undefined;
+  return {
+    color: color(refs.color),
+    background: color(refs.background),
+    font: type && { family: type.family, size: type.size, weight: type.weight },
+    radius,
+  };
 }
 
-const STYLE_KEYS = ["color", "background", "typography", "radius"] as const satisfies readonly (keyof StyleRefs)[];
-
-/** `-`/`+` pairs for each style key that `refs` sets, against what `node` had. */
-function styleLines(tree: PageTree | null, node: Indexed | undefined, refs: StyleRefs, depth = 0): DiffLine[] {
-  const lines: DiffLine[] = [];
-  for (const key of STYLE_KEYS) {
-    const next = refs[key];
-    if (!next) continue;
-    const was = node?.style[key];
-    if (was === next) continue;
-    if (was) {
-      const old = token(tree, was);
-      lines.push({ sign: "-", label: key, runs: plain(old.text), swatch: old.swatch, depth });
-    }
-    const now = token(tree, next);
-    lines.push({ sign: "+", label: key, runs: plain(now.text), swatch: now.swatch, depth });
-  }
-  return lines;
+/** `refs` over `base`: the keys `refs` sets win. */
+function overlay(base: StyleRefs, refs: StyleRefs): StyleRefs {
+  return {
+    color: refs.color ?? base.color,
+    background: refs.background ?? base.background,
+    typography: refs.typography ?? base.typography,
+    radius: refs.radius ?? base.radius,
+  };
 }
 
-/** An inserted block and its children as `+` lines, indented by depth. */
-function blockLines(tree: PageTree | null, block: InsertBlock, depth = 0): DiffLine[] {
-  const own: DiffLine = { sign: "+", label: block.role, runs: plain(block.text ? clip(block.text) : ""), depth };
-  return [own, ...block.children.flatMap((child) => blockLines(tree, child, depth + 1))];
+const setsAny = (refs: StyleRefs) => Object.values(refs).some(Boolean);
+
+/** An inserted block's words, its own first, then its children's, in reading order. */
+function blockText(block: InsertBlock): string[] {
+  return [...(block.text ? [clip(block.text)] : []), ...block.children.flatMap(blockText)];
 }
 
-/** A node as one line of the given sign: its role and its text. */
-function nodeLine(sign: DiffLine["sign"], node: Indexed | undefined, id: string, note?: string): DiffLine {
-  const text = node ? clip(textOf(node), sign === " " ? CONTEXT_MAX : QUOTE_MAX) : "";
-  return { sign, label: node?.role ?? id, runs: plain(note ? `${text}${text ? "  " : ""}${note}` : text) };
-}
+const said = (node: Indexed | undefined): Sample => ({ lines: node ? [textOf(node)].filter(Boolean) : [] });
+
+/** Whether `node` ends up higher on the page once it sits after `after`. */
+const goesUp = (node: Indexed | undefined, after: Indexed | undefined) =>
+  !!node && !!after && after.box.y + after.box.h <= node.box.y;
 
 const blockAt = (node: Indexed | undefined): Anchor | null => (node ? { box: node.box, kind: "block" } : null);
 const gapAfter = (node: Indexed | undefined): Anchor | null => (node ? { box: node.box, kind: "insertion" } : null);
@@ -196,8 +165,8 @@ const gapAfter = (node: Indexed | undefined): Anchor | null => (node ? { box: no
 /**
  * The page's changes, one per op, in the order the rewrite proposed them.
  * `tree` is the captured page tree; without it, a change still shows what it
- * adds and why, but not the text it replaces. `sources` are the studies the
- * ops cite (`page.improved.sources`); each change carries the one it names.
+ * adds and why, but not what it replaces. `sources` are the studies the ops
+ * cite (`page.improved.sources`); each change carries the one it names.
  */
 export function changesOf(ops: Op[], tree: PageTree | null, sources: readonly Source[] = []): Change[] {
   const nodes = index(tree);
@@ -207,7 +176,7 @@ export function changesOf(ops: Op[], tree: PageTree | null, sources: readonly So
     const base = {
       id: op.op_id,
       op: op.op,
-      verb: VERBS[op.op],
+      note: null,
       rationale: op.rationale,
       frictionId: op.friction_id ?? null,
       source: (op.source_id && cited.get(op.source_id)) || null,
@@ -215,74 +184,73 @@ export function changesOf(ops: Op[], tree: PageTree | null, sources: readonly So
     switch (op.op) {
       case "replace_text": {
         const node = nodes.get(op.id);
-        const before = node?.text ?? "";
-        const words = wordDiff(before, op.text);
-        const lines: DiffLine[] = [];
-        if (node) lines.push({ sign: "-", label: node.role, runs: words.removed });
-        lines.push({ sign: "+", label: node?.role ?? op.id, runs: node ? words.added : plain(op.text) });
-        return { ...base, target: nameOf(node, op.id), lines, anchor: blockAt(node) };
+        const noun = node?.role === "button" ? "button label" : nounOf(node) === "element" ? "text" : nounOf(node);
+        const was = node?.text ? clip(node.text) : "";
+        return {
+          ...base,
+          title: rewriteTitle(noun, was, op.text),
+          before: was ? { lines: [was] } : null,
+          after: { lines: [clip(op.text)] },
+          anchor: blockAt(node),
+        };
       }
       case "restyle": {
         const node = nodes.get(op.id);
-        const lines = [nodeLine(" ", node, op.id), ...styleLines(tree, node, op.token_refs)];
-        return { ...base, target: nameOf(node, op.id), lines, anchor: blockAt(node) };
+        const noun = nounOf(node);
+        const style = node?.style ?? NO_STYLE;
+        const stands = (node?.role === "button" || node?.role === "link") && !!(op.token_refs.background || op.token_refs.color);
+        return {
+          ...base,
+          title: stands ? `${capital(noun)} stands out more` : `New look for the ${noun}`,
+          before: { ...said(node), look: lookOf(tree, style) },
+          after: { ...said(node), look: lookOf(tree, overlay(style, op.token_refs)) },
+          anchor: blockAt(node),
+        };
       }
       case "move": {
         const node = nodes.get(op.id);
         const after = nodes.get(op.after_id);
-        const lines = [
-          nodeLine("-", node, op.id),
-          nodeLine("+", node, op.id, `now after ${mention(after, op.after_id)}`),
-        ];
-        return { ...base, target: nameOf(node, op.id), lines, anchor: blockAt(node) };
+        return {
+          ...base,
+          title: `${capital(nounOf(node))} moved ${goesUp(node, after) ? "up" : "down"}`,
+          before: said(node),
+          after: null,
+          note: `Now sits right after ${mention(after)}.`,
+          anchor: blockAt(node),
+        };
       }
       case "clone": {
         const node = nodes.get(op.id);
         const after = nodes.get(op.after_id);
+        const style = node?.style ?? NO_STYLE;
         const text = op.overrides.text ?? (node ? textOf(node) : "");
-        const lines: DiffLine[] = [
-          nodeLine(" ", after, op.after_id),
-          { sign: "+", label: node?.role ?? op.id, runs: plain(clip(text)) },
-          ...styleLines(tree, node, op.overrides.style, 1),
-        ];
-        return { ...base, target: nameOf(node, op.id), lines, anchor: gapAfter(after) };
+        const restyled = setsAny(op.overrides.style);
+        return {
+          ...base,
+          title: `${capital(nounOf(node))} repeated ${goesUp(node, after) ? "higher up" : "further down"}`,
+          before: null,
+          after: { lines: text ? [clip(text)] : [], look: restyled ? lookOf(tree, overlay(style, op.overrides.style)) : undefined },
+          note: `A second one goes right after ${mention(after)}.`,
+          anchor: gapAfter(after),
+        };
       }
       case "insert": {
         const after = nodes.get(op.after_id);
-        const lines = [nodeLine(" ", after, op.after_id), ...blockLines(tree, op.block)];
-        return { ...base, target: op.block.role, lines, anchor: gapAfter(after) };
+        return {
+          ...base,
+          title: `New ${NOUNS[op.block.role]}`,
+          before: null,
+          after: { lines: blockText(op.block) },
+          note: `Goes right after ${mention(after)}.`,
+          anchor: gapAfter(after),
+        };
       }
       case "remove": {
         const node = nodes.get(op.id);
-        return { ...base, target: nameOf(node, op.id), lines: [nodeLine("-", node, op.id)], anchor: blockAt(node) };
+        return { ...base, title: `${capital(nounOf(node))} removed`, before: said(node), after: null, anchor: blockAt(node) };
       }
     }
   });
-}
-
-/** Lines added and removed across all changes, like Git's `+12 −3`. */
-export function stat(changes: Change[]): { added: number; removed: number } {
-  let added = 0;
-  let removed = 0;
-  for (const change of changes)
-    for (const line of change.lines) {
-      if (line.sign === "+") added++;
-      if (line.sign === "-") removed++;
-    }
-  return { added, removed };
-}
-
-/**
- * Git's five squares: how many of five are green, how many red, in proportion
- * to the lines added and removed, the rest grey.
- */
-export function statBlocks({ added, removed }: { added: number; removed: number }): ("+" | "-" | " ")[] {
-  const total = added + removed;
-  if (total === 0) return [" ", " ", " ", " ", " "];
-  let green = Math.round((added / total) * 5);
-  if (added > 0 && green === 0) green = 1;
-  if (removed > 0 && green === 5) green = 4;
-  return Array.from({ length: 5 }, (_, i) => (i < green ? "+" : "-"));
 }
 
 /** Where a change's anchor falls on the 1440×900 fold, as shares of it, or null when it's below the fold. */
