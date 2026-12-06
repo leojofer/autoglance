@@ -101,11 +101,11 @@ function Visitor({ visitor }: { visitor: SceneVisitor }) {
   );
 }
 
-const LEAD_SIZE = 34;
+const LEAD_SIZE = 46;
 /** The trail: ghost dots running the same path a little later each, smaller and fainter, so they read as one soft streak. */
 const TRAIL = Array.from({ length: 10 }, (_, i) => {
   const k = (i + 1) / 10;
-  return { lagMs: 26 * (i + 1), size: LEAD_SIZE * (1 - 0.6 * k), opacity: 0.5 * (1 - k) ** 1.4 };
+  return { lagMs: 26 * (i + 1), size: LEAD_SIZE * 0.8 * (1 - 0.6 * k), opacity: 0.5 * (1 - k) ** 1.4 };
 });
 
 /**

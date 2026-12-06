@@ -85,8 +85,10 @@ export function HeatLayer({ cells, className = "opacity-85" }: { cells: HeatCell
 
 /**
  * The visitor's gaze: a red dot, centred on its box's top-left corner so a
- * translate puts its centre exactly on a point. `size` is its diameter in px;
- * `glow` adds the soft halo the lead dot wears, `trail` paints a fading ghost.
+ * translate puts its centre exactly on a point. `size` is its diameter in px.
+ * The lead dot is frosted glass: a translucent red fill over a blurred
+ * backdrop, a soft blurred red core and a thin red border. A trail dot is a
+ * plain fading ghost.
  */
 export function GazeDot({
   ref,
@@ -101,22 +103,40 @@ export function GazeDot({
   className?: string;
   style?: CSSProperties;
 }) {
+  const box: CSSProperties = { width: size, height: size, margin: -size / 2 };
+  if (kind === "trail") {
+    return (
+      <div
+        ref={ref}
+        aria-hidden
+        className={`pointer-events-none absolute top-0 left-0 rounded-full will-change-transform ${className}`}
+        style={{
+          ...box,
+          backgroundImage: `radial-gradient(circle at 50% 50% in oklab, ${HEAT_RED} 0%, ${HEAT_RED}99 45%, ${HEAT_RED}00 100%)`,
+          ...style,
+        }}
+      />
+    );
+  }
   return (
     <div
       ref={ref}
       aria-hidden
-      className={`pointer-events-none absolute top-0 left-0 rounded-full will-change-transform ${className}`}
+      className={`pointer-events-none absolute top-0 left-0 overflow-clip rounded-full will-change-transform ${className}`}
       style={{
-        width: size,
-        height: size,
-        margin: -size / 2,
-        backgroundImage:
-          kind === "lead"
-            ? `radial-gradient(circle at 50% 50% in oklab, ${HEAT_RED} 0%, ${HEAT_RED} 58%, ${HEAT_RED}00 100%)`
-            : `radial-gradient(circle at 50% 50% in oklab, ${HEAT_RED} 0%, ${HEAT_RED}99 45%, ${HEAT_RED}00 100%)`,
-        boxShadow: kind === "lead" ? `0 0 ${size * 0.6}px ${size * 0.15}px ${HEAT_RED}59` : undefined,
+        ...box,
+        border: `2px solid ${HEAT_RED}D9`,
+        backgroundColor: `${HEAT_RED}33`,
+        backdropFilter: "blur(6px)",
+        WebkitBackdropFilter: "blur(6px)",
+        boxShadow: `0 0 ${size * 0.5}px ${HEAT_RED}40`,
         ...style,
       }}
-    />
+    >
+      <div
+        className="absolute inset-[22%] rounded-full"
+        style={{ backgroundColor: `${HEAT_RED}99`, filter: `blur(${size * 0.12}px)` }}
+      />
+    </div>
   );
 }
