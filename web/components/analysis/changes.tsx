@@ -178,7 +178,7 @@ function Citation({ source }: { source: Source }) {
         className="underline decoration-[rgb(17_17_17/0.25)] underline-offset-2 hover:text-foreground hover:decoration-foreground"
       >
         {source.title}
-        <span aria-hidden> ↗</span>
+        <span aria-hidden>{"\u00a0"}↗</span>
         <span className="sr-only"> (opens in a new tab)</span>
       </a>
     </p>
