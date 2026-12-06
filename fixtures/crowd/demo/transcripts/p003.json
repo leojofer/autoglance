@@ -1,0 +1,126 @@
+{
+ "persona_id": "p003",
+ "steps": [
+  {
+   "viewport": 0,
+   "action": {
+    "kind": "click",
+    "node_id": "n5"
+   },
+   "monologue": "Okay, \"Tiago's new book Life in Perspective is OUT NOW!\" sold me.",
+   "p_convert": 0.755
+  },
+  {
+   "viewport": 1,
+   "action": {
+    "kind": "click",
+    "node_id": "n39"
+   },
+   "monologue": "Okay, \"Yes, I want to build my Second Brain\" sold me.",
+   "p_convert": 0.728
+  }
+ ],
+ "outcome": "converted",
+ "fixations": [
+  {
+   "x": 258.6,
+   "y": 86.3,
+   "duration_ms": 267.0
+  },
+  {
+   "x": 101.3,
+   "y": 140.1,
+   "duration_ms": 149.0
+  },
+  {
+   "x": 165.0,
+   "y": 212.7,
+   "duration_ms": 247.0
+  },
+  {
+   "x": 209.2,
+   "y": 277.0,
+   "duration_ms": 235.0
+  },
+  {
+   "x": 172.4,
+   "y": 366.8,
+   "duration_ms": 98.0
+  },
+  {
+   "x": 93.4,
+   "y": 435.9,
+   "duration_ms": 238.0
+  },
+  {
+   "x": 44.7,
+   "y": 507.8,
+   "duration_ms": 215.0
+  },
+  {
+   "x": 84.4,
+   "y": 571.6,
+   "duration_ms": 244.0
+  },
+  {
+   "x": 27.8,
+   "y": 612.4,
+   "duration_ms": 235.0
+  },
+  {
+   "x": 62.9,
+   "y": 700.8,
+   "duration_ms": 160.0
+  },
+  {
+   "x": 278.8,
+   "y": 943.4,
+   "duration_ms": 253.0
+  },
+  {
+   "x": 225.1,
+   "y": 1013.9,
+   "duration_ms": 242.0
+  },
+  {
+   "x": 81.2,
+   "y": 1056.5,
+   "duration_ms": 175.0
+  },
+  {
+   "x": 92.8,
+   "y": 1154.9,
+   "duration_ms": 164.0
+  },
+  {
+   "x": 58.9,
+   "y": 1198.4,
+   "duration_ms": 241.0
+  },
+  {
+   "x": 137.9,
+   "y": 1263.3,
+   "duration_ms": 166.0
+  },
+  {
+   "x": 32.0,
+   "y": 1356.6,
+   "duration_ms": 141.0
+  },
+  {
+   "x": 96.0,
+   "y": 1389.3,
+   "duration_ms": 135.0
+  },
+  {
+   "x": 30.8,
+   "y": 1457.6,
+   "duration_ms": 193.0
+  },
+  {
+   "x": 93.1,
+   "y": 1538.4,
+   "duration_ms": 256.0
+  }
+ ]
+}

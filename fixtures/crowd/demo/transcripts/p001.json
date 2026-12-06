@@ -1,0 +1,214 @@
+{
+ "persona_id": "p001",
+ "steps": [
+  {
+   "viewport": 0,
+   "action": {
+    "kind": "click",
+    "node_id": "n5"
+   },
+   "monologue": "Okay, \"Tiago's new book Life in Perspective is OUT NOW!\" sold me.",
+   "p_convert": 0.652
+  },
+  {
+   "viewport": 1,
+   "action": {
+    "kind": "scroll"
+   },
+   "monologue": "Hm, \"How many times have you tried to remember something importan\". Let's see more.",
+   "p_convert": 0.667
+  },
+  {
+   "viewport": 2,
+   "action": {
+    "kind": "leave",
+    "reason": "not convinced"
+   },
+   "monologue": "\"Now, it’s time to acknowledge that we can’t “use our head” t\"... not for me.",
+   "p_convert": 0.696
+  }
+ ],
+ "outcome": "left",
+ "fixations": [
+  {
+   "x": 935.4,
+   "y": 92.5,
+   "duration_ms": 182.0
+  },
+  {
+   "x": 140.7,
+   "y": 148.7,
+   "duration_ms": 169.0
+  },
+  {
+   "x": 285.2,
+   "y": 244.3,
+   "duration_ms": 105.0
+  },
+  {
+   "x": 245.6,
+   "y": 303.0,
+   "duration_ms": 141.0
+  },
+  {
+   "x": 375.3,
+   "y": 384.4,
+   "duration_ms": 179.0
+  },
+  {
+   "x": 316.0,
+   "y": 449.5,
+   "duration_ms": 245.0
+  },
+  {
+   "x": 859.3,
+   "y": 537.5,
+   "duration_ms": 365.0
+  },
+  {
+   "x": 282.5,
+   "y": 605.9,
+   "duration_ms": 155.0
+  },
+  {
+   "x": 77.1,
+   "y": 657.1,
+   "duration_ms": 152.0
+  },
+  {
+   "x": 336.3,
+   "y": 733.8,
+   "duration_ms": 117.0
+  },
+  {
+   "x": 145.6,
+   "y": 833.0,
+   "duration_ms": 209.0
+  },
+  {
+   "x": 166.2,
+   "y": 855.0,
+   "duration_ms": 125.0
+  },
+  {
+   "x": 1080.7,
+   "y": 995.7,
+   "duration_ms": 160.0
+  },
+  {
+   "x": 441.0,
+   "y": 1082.0,
+   "duration_ms": 103.0
+  },
+  {
+   "x": 558.2,
+   "y": 1155.7,
+   "duration_ms": 247.0
+  },
+  {
+   "x": 933.6,
+   "y": 1231.4,
+   "duration_ms": 235.0
+  },
+  {
+   "x": 288.1,
+   "y": 1298.3,
+   "duration_ms": 207.0
+  },
+  {
+   "x": 547.0,
+   "y": 1364.4,
+   "duration_ms": 119.0
+  },
+  {
+   "x": 984.4,
+   "y": 1417.6,
+   "duration_ms": 134.0
+  },
+  {
+   "x": 127.6,
+   "y": 1498.1,
+   "duration_ms": 122.0
+  },
+  {
+   "x": 88.8,
+   "y": 1590.3,
+   "duration_ms": 106.0
+  },
+  {
+   "x": 1166.3,
+   "y": 1653.8,
+   "duration_ms": 223.0
+  },
+  {
+   "x": 120.9,
+   "y": 1713.2,
+   "duration_ms": 176.0
+  },
+  {
+   "x": 96.4,
+   "y": 1755.0,
+   "duration_ms": 113.0
+  },
+  {
+   "x": 392.5,
+   "y": 1879.4,
+   "duration_ms": 200.0
+  },
+  {
+   "x": 352.7,
+   "y": 1982.2,
+   "duration_ms": 262.0
+  },
+  {
+   "x": 753.8,
+   "y": 2041.3,
+   "duration_ms": 248.0
+  },
+  {
+   "x": 281.8,
+   "y": 2108.9,
+   "duration_ms": 163.0
+  },
+  {
+   "x": 517.9,
+   "y": 2187.8,
+   "duration_ms": 200.0
+  },
+  {
+   "x": 423.5,
+   "y": 2234.3,
+   "duration_ms": 137.0
+  },
+  {
+   "x": 557.7,
+   "y": 2344.0,
+   "duration_ms": 164.0
+  },
+  {
+   "x": 316.6,
+   "y": 2395.7,
+   "duration_ms": 146.0
+  },
+  {
+   "x": 172.8,
+   "y": 2491.6,
+   "duration_ms": 111.0
+  },
+  {
+   "x": 209.9,
+   "y": 2546.9,
+   "duration_ms": 107.0
+  },
+  {
+   "x": 152.8,
+   "y": 2626.5,
+   "duration_ms": 161.0
+  },
+  {
+   "x": 211.7,
+   "y": 2655.0,
+   "duration_ms": 113.0
+  }
+ ]
+}
