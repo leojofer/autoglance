@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from "react";
 import { parseTargetUrl } from "@/lib/target-url";
 
 export function UrlForm() {
@@ -9,12 +9,23 @@ export function UrlForm() {
   const [value, setValue] = useState(PREFIX);
   const [message, setMessage] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
+  const [burst, setBurst] = useState<number | null>(null);
+  const input = useRef<HTMLInputElement>(null);
+
+  // The browser can autofocus the field before hydration, with the caret before the prefix.
+  useEffect(() => {
+    const field = input.current;
+    if (field && document.activeElement === field) field.setSelectionRange(field.value.length, field.value.length);
+  }, []);
 
   async function submit(event: FormEvent) {
     event.preventDefault();
     const target = parseTargetUrl(value);
     if (!target.ok) return setMessage(target.message);
     setPending(true);
+    // The button's circle swells far enough to cover the window from wherever it sits.
+    const button = (event.currentTarget as HTMLFormElement).querySelector("button")!.getBoundingClientRect();
+    setBurst((2 * Math.hypot(window.innerWidth, window.innerHeight)) / button.width + 2);
     // While the start screen turns to day, warm the analysis page's code and start the job.
     void import("@/components/analysis/analysis").catch(() => {});
     const [response] = await Promise.all([
@@ -28,6 +39,7 @@ export function UrlForm() {
     const body = (await response?.json().catch(() => null)) as { id?: string; error?: string } | null;
     if (response?.ok && body?.id) return router.push(`/a/${body.id}`);
     setPending(false);
+    setBurst(null);
     setMessage(body?.error ?? "Something went wrong on our side. Please try again.");
   }
 
@@ -36,10 +48,11 @@ export function UrlForm() {
       onSubmit={submit}
       noValidate
       data-leaving={pending || undefined}
-      className="relative w-full max-w-[720px] self-center transition-opacity duration-500 ease-out data-leaving:opacity-0"
+      className="landing-bar relative w-full max-w-[720px]"
     >
       <div className="flex h-[72px] items-center justify-between gap-md rounded-[36px] bg-on-night/[0.06] py-xs pr-xs pl-md shadow-[inset_0_0_0_1px_rgb(244_238_238/0.12),0_24px_80px_#E4F22233] backdrop-blur-md transition-shadow duration-300 focus-within:shadow-[inset_0_0_0_1px_rgb(244_238_238/0.28),0_24px_80px_#E4F22259]">
         <input
+          ref={input}
           autoFocus
           type="url"
           inputMode="url"
@@ -60,9 +73,15 @@ export function UrlForm() {
           type="submit"
           disabled={pending}
           aria-label="Analyse page"
-          className="flex size-action shrink-0 items-center justify-center rounded-[28px] bg-on-night transition-[opacity,transform] duration-200 hover:scale-[1.04] active:scale-[0.97] disabled:opacity-45 motion-reduce:transform-none"
+          className="relative flex size-action shrink-0 items-center justify-center rounded-[28px] transition-transform duration-200 hover:scale-[1.04] active:scale-[0.97] motion-reduce:transform-none"
         >
-          <svg viewBox="0 0 24 24" className="size-[22px]" aria-hidden>
+          {/* The button's circle: on submit it swells until the whole window is white. */}
+          <span
+            aria-hidden
+            className={`absolute inset-0 rounded-full bg-on-night ${burst ? "landing-burst" : ""}`}
+            style={burst ? ({ "--burst": burst } as CSSProperties) : undefined}
+          />
+          <svg viewBox="0 0 24 24" className={`relative size-[22px] ${burst ? "landing-arrow-shoot" : ""}`} aria-hidden>
             <path
               d="M5 12h14M13 6l6 6-6 6"
               fill="none"
@@ -88,8 +107,8 @@ export function UrlForm() {
 }
 
 const PREFIX = "https://";
-/** How long the start screen takes to turn to day before the analysis page takes over. */
-const LEAVE_MS = 700;
+/** How long the button's burst takes to cover the window before the analysis page takes over. */
+const LEAVE_MS = 1100;
 
 /** Pasting a full URL after the prefilled "https://" would double the scheme. */
 function withoutDoubledScheme(value: string): string {

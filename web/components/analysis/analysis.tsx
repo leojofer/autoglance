@@ -2,16 +2,17 @@
 
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Wordmark } from "@/components/brand";
-import { foldCells, type HeatCell } from "@/lib/analysis/heat";
+import { foldCells, foldPeak, type HeatCell } from "@/lib/analysis/heat";
 import type { AnalysisState } from "@/lib/analysis/reducer";
 import { STEPS, type StepId } from "@/lib/analysis/steps";
 import { Backdrop } from "./backdrop";
-import { Consolidate, CrowdGrid } from "./crowd";
+import { Crowd } from "./crowd";
 import { ErrorState } from "./error-state";
 import { Results } from "./results";
 import { SimulatedTag } from "./simulated-tag";
 import { Stage } from "./stage";
 import { useJobEvents, usePlayhead } from "./use-analysis";
+import { Versions } from "./versions";
 import { VisitorScene, type SceneMode } from "./visitor-scene";
 import { WaitingHint } from "./waiting-hint";
 
@@ -27,7 +28,9 @@ const SCENE: Record<StepId, string> = {
   "heat-map": "page",
   visitor: "page",
   crowd: "crowd",
-  consolidate: "consolidate",
+  consolidate: "crowd",
+  versions: "versions",
+  pick: "versions",
   results: "results",
 };
 const LEAVE_MS = 600;
@@ -50,7 +53,7 @@ function Sequence({ step, state, lost }: { step: StepId | null; state: AnalysisS
 
   if (state.error) return <ErrorState code={state.error.code} />;
   if (lost) return <ErrorState code="internal" />;
-  if (step === null || !state.layout) return <Wordmark className="animate-breathe" />;
+  if (step === null || !state.layout) return <Wordmark className="animate-[fade-in_500ms_ease-out_both,breathe_2400ms_500ms_ease-in-out_infinite]" />;
   const waiting = STEPS.findIndex((s) => s.id === step) === state.reached && step !== "results";
 
   return (
@@ -59,7 +62,7 @@ function Sequence({ step, state, lost }: { step: StepId | null; state: AnalysisS
         <Scene step={step} state={state} attention={attention} waiting={waiting} />
       </Crossfade>
       {isSimulated(step, state) && <SimulatedTag />}
-      {waiting && <WaitingHint step={step} />}
+      {waiting && <WaitingHint step={step} dark={SCENE[step] === "crowd"} />}
     </>
   );
 }
@@ -118,6 +121,9 @@ function isSimulated(step: StepId, state: AnalysisState): boolean {
       return state.visits.some((visit) => visit.simulated);
     case "consolidate":
       return Boolean(state.merged?.simulated);
+    case "versions":
+    case "pick":
+      return state.versions.some((version) => version.simulated) || state.scores.some((score) => score.simulated);
     case "results":
       return Boolean(state.improved?.simulated || state.results?.simulated);
   }
@@ -134,7 +140,7 @@ const MODE: Partial<Record<StepId, SceneMode>> = {
 function Scene({
   step,
   state,
-  attention,
+  attention: heat,
   waiting,
 }: {
   step: StepId;
@@ -142,7 +148,7 @@ function Scene({
   attention: HeatCell[] | null;
   waiting: boolean;
 }) {
-  const { layout, captured, hero, visits, merged, improved, results } = state;
+  const { layout, captured, attention, hero, visits, merged, versions, scores, improved, results } = state;
   switch (step) {
     case "skeleton":
     case "sales-page":
@@ -157,7 +163,8 @@ function Scene({
             skeleton={layout!}
             mode={MODE[step]}
             waiting={waiting}
-            heat={step === "heat-map" || step === "visitor" ? attention : null}
+            heat={step === "heat-map" || step === "visitor" ? heat : null}
+            annotate={step === "heat-map" && attention ? { peak: foldPeak(attention.grid) } : null}
             visitor={
               step === "visitor" && hero
                 ? {
@@ -172,9 +179,28 @@ function Scene({
         </Stage>
       );
     case "crowd":
-      return <CrowdGrid thumb={captured!.thumb} visits={visits} hero={hero} />;
     case "consolidate":
-      return <Consolidate thumb={captured!.thumb} fold={captured!.fold} visits={visits} merged={merged!} hero={hero} />;
+      // One scene: the grid stays put while the merged page comes forward.
+      return (
+        <Crowd
+          thumb={captured!.thumb}
+          fold={captured!.fold}
+          visits={visits}
+          hero={hero}
+          merged={step === "consolidate" ? merged : null}
+        />
+      );
+    case "versions":
+    case "pick":
+      return (
+        <Versions
+          fold={captured!.fold}
+          merged={merged!}
+          versions={versions}
+          scores={scores}
+          picked={step === "pick" ? (improved?.version ?? null) : null}
+        />
+      );
     case "results":
       return (
         <Results
@@ -182,6 +208,7 @@ function Scene({
           tree={captured!.tree}
           improved={improved!}
           results={results}
+          tested={versions.length}
           hasPrice={layout!.blocks.some((block) => block.role === "price")}
         />
       );

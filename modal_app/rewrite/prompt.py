@@ -55,19 +55,45 @@ SYSTEM = SYSTEM.replace(
 
 
 @dataclass(frozen=True)
+class Focus:
+    """The angle one version takes on the friction, so the versions differ in kind, not by chance."""
+
+    id: str
+    label: str
+    """Shown to the user under the version: a few words."""
+    brief: str
+    """Sent to the model."""
+
+
+FOCUSES = (
+    Focus("promise", "Clearer promise",
+          "Make the promise land at first glance: the headline, the line under it and the words on the main call to action."),
+    Focus("action", "Louder call to action",
+          "Make the main call to action impossible to miss and quick to reach, on arrival and after each section that earns it."),
+    Focus("proof", "Proof up front",
+          "Answer doubt where it comes up: put proof and reassurance next to each decision the visitor has to make."),
+    Focus("flow", "Better order",
+          "Reorder and trim so the page reads in the order a buyer decides, and cut what slows them down."),
+)
+"""One version of the page per focus. The system prompt stays the same, so it is cached across them."""
+
+
+@dataclass(frozen=True)
 class RewritePrompt:
     system: str
     user: str
     output_schema: dict[str, Any]
     tree: PageTree = field(repr=False, compare=False)
     friction: tuple[Friction, ...] = field(repr=False, compare=False)
+    focus: Focus | None = field(default=None, repr=False, compare=False)
     """What the prompt was built from, for a stand-in model; never sent."""
 
 
 def build_prompt(
-    tree: PageTree, friction: Sequence[Friction], rejections: Sequence[Rejection] = ()
+    tree: PageTree, friction: Sequence[Friction], rejections: Sequence[Rejection] = (), focus: Focus | None = None
 ) -> RewritePrompt:
-    """`rejections` come from validating the previous attempt, for the one retry."""
+    """`rejections` come from validating the previous attempt, for the one retry.
+    `focus` is the angle this version takes; without one, the ops fix the friction any way."""
     idx = TreeIndex(tree)
     section_of = _section_of(tree)
     implicated = {section_of[i] for f in friction for i in f.node_ids if i in section_of}
@@ -103,6 +129,11 @@ def build_prompt(
         "Compact tree, friction, the full subtrees of the sections the friction is in, and the design tokens:",
         "<page_data>\n" + _json(data) + "\n</page_data>",
     ]
+    if focus:
+        parts += [
+            f"This is one of {len(FOCUSES)} versions of the page, each taking a different angle on the friction. "
+            f"This version's angle: {focus.brief} Propose only ops that serve this angle.",
+        ]
     if rejections:
         parts += [
             "Your previous ops were rejected for these reasons. Fix or drop them:",
@@ -114,6 +145,7 @@ def build_prompt(
         output_schema=output_schema(),
         tree=tree,
         friction=tuple(friction),
+        focus=focus,
     )
 
 

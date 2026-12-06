@@ -31,7 +31,7 @@ async function save(url: string): Promise<string> {
 }
 
 const report = (await (await download(reportUrl)).json()) as Report;
-const { found, layout, captured, attention, hero, visits, merged, improved, results, error } = report;
+const { found, layout, captured, attention, hero, visits, merged, versions, scores, improved, results, error } = report;
 
 const events: (JobEvent | null | undefined)[] = [
   found,
@@ -48,6 +48,8 @@ const events: (JobEvent | null | undefined)[] = [
   hero,
   ...visits,
   merged,
+  ...(await Promise.all(versions.map(async (v) => ({ ...v, fold: await save(v.fold), full: await save(v.full) })))),
+  ...scores,
   improved && { ...improved, fold: await save(improved.fold), full: await save(improved.full), preview: "" },
   results,
   error,

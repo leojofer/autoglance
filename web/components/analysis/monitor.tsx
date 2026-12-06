@@ -1,8 +1,8 @@
 "use client";
 
 import Image from "next/image";
-import { useMemo, useState, type CSSProperties, type ReactNode, type Ref } from "react";
-import { blobs as toBlobs, FOLD, HEAT_COLOUR, type HeatCell } from "@/lib/analysis/heat";
+import { useState, type CSSProperties, type ReactNode, type Ref } from "react";
+import { HEAT_COLOUR } from "@/lib/analysis/heat";
 
 /**
  * Paper's "Monitor": bezel, 16:10 screen and stand, drawn at 996 px wide and
@@ -51,35 +51,6 @@ export function Screenshot({ src, className = "", fadeIn = false }: { src: strin
       onLoad={() => setLoaded(true)}
       className={`object-cover object-top transition-opacity duration-700 ease-out ${loaded ? "opacity-100" : "opacity-0"} ${className}`}
     />
-  );
-}
-
-/**
- * Soft attention blobs over the fold, like Paper's "Heat Map" frame: radial
- * gradients behind a 22 px blur (at a 960 px screen), at 85% opacity.
- */
-export function HeatLayer({ cells, className = "opacity-85" }: { cells: HeatCell[]; className?: string }) {
-  const drawn = useMemo(() => toBlobs(cells), [cells]);
-  return (
-    <div
-      aria-hidden
-      className={`absolute inset-0 ${className}`}
-      style={{ filter: `blur(calc(22 * 100cqw / 960))` }}
-    >
-      {drawn.map((blob, i) => (
-        <div
-          key={i}
-          className="absolute rounded-full"
-          style={{
-            left: `${((blob.cx - blob.w / 2) / FOLD.w) * 100}%`,
-            top: `${((blob.cy - blob.h / 2) / FOLD.h) * 100}%`,
-            width: `${(blob.w / FOLD.w) * 100}%`,
-            height: `${(blob.h / FOLD.h) * 100}%`,
-            backgroundImage: blob.gradient,
-          }}
-        />
-      ))}
-    </div>
   );
 }
 

@@ -54,33 +54,32 @@ function normalise(cells: HeatCell[]): HeatCell[] {
   return max > 0 ? cells.map((cell) => ({ ...cell, heat: cell.heat / max })) : [];
 }
 
-/** A soft attention blob, as in Paper's "Heat Map" frame: an ellipse filled with a radial gradient. */
+/**
+ * A blob of attention, drawn as a soft density kernel. Overlapping kernels add up and the sum is
+ * coloured through the turbo scale, so a page reads like eye-tracking output.
+ */
 export interface Blob {
   /** Centre and size in fold px. */
   cx: number;
   cy: number;
   w: number;
   h: number;
-  gradient: string;
+  /** 0 (faint) to 3 (hottest): how much density the kernel adds. */
+  tier: number;
+  /** The neighbourhood's summed heat, in the cells' units. */
+  mass: number;
 }
 
-/** The heat map's one colour, Leo's lime #E4F222. Warmer only means more of it: the tiers differ in opacity, never in hue. */
+/** The gaze dot's colour, Leo's lime #E4F222. */
 export const HEAT_COLOUR = "#E4F222";
 
-/** Four lime gradients, coolest to hottest: a faint wash up to a solid core. */
-const RAMP = [
-  `${HEAT_COLOUR}4D 0%, ${HEAT_COLOUR}1F 58%, ${HEAT_COLOUR}00 100%`,
-  `${HEAT_COLOUR}8C 0%, ${HEAT_COLOUR}4D 42%, ${HEAT_COLOUR}1A 72%, ${HEAT_COLOUR}00 100%`,
-  `${HEAT_COLOUR}C7 0%, ${HEAT_COLOUR}80 38%, ${HEAT_COLOUR}33 68%, ${HEAT_COLOUR}00 100%`,
-  `${HEAT_COLOUR} 0%, ${HEAT_COLOUR}E6 28%, ${HEAT_COLOUR}99 52%, ${HEAT_COLOUR}40 76%, ${HEAT_COLOUR}00 100%`,
-];
 const TIER_FLOOR = [0.1, 0.3, 0.5, 0.75];
 
 /**
  * One blob per local peak, coolest first so the hottest paint on top. A peak
  * is a cell at least as warm as its eight neighbours; its blob centres on the
  * neighbourhood's weighted centre and grows with its heat, so a page gets a
- * handful of distinct blobs, as in Paper, rather than a haze of one per cell.
+ * handful of distinct blobs rather than a haze of one per cell.
  */
 export function blobs(cells: HeatCell[]): Blob[] {
   const byPosition = new Map(cells.map((cell) => [`${Math.round(cell.x)},${Math.round(cell.y)}`, cell]));
@@ -102,13 +101,20 @@ export function blobs(cells: HeatCell[]): Blob[] {
       const cx = around.reduce((sum, n) => sum + (n.x + n.w / 2) * n.heat, 0) / mass;
       const cy = around.reduce((sum, n) => sum + (n.y + n.h / 2) * n.heat, 0) / mass;
       const spread = Math.min(1, mass / 4);
-      const tier = TIER_FLOOR.findLastIndex((floor) => cell.heat >= floor);
       return {
         cx,
         cy,
         w: cell.w * (2.6 + 3.2 * spread),
         h: cell.h * (1.8 + 2 * spread),
-        gradient: `radial-gradient(circle farthest-corner at 50% 50% in oklab, ${RAMP[tier]})`,
+        tier: TIER_FLOOR.findLastIndex((floor) => cell.heat >= floor),
+        mass,
       };
     });
+}
+
+/** The warmest cell over the fold as a share of all the page's attention, so normalised heat converts back. */
+export function foldPeak(grid: FixationGrid, fold: Size = FOLD): number {
+  const ch = grid.page.h / grid.rows;
+  const rows = Math.min(grid.rows, Math.ceil(fold.h / ch));
+  return Math.max(0, ...grid.weights.slice(0, rows * grid.cols));
 }

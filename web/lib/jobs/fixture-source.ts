@@ -20,8 +20,12 @@ const DELAY_MS: Record<Envelope["event"]["t"], number> = {
   // Live visits arrive in bursts; the grid staggers them itself (crowd.tsx).
   "crowd.visit": 20,
   "crowd.merged": 1800,
-  "page.improved": 9000,
-  results: 7000,
+  // The versions are written in parallel and arrive close together; then each is tested on the crowd.
+  "page.version": 2200,
+  "version.scored": 1800,
+  // The best version and its numbers follow at once: they were measured while scoring.
+  "page.improved": 600,
+  results: 400,
   error: 2500,
   done: 500,
 };

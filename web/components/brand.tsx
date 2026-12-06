@@ -27,7 +27,7 @@ export function Glow() {
  */
 export function NightGlow({ className = "" }: { className?: string }) {
   return (
-    <div aria-hidden className={`pointer-events-none fixed inset-0 overflow-clip ${className}`}>
+    <div aria-hidden className={`pointer-events-none absolute inset-0 overflow-clip ${className}`}>
       <Light className="top-[-420px] left-1/2 h-[900px] w-[1500px] -translate-x-1/2" strength={55} />
       <Light className="-bottom-[420px] left-1/2 h-[760px] w-[1300px] -translate-x-1/2" strength={70} />
       <Light className="-bottom-[360px] -left-[420px] h-[700px] w-[900px]" strength={45} />

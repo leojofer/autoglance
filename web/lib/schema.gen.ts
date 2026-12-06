@@ -29,6 +29,8 @@ export interface Envelope {
     | CrowdHero
     | CrowdVisit
     | CrowdMerged
+    | PageVersion
+    | VersionScored
     | PageImproved
     | Results
     | JobError
@@ -240,15 +242,18 @@ export interface Friction {
   summary: string;
 }
 /**
+ * One of the versions the rewrite generated, rendered. The pipeline tests each on the crowd.
+ *
  * This interface was referenced by `Schema`'s JSON-Schema
- * via the `definition` "PageImproved".
+ * via the `definition` "PageVersion".
  */
-export interface PageImproved {
-  t: "page.improved";
+export interface PageVersion {
+  t: "page.version";
+  i: number;
+  focus: string;
   ops: (ReplaceText | Restyle | Move | Clone | Insert | Remove)[];
   fold: string;
   full: string;
-  preview: string;
   sources: Source[];
   simulated: boolean;
 }
@@ -381,6 +386,33 @@ export interface Source {
   year: number;
   url: string;
   finding: string;
+}
+/**
+ * How one version did with the same visitors. The best one becomes `page.improved`.
+ *
+ * This interface was referenced by `Schema`'s JSON-Schema
+ * via the `definition` "VersionScored".
+ */
+export interface VersionScored {
+  t: "version.scored";
+  i: number;
+  conversion_rate: number;
+  delta: number;
+  simulated: boolean;
+}
+/**
+ * This interface was referenced by `Schema`'s JSON-Schema
+ * via the `definition` "PageImproved".
+ */
+export interface PageImproved {
+  t: "page.improved";
+  version: number | null;
+  ops: (ReplaceText | Restyle | Move | Clone | Insert | Remove)[];
+  fold: string;
+  full: string;
+  preview: string;
+  sources: Source[];
+  simulated: boolean;
 }
 /**
  * Numbers for exactly one op set; see ARCHITECTURE.md, State ownership.
@@ -585,6 +617,8 @@ export interface Report {
   hero: CrowdHero | null;
   visits: CrowdVisit[];
   merged: CrowdMerged | null;
+  versions: PageVersion[];
+  scores: VersionScored[];
   improved: PageImproved | null;
   results: Results | null;
   error: JobError | null;

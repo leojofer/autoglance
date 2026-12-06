@@ -1,35 +1,41 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { agentPrompt } from "@/lib/analysis/agent-prompt";
 import { money, percent, points, relativeChange } from "@/lib/analysis/format";
 import type { PageImproved, Results as ResultsEvent } from "@/lib/schema.gen";
 import { BeforeAfter, FullPage, reducedMotion } from "./before-after";
 import { ChangePins, Changes, useChanges, usePageTree } from "./changes";
-import { ONE } from "./crowd";
 import { Monitor } from "./monitor";
 import { ARTBOARD } from "./stage";
-import { ASIDE_MONITOR } from "./visitor-scene";
+import { VERSION_CARDS } from "./versions";
 
 const BAR_MAX = 160;
 const PILL =
   "flex h-[40px] items-center rounded-[20px] bg-background px-sm font-body text-sm leading-sm text-foreground shadow-[0_0_0_1px_rgb(17_17_17/0.12),0_8px_24px_rgb(17_17_17/0.12)]";
 const COUNT_MS = 1400;
+const COPIED_MS = 2400;
 /** The placeholder bars' lengths before the numbers arrive, as a share of BAR_MAX. */
 const PLACEHOLDER_BARS = [0.8, 0.55];
 
-/** 07's merged monitor, in artboard px: 05's aside monitor inside the merged scene. */
-const K = ONE.width / ARTBOARD.w;
-const FROM_07 = { left: ONE.left + ASIDE_MONITOR.left * K, top: ONE.top + ASIDE_MONITOR.top * K, width: ASIDE_MONITOR.width * K };
+/** The monitor whose screen is the winning version's card on the versions scene, in artboard px. */
+function fromCard(version: number | null | undefined) {
+  const card = VERSION_CARDS[version ?? 0] ?? VERSION_CARDS[0];
+  const width = (card.width * 996) / 960;
+  const bezel = (18 * width) / 996;
+  return { left: card.left - bezel, top: card.top - bezel, width };
+}
 
 /**
- * The transform that puts `monitor` where 07 drew its merged monitor, in a
+ * The transform that puts `monitor` where the versions scene drew the winning card, in a
  * 1440×900 artboard scaled to fit `scene` (as Stage does).
  */
-function from07(scene: DOMRect, monitor: DOMRect): string {
+function fromVersion(scene: DOMRect, monitor: DOMRect, version: number | null | undefined): string {
+  const box = fromCard(version);
   const scale = Math.min(scene.width / ARTBOARD.w, scene.height / ARTBOARD.h);
-  const x = scene.left + scene.width / 2 + (FROM_07.left - ARTBOARD.w / 2) * scale;
-  const y = scene.top + scene.height / 2 + (FROM_07.top - ARTBOARD.h / 2) * scale;
-  return `translate(${x - monitor.left}px, ${y - monitor.top}px) scale(${(FROM_07.width * scale) / monitor.width})`;
+  const x = scene.left + scene.width / 2 + (box.left - ARTBOARD.w / 2) * scale;
+  const y = scene.top + scene.height / 2 + (box.top - ARTBOARD.h / 2) * scale;
+  return `translate(${x - monitor.left}px, ${y - monitor.top}px) scale(${(box.width * scale) / monitor.width})`;
 }
 
 /**
@@ -47,6 +53,7 @@ export function Results({
   improved,
   results,
   hasPrice,
+  tested,
 }: {
   before: string;
   /** The captured page tree's URL, for the text each change replaces. */
@@ -55,19 +62,27 @@ export function Results({
   results: ResultsEvent | null;
   /** Whether the page shows a price, so the revenue slot is kept before `results` says. */
   hasPrice: boolean;
+  /** How many versions the crowd tried before this one won. */
+  tested: number;
 }) {
   const scene = useRef<HTMLElement>(null);
   const monitor = useRef<HTMLDivElement>(null);
   const [full, setFull] = useState(false);
-  const changes = useChanges(improved, usePageTree(tree));
+  const pageTree = usePageTree(tree);
+  const changes = useChanges(improved, pageTree);
   const [active, setActive] = useState<string | null>(null);
   const list = useRef<HTMLDivElement>(null);
 
   useLayoutEffect(() => {
-    // Measured before the first paint, then the monitor flies in from 07's.
+    // Measured before the first paint, then the monitor flies in from the winning version's card.
     const element = monitor.current!;
-    element.style.setProperty("--from", from07(scene.current!.getBoundingClientRect(), element.getBoundingClientRect()));
+    element.style.setProperty(
+      "--from",
+      fromVersion(scene.current!.getBoundingClientRect(), element.getBoundingClientRect(), improved.version),
+    );
     element.classList.add("motion-safe:animate-from-merged");
+    // Once, on entry: the version never changes on this screen.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return (
@@ -84,6 +99,21 @@ export function Results({
             </div>
             <div className="flex flex-col items-center gap-xs motion-safe:animate-panel-in">
               <div className="flex flex-wrap justify-center gap-xs">
+                {changes.length > 0 && (
+                  <CopyPrompt
+                    text={() =>
+                      agentPrompt({
+                        url: pageTree?.meta.final_url ?? null,
+                        changes,
+                        tested,
+                        conversion: results && {
+                          before: results.before.conversion_rate,
+                          after: results.after.conversion_rate,
+                        },
+                      })
+                    }
+                  />
+                )}
                 <button type="button" onClick={() => setFull(true)} className={PILL}>
                   Open full page
                 </button>
@@ -116,6 +146,34 @@ export function Results({
       </div>
       {full && <FullPage src={improved.full} onClose={() => setFull(false)} />}
     </main>
+  );
+}
+
+/** Copies the prompt for a coding agent; says so for a moment, or says it couldn't. */
+function CopyPrompt({ text }: { text: () => string }) {
+  const [state, setState] = useState<"idle" | "copied" | "failed">("idle");
+  useEffect(() => {
+    if (state === "idle") return;
+    const timer = setTimeout(() => setState("idle"), COPIED_MS);
+    return () => clearTimeout(timer);
+  }, [state]);
+
+  return (
+    <button
+      type="button"
+      onClick={() =>
+        navigator.clipboard.writeText(text()).then(
+          () => setState("copied"),
+          () => setState("failed"),
+        )
+      }
+      className="flex h-[40px] items-center gap-[8px] rounded-[20px] bg-foreground px-sm font-body text-sm leading-sm text-on-primary shadow-[0_8px_24px_rgb(17_17_17/0.18)] transition-transform duration-200 hover:scale-[1.03] active:scale-[0.98] motion-reduce:transform-none"
+    >
+      <span aria-hidden className="size-[8px] rounded-full bg-glow" />
+      <span aria-live="polite">
+        {state === "copied" ? "Copied. Paste it into your agent" : state === "failed" ? "Couldn't copy" : "Copy prompt for agent to apply"}
+      </span>
+    </button>
   );
 }
 

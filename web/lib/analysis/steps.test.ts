@@ -24,7 +24,7 @@ function play(reachedAt: [number, number][], until: number): [string, number][] 
 
 describe("triggers", () => {
   test("each built event unlocks its step; planned ones exist in the machine", () => {
-    expect(STEPS).toHaveLength(8);
+    expect(STEPS).toHaveLength(10);
     expect(lastStepFor("page.found")).toBe(-1);
     expect(lastStepFor("page.layout")).toBe(SKELETON);
     expect(lastStepFor("page.captured")).toBe(SALES);

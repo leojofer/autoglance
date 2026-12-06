@@ -4,8 +4,9 @@ import Image from "next/image";
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 
 const START = 100;
-const SWEEP_MS = 900;
-const HOLD_MS = 1600;
+const SWEEP_MS = 1100;
+/** The monitor's grow-in, plus a beat. */
+const ENTER_MS = 1100;
 const CENTRE = 50;
 const KEY_STEP = 5;
 
@@ -14,9 +15,8 @@ export const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: r
 /**
  * The page before and after, stacked at the same 1440×900 crop and filling
  * the parent. Drag the divider (or use the arrow keys) to reveal the original
- * on the left and the improved page on the right. On entry the divider sweeps
- * from the right edge to the left, showing the whole improved page, holds,
- * then settles in the centre, to show it moves.
+ * on the left and the improved page on the right. On entry the whole improved
+ * page shows, then the divider slides in from the right and stops halfway.
  */
 export function BeforeAfter({ before, after }: { before: string; after: string }) {
   const frame = useRef<HTMLDivElement>(null);
@@ -26,13 +26,10 @@ export function BeforeAfter({ before, after }: { before: string; after: string }
 
   useEffect(() => {
     if (!sweeping) return;
-    // Paint the divider at the right edge, sweep it all the way left so the
-    // whole improved page shows, hold, then settle in the centre.
-    let id = requestAnimationFrame(() => (id = requestAnimationFrame(() => setPosition(0))));
-    const settle = setTimeout(() => setPosition(CENTRE), SWEEP_MS + HOLD_MS);
-    const done = setTimeout(() => setSweeping(false), 2 * SWEEP_MS + HOLD_MS);
+    // Once the monitor has grown in, the handle slides in from the right edge and stops halfway.
+    const settle = setTimeout(() => setPosition(CENTRE), ENTER_MS);
+    const done = setTimeout(() => setSweeping(false), ENTER_MS + SWEEP_MS);
     return () => {
-      cancelAnimationFrame(id);
       clearTimeout(settle);
       clearTimeout(done);
     };
@@ -64,7 +61,7 @@ export function BeforeAfter({ before, after }: { before: string; after: string }
     setPosition(Math.min(100, Math.max(0, next)));
   };
 
-  const motion = sweeping ? "transition-[clip-path,left] duration-[900ms] ease-[cubic-bezier(0.65,0,0.35,1)]" : "";
+  const motion = sweeping ? "transition-[clip-path,left] duration-[1100ms] ease-[cubic-bezier(0.65,0,0.35,1)]" : "";
 
   return (
     <div
@@ -88,11 +85,12 @@ export function BeforeAfter({ before, after }: { before: string; after: string }
         aria-valuenow={Math.round(position)}
         aria-valuetext={`${Math.round(position)}% before, ${Math.round(100 - position)}% after`}
         onKeyDown={onKeyDown}
-        className={`absolute inset-y-0 w-[2px] -translate-x-1/2 bg-on-primary shadow-[0_0_0_1px_rgb(17_17_17/0.25)] outline-none focus-visible:shadow-[0_0_0_3px_var(--color-on-background)] ${motion}`}
+        className={`absolute inset-y-0 w-[3px] -translate-x-1/2 bg-white shadow-[0_0_14px_#0006] outline-none focus-visible:shadow-[0_0_0_3px_var(--color-glow)] ${motion}`}
         style={{ left: `${position}%` }}
       >
-        <span className="absolute top-1/2 left-1/2 flex size-[32px] -translate-1/2 items-center justify-center rounded-full bg-on-primary font-body text-[13px] text-foreground shadow-[0_4px_16px_rgb(17_17_17/0.18)] tablet:size-[40px] tablet:text-[14px]">
-          ↔
+        <span className="absolute top-1/2 left-1/2 flex size-[36px] -translate-1/2 items-center justify-center gap-[6px] rounded-full bg-white font-body text-[15px] text-foreground shadow-[0_6px_22px_#0004] tablet:size-[48px] tablet:text-[18px]">
+          <span>‹</span>
+          <span>›</span>
         </span>
       </div>
       <Corner side="left">Before</Corner>
@@ -101,10 +99,13 @@ export function BeforeAfter({ before, after }: { before: string; after: string }
   );
 }
 
+/** "Before" on dark glass at the bottom left, "After" in lime at the bottom right, as in the demo. */
 function Corner({ side, children }: { side: "left" | "right"; children: string }) {
   return (
     <span
-      className={`pointer-events-none absolute bottom-xs tablet:bottom-sm ${side === "left" ? "left-xs tablet:left-sm" : "right-xs tablet:right-sm"} rounded-full bg-background/85 px-xs py-[2px] font-body text-[11px] leading-[14px] tracking-[0.04em] text-foreground uppercase tablet:text-[12px] tablet:leading-[16px]`}
+      className={`pointer-events-none absolute bottom-xs tablet:bottom-sm ${
+        side === "left" ? "left-xs bg-foreground/80 text-white tablet:left-sm" : "right-xs bg-glow text-foreground tablet:right-sm"
+      } rounded-full px-[10px] py-[5px] font-body text-[12px] leading-none tablet:px-[14px] tablet:py-[7px] tablet:text-[13px]`}
     >
       {children}
     </span>

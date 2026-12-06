@@ -3,7 +3,8 @@
 import { useEffect, useRef } from "react";
 import { FOLD, type HeatCell } from "@/lib/analysis/heat";
 import type { Fixation, PageLayout } from "@/lib/schema.gen";
-import { GazeDot, HeatLayer, Monitor, Screenshot } from "./monitor";
+import { ColorBar, Fixations, HeatField } from "./heat-field";
+import { GazeDot, Monitor, Screenshot } from "./monitor";
 import { PersonaFigure } from "./persona-figure";
 import { Skeleton } from "./skeleton";
 
@@ -14,8 +15,6 @@ const ASIDE_LEFT = 72;
 const TOP = (900 - MONITOR.h) / 2;
 /** `gaze` is where the green dot rests in the visitor's box, beside the figure; it glides from there. */
 const VISITOR = { left: 1120, top: 300, gaze: 24 };
-/** The monitor's box in "aside" mode (05, and inside 07's merged scene), in artboard px. */
-export const ASIDE_MONITOR = { left: ASIDE_LEFT, top: TOP, width: MONITOR.w };
 
 export interface SceneVisitor {
   avatar: string;
@@ -56,9 +55,12 @@ export function VisitorScene({
   mode = visitor ? "aside" : "monitor",
   skeleton,
   waiting = false,
+  annotate = null,
 }: {
   src: string | null;
   heat: HeatCell[] | null;
+  /** The warmest cell's share of the page's attention: crosshairs on the peaks and the colour bar beside the monitor (04). */
+  annotate?: { peak: number } | null;
   visitor: SceneVisitor | null;
   mode?: SceneMode;
   /** Drawn under the screenshot until it has loaded (01). */
@@ -78,11 +80,23 @@ export function VisitorScene({
           {skeleton && <Skeleton layout={skeleton} shimmer={!src} />}
           {src && <Screenshot src={src} fadeIn />}
         </div>
-        <HeatLayer
+        <HeatField
           cells={heat ?? []}
-          className={`transition-opacity duration-[1400ms] ease-out ${heat ? "opacity-85" : "opacity-0"}`}
+          className={`transition-opacity duration-[1400ms] ease-out ${heat ? "opacity-100" : "opacity-0"}`}
         />
+        {heat && annotate && (
+          <div className="landing-heat-in absolute inset-0">
+            <Fixations cells={heat} peak={annotate.peak} />
+          </div>
+        )}
       </Monitor>
+      {annotate && (
+        <ColorBar
+          peak={annotate.peak}
+          className="landing-heat-in"
+          style={{ left: CENTRED_LEFT + MONITOR.w + 29, top: TOP + MONITOR.screenInset, height: 600 }}
+        />
+      )}
       {visitor && <Visitor visitor={visitor} />}
     </div>
   );

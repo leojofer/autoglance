@@ -3,7 +3,7 @@ import demoLog from "@/fixtures/demo/events.ndjson";
 import type { JobEvent } from "@/lib/analysis/steps";
 import type { AttentionMap, CrowdVisit } from "@/lib/schema.gen";
 import { money, percent, points, relativeChange } from "./format";
-import { blobs, fixationCells, foldCells, HEAT_COLOUR } from "./heat";
+import { blobs, fixationCells, foldCells, foldPeak } from "./heat";
 
 const events: JobEvent[] = demoLog
   .split("\n")
@@ -26,15 +26,15 @@ describe("heat map", () => {
     const drawn = blobs(cells);
     expect(drawn.length).toBeGreaterThanOrEqual(1);
     expect(drawn.length).toBeLessThan(cells.length);
-    expect(drawn.at(-1)!.gradient).toContain(`${HEAT_COLOUR} 0%`);
+    expect(drawn.at(-1)!.tier).toBe(3);
+    expect(drawn.map((b) => b.tier)).toEqual(drawn.map((b) => b.tier).toSorted());
   });
 
-  test("every blob is one colour: tiers differ in opacity only", () => {
-    const gradients = [...blobs(foldCells(attention.grid)), ...visits.flatMap((v) => blobs(fixationCells(v.fixations)))].map(
-      (blob) => blob.gradient,
-    );
-    const colours = new Set(gradients.flatMap((g) => g.match(/#[0-9A-F]{6}/gi) ?? []).map((c) => c.toUpperCase()));
-    expect([...colours]).toEqual([HEAT_COLOUR]);
+  test("the fold's peak is the warmest cell's share of the whole page", () => {
+    const peak = foldPeak(attention.grid);
+    expect(peak).toBeGreaterThan(0);
+    expect(peak).toBeLessThan(1);
+    expect(Math.max(...attention.grid.weights)).toBeGreaterThanOrEqual(peak);
   });
 
   test("a visitor's fixations bin into the fold by dwell", () => {

@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import demoLog from "@/fixtures/demo/events.ndjson";
-import type { InsertBlock, PageImproved, PageTree } from "@/lib/schema.gen";
+import type { InsertBlock, PageTree, PageVersion } from "@/lib/schema.gen";
 import tree from "@/public/fixtures/demo/tree.json";
 import { changesOf, onFold, type Op } from "./diff";
 
@@ -15,11 +15,12 @@ const block = (role: InsertBlock["role"], text: string | null, children: InsertB
 });
 
 const demoTree = tree as PageTree;
+/** The "Better order" version: a shorter headline, then a repeated button. */
 const improved = demoLog
   .split("\n")
   .filter(Boolean)
   .map((line) => JSON.parse(line).event)
-  .find((event) => event.t === "page.improved") as PageImproved;
+  .find((event) => event.t === "page.version" && event.i === 3) as PageVersion;
 
 describe("changes of the demo job", () => {
   const changes = changesOf(improved.ops, demoTree);

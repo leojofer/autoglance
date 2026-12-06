@@ -76,7 +76,7 @@ describe("reduce", () => {
   });
 });
 
-describe("reduce, steps 03–08", () => {
+describe("reduce, steps 03–10", () => {
   test("the full demo log reaches the results with every part folded in", () => {
     const state = run(full);
     expect(state.attention?.grid.cols).toBe(12);
@@ -85,7 +85,9 @@ describe("reduce, steps 03–08", () => {
     expect(state.merged?.friction.length).toBeGreaterThan(0);
     expect(state.improved?.ops.length).toBeGreaterThan(0);
     expect(state.results?.op_ids).toEqual(state.improved!.ops.map((op) => op.op_id));
-    expect(state.reached).toBe(7);
+    expect(state.versions).toHaveLength(4);
+    expect(state.scores).toHaveLength(4);
+    expect(state.reached).toBe(9);
   });
 
   test("each event moves the reached step forward", () => {
@@ -94,8 +96,10 @@ describe("reduce, steps 03–08", () => {
     expect(reachedAfter("crowd.hero")).toBe(4);
     expect(reachedAfter("crowd.visit")).toBe(5);
     expect(reachedAfter("crowd.merged")).toBe(6);
-    expect(reachedAfter("page.improved")).toBe(7);
-    expect(reachedAfter("results")).toBe(7);
+    expect(reachedAfter("page.version")).toBe(7);
+    expect(reachedAfter("version.scored")).toBe(7);
+    expect(reachedAfter("page.improved")).toBe(9);
+    expect(reachedAfter("results")).toBe(9);
   });
 
   test("a visitor seen twice under a new seq is kept once", () => {

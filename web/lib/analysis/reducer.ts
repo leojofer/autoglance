@@ -9,7 +9,9 @@ import type {
   PageFound,
   PageImproved,
   PageLayout,
+  PageVersion,
   Results,
+  VersionScored,
 } from "@/lib/schema.gen";
 import { lastStepFor, NOT_STARTED, type StepIndex } from "./steps";
 
@@ -24,6 +26,10 @@ export interface AnalysisState {
   /** Crowd visits in arrival order, at most one per visitor index. */
   visits: CrowdVisit[];
   merged: CrowdMerged | null;
+  /** The generated versions in arrival order, at most one per index. */
+  versions: PageVersion[];
+  /** How each version did with the crowd, in arrival order. */
+  scores: VersionScored[];
   improved: PageImproved | null;
   results: Results | null;
   /** Terminal: once set, later events are ignored. */
@@ -41,6 +47,8 @@ export const INITIAL: AnalysisState = {
   hero: null,
   visits: [],
   merged: null,
+  versions: [],
+  scores: [],
   improved: null,
   results: null,
   error: null,
@@ -67,6 +75,10 @@ export function reduce(state: AnalysisState, { seq, event }: Envelope): Analysis
         : { ...next, visits: [...state.visits, event] };
     case "crowd.merged":
       return { ...next, merged: event };
+    case "page.version":
+      return state.versions.some((v) => v.i === event.i) ? next : { ...next, versions: [...state.versions, event] };
+    case "version.scored":
+      return state.scores.some((s) => s.i === event.i) ? next : { ...next, scores: [...state.scores, event] };
     case "page.improved":
       return { ...next, improved: event };
     case "results":
@@ -86,6 +98,8 @@ const EVENT_TYPES = new Set<string>([
   "crowd.hero",
   "crowd.visit",
   "crowd.merged",
+  "page.version",
+  "version.scored",
   "page.improved",
   "results",
   "error",

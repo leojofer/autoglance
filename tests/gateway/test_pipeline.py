@@ -82,14 +82,32 @@ def test_a_capture_plays_all_nine_steps_in_order(full_run):
     assert [e.seq for e in log] == list(range(len(log)))
     assert kinds[:5] == STEPS
     assert kinds[5:105] == ["crowd.visit"] * 100
-    assert kinds[105:] == ["crowd.merged", "page.improved", "results", "done"]
+    assert kinds[105] == "crowd.merged"
+    assert kinds[106:110] == ["page.version"] * 4
+    assert kinds[110:114] == ["version.scored"] * 4
+    assert kinds[114:] == ["page.improved", "results", "done"]
     assert sorted(e.event.i for e in log if e.event.t == "crowd.visit") == list(range(100))
+
+
+def test_each_version_takes_its_own_angle_and_the_best_one_wins(full_run):
+    log, _ = full_run
+    versions = {e.event.i: e.event for e in log if e.event.t == "page.version"}
+    scores = {e.event.i: e.event for e in log if e.event.t == "version.scored"}
+    assert sorted(versions) == sorted(scores) == [0, 1, 2, 3]
+    assert len({v.focus for v in versions.values()}) == 4
+    assert len({tuple(op.model_dump_json() for op in v.ops) for v in versions.values()}) > 1, "versions differ"
+    by = {e.event.t: e.event for e in log}
+    best = max(scores.values(), key=lambda s: (s.conversion_rate, -s.i))
+    assert by["page.improved"].version == best.i
+    assert by["page.improved"].ops == versions[best.i].ops
+    assert by["results"].after.conversion_rate == best.conversion_rate
 
 
 def test_events_made_by_stand_in_models_say_so(full_run):
     log, _ = full_run
     for env in log:
-        if env.event.t in ("attention.map", "crowd.hero", "crowd.visit", "crowd.merged", "page.improved", "results"):
+        if env.event.t in ("attention.map", "crowd.hero", "crowd.visit", "crowd.merged", "page.version", "version.scored",
+                           "page.improved", "results"):
             assert env.event.simulated, env.event.t
 
 
@@ -97,9 +115,10 @@ def test_captured_and_improved_files_are_uploaded_with_public_urls(full_run):
     log, art = full_run
     by = {e.event.t: e.event for e in log}
     assert by["page.captured"].fold == "https://art/j/fold.jpg"
-    assert by["page.improved"].fold == "https://art/j/afterfold.jpg"
+    i = by["page.improved"].version
+    assert by["page.improved"].fold == f"https://art/j/after{i}fold.jpg"
     assert by["page.improved"].preview == by["page.improved"].fold
-    assert "j/aftertree.json" in art.files and "j/assets.tar" in art.files
+    assert all(f"j/after{v}tree.json" in art.files for v in range(4)) and "j/assets.tar" in art.files
     assert "j/events.ndjson" not in art.files
 
 
@@ -125,14 +144,15 @@ def test_the_report_folds_the_whole_log(full_run):
     log, art = full_run
     report = json.loads(art.files["j/report.json"])
     assert len(report["visits"]) == 100
-    assert report["improved"]["fold"] == "https://art/j/afterfold.jpg"
+    assert report["improved"]["fold"].startswith("https://art/j/after")
+    assert len(report["versions"]) == len(report["scores"]) == 4
     assert report["results"]["op_ids"]
     assert log[-1].event.report == "https://art/j/report.json"
 
 
 def test_uploads_are_batched(full_run):
     _, art = full_run
-    assert art.batches == 3, "capture files, improved files, report"
+    assert art.batches == 6, "capture files, each version's files, report"
 
 
 def test_a_capture_error_is_the_last_event():
@@ -162,7 +182,7 @@ def test_a_later_stage_failure_keeps_what_was_sent_and_names_the_stage():
     kinds = [e.event.t for e in log]
     assert kinds[-2:] == ["crowd.merged", "error"]
     assert log[-1].event.code == "internal"
-    assert log[-1].event.message.startswith("render failed: RuntimeError: sandbox died")
+    assert log[-1].event.message.startswith("versions failed: RuntimeError: sandbox died")
     assert json.loads(art.files["j/report.json"])["merged"] is not None
 
 
@@ -223,4 +243,4 @@ def test_the_eye_model_is_warmed_from_job_start_until_the_end():
             return super().look(tiles, n)
 
     run(fake_capture([PageFound(title="X"), LAYOUT, CAPTURED]), eyes=Eyes())
-    assert calls == ["warm", "look", "look", "stop"]
+    assert calls == ["warm", "look", *["look"] * 4, "stop"], "the page, then each version"

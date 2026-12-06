@@ -16,7 +16,7 @@ import httpx
 
 from modal_app.claude import ClaudeClient, cached
 from modal_app.rewrite.index import INTERACTIVE, TreeIndex
-from modal_app.rewrite.prompt import RewritePrompt, build_prompt
+from modal_app.rewrite.prompt import Focus, RewritePrompt, build_prompt
 from modal_app.rewrite.validate import validate
 from modal_app.schema import Clone, Friction, Move, Node, Op, PageTree, ReplaceText, Restyle, RewriteOutput, StyleRefs
 
@@ -27,14 +27,14 @@ class RewriteLLM(Protocol):
     def propose(self, prompt: RewritePrompt) -> RewriteOutput: ...
 
 
-def rewrite(tree: PageTree, friction: Sequence[Friction], llm: RewriteLLM) -> list[Op]:
+def rewrite(tree: PageTree, friction: Sequence[Friction], llm: RewriteLLM, focus: Focus | None = None) -> list[Op]:
     """Propose ops, then re-prompt once with whatever the validator rejected.
     Returns only valid ops, each citing a catalogue source that backs it;
     the second attempt's rejects are dropped."""
-    proposed = llm.propose(build_prompt(tree, friction)).ops
+    proposed = llm.propose(build_prompt(tree, friction, focus=focus)).ops
     valid, rejected = validate(proposed, tree, require_source=True)
     if rejected:
-        valid, _ = validate(llm.propose(build_prompt(tree, friction, rejected)).ops, tree, require_source=True)
+        valid, _ = validate(llm.propose(build_prompt(tree, friction, rejected, focus)).ops, tree, require_source=True)
     return valid
 
 
@@ -98,6 +98,15 @@ MIN_CUT = 24
 
 MAX_FAKE_OPS = 4
 MIN_FAKE_OPS = 2
+FOCUSED_FAKE_OPS = 2
+"""A focused version keeps only its first picks, so the versions differ."""
+PREFER: dict[str, tuple[type, ...]] = {
+    "promise": (ReplaceText, Restyle),
+    "action": (Restyle, Move, Clone),
+    "proof": (Clone, Move),
+    "flow": (Move, ReplaceText, Clone),
+}
+"""Per focus, the op kinds a stand-in version tries first."""
 
 
 class FakeRewriteLLM:
@@ -119,14 +128,21 @@ class FakeRewriteLLM:
         tree, friction = prompt.tree, prompt.friction
         idx = TreeIndex(tree)
         by_kind = {f.kind: f.id for f in friction}
+        candidates = _candidates(tree, idx, by_kind)
+        most = MAX_FAKE_OPS
+        if prompt.focus:
+            prefer = PREFER.get(prompt.focus.id, ())
+            rank = lambda kind: prefer.index(kind) if kind in prefer else len(prefer)  # noqa: E731
+            candidates = sorted(candidates, key=lambda c: (c[1], rank(type(c[0]("o1")))))
+            most = FOCUSED_FAKE_OPS
         accepted: list[Op] = []
-        for make, fallback in _candidates(tree, idx, by_kind):
+        for make, fallback in candidates:
             if fallback and len(accepted) >= MIN_FAKE_OPS:
                 continue
             trial = [*accepted, make(f"o{len(accepted) + 1}")]
             if not validate(trial, tree, require_source=True)[1]:
                 accepted = trial
-            if len(accepted) == MAX_FAKE_OPS:
+            if len(accepted) == most:
                 break
         return RewriteOutput(ops=accepted)
 

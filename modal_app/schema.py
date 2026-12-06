@@ -578,8 +578,37 @@ class Rejection(Model):
     detail: str
 
 
+class PageVersion(Model):
+    """One of the versions the rewrite generated, rendered. The pipeline tests each on the crowd."""
+
+    t: Literal["page.version"] = "page.version"
+    i: int
+    focus: str
+    """What this version set out to fix, in a few words: "Clearer promise"."""
+    ops: list[Op]
+    fold: str
+    full: str
+    sources: list[Source] = []
+    simulated: bool = False
+    """True when a stand-in model (not the real eye model or LLM) produced it."""
+
+
+class VersionScored(Model):
+    """How one version did with the same visitors. The best one becomes `page.improved`."""
+
+    t: Literal["version.scored"] = "version.scored"
+    i: int
+    conversion_rate: float
+    delta: float
+    """Change in conversion rate from the original page."""
+    simulated: bool = False
+    """True when a stand-in model (not the real eye model or LLM) produced it."""
+
+
 class PageImproved(Model):
     t: Literal["page.improved"] = "page.improved"
+    version: int | None = None
+    """The `page.version` this is: the one that converted best."""
     ops: list[Op]
     fold: str
     full: str
@@ -607,6 +636,8 @@ JobEvent = Annotated[
         CrowdHero,
         CrowdVisit,
         CrowdMerged,
+        PageVersion,
+        VersionScored,
         PageImproved,
         Results,
         JobError,
@@ -635,6 +666,8 @@ class Report(Model):
     hero: CrowdHero | None = None
     visits: list[CrowdVisit] = []
     merged: CrowdMerged | None = None
+    versions: list[PageVersion] = []
+    scores: list[VersionScored] = []
     improved: PageImproved | None = None
     results: Results | None = None
     error: JobError | None = None

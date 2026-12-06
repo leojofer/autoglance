@@ -3,7 +3,8 @@ last act is report.json, the folded log, beside the artifacts.
 
 Stages, per ARCHITECTURE.md "The pipeline":
   1 capture → 2 eyes ∥ 3 crowd → 4 visits (streamed) → 5 aggregate → 6 rewrite
-  → 7 render → 8 re-visit + score. Any stage failure ends the log with one
+  → 7 render (one version per focus, in parallel) → 8 re-visit + score each
+  version → the best one is `page.improved`. Any stage failure ends the log with one
   `error` (code internal) naming the stage; events already sent stay.
 """
 
@@ -15,7 +16,7 @@ import queue
 import threading
 import time
 from collections.abc import Callable, Iterable, Iterator, Sequence
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from contextlib import contextmanager
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -32,6 +33,7 @@ from modal_app.claude import for_job
 from modal_app.models import EyeModel, Seen, crowd_llm, eye_model, from_table, look, rewrite_llm
 from modal_app.render.modal import render_in_sandbox
 from modal_app.rewrite.llm import RewriteLLM, rewrite
+from modal_app.rewrite.prompt import FOCUSES
 from modal_app.rewrite.sources import cited
 from modal_app.schema import (
     AttentionMap,
@@ -44,8 +46,11 @@ from modal_app.schema import (
     Op,
     PageCaptured,
     PageImproved,
+    PageVersion,
     Persona,
     Report,
+    Results,
+    VersionScored,
     VisitResult,
 )
 from modal_app.score.aggregate import aggregate, compact
@@ -65,7 +70,7 @@ FLUSH_S = 0.25
 CROWD_SIZE = 100
 CROWD_SEED = 0
 AFTER = "after"
-"""File prefix of the improved page's files: afterfold.jpg, aftertree.json, …"""
+"""File prefix of the versions' files, before the version's index: after0fold.jpg, after0tree.json, …"""
 PIPELINE_TIMEOUT_S = 600
 BUDGET_S = {
     # Roughly 3× ARCHITECTURE.md's upper estimate, so slow real models still fit.
@@ -184,27 +189,71 @@ def analyse(job_id: str, files: dict[str, bytes], log: EventLog, artifacts: Arti
         merged = aggregate(before, tree)
     log.append(CrowdMerged(grid=merged.grid, friction=merged.friction, simulated=eyes_sim or crowd_sim))
 
-    with stage("rewrite", t):
-        ops = rewrite(tree, merged.friction, stages.rewrite)
-    with stage("render", t):
-        # No valid change: the "improved" page is the page, and the numbers say so.
-        out = stages.render(files["snapshot.html"], files["tree.json"], ops, files.get("assets.tar")) if ops else files
-        urls = artifacts.put_many({
-            f"{job_id}/{AFTER}{name}": out[name] for name in ("fold.jpg", "full.jpg", "mobile.jpg", "tree.json")
-        })
-    fold_url = urls[f"{job_id}/{AFTER}fold.jpg"]
-    log.append(PageImproved(ops=ops, fold=fold_url, full=urls[f"{job_id}/{AFTER}full.jpg"], preview=fold_url,
-                            sources=cited(ops), simulated=stages.rewrite.simulated))
+    versions = make_versions(job_id, files, tree, merged.friction, log, artifacts, stages)
 
-    with stage("revisit", t):
-        improved = VisitPage.of(out["tree.json"], out["full.jpg"], out["mobile.jpg"])
-        after_seen = look(improved, stages.eyes)
-        after_tables = [after_seen.for_persona(p) for p in personas]
-        after = [score_visit(personas[i], r, improved)
-                 for i, r in within(BUDGET_S["revisit"], stages.visits(improved, AFTER, personas, after_tables))]
-        results = score(before, after, op_ids=[op.op_id for op in ops], price_before=page_price(tree),
-                        price_after=page_price(improved.tree), seed=CROWD_SEED)
-    log.append(results.model_copy(update={"simulated": eyes_sim or crowd_sim or stages.rewrite.simulated}))
+    with stage("revisit", t), ThreadPoolExecutor(len(versions)) as pool:
+        price_before = page_price(tree)
+
+        def revisit(v: Version):
+            improved = VisitPage.of(v.files["tree.json"], v.files["full.jpg"], v.files["mobile.jpg"])
+            after_seen = look(improved, stages.eyes)
+            after_tables = [after_seen.for_persona(p) for p in personas]
+            after = [score_visit(personas[i], r, improved)
+                     for i, r in within(BUDGET_S["revisit"], stages.visits(improved, v.prefix, personas, after_tables))]
+            return score(before, after, op_ids=[op.op_id for op in v.event.ops], price_before=price_before,
+                         price_after=page_price(improved.tree), seed=CROWD_SEED)
+
+        scored: dict[int, Results] = {}
+        pending = {pool.submit(revisit, v): v for v in versions}
+        for done in as_completed(pending):
+            v = pending[done]
+            scored[v.event.i] = done.result()
+            log.append(VersionScored(i=v.event.i, conversion_rate=scored[v.event.i].after.conversion_rate,
+                                     delta=scored[v.event.i].delta.conversion_rate,
+                                     simulated=eyes_sim or crowd_sim or v.event.simulated))
+
+    # Best conversion wins; on a tie, the earlier version.
+    best = max(versions, key=lambda v: (scored[v.event.i].after.conversion_rate, -v.event.i)).event
+    log.append(PageImproved(version=best.i, ops=best.ops, fold=best.fold, full=best.full, preview=best.fold,
+                            sources=best.sources, simulated=best.simulated))
+    log.append(scored[best.i].model_copy(update={"simulated": eyes_sim or crowd_sim or best.simulated}))
+
+
+@dataclass
+class Version:
+    event: PageVersion
+    files: dict[str, bytes]
+    prefix: str
+    """Its files' prefix in the job: after0fold.jpg, after0tree.json, …"""
+
+
+def make_versions(job_id: str, files: dict[str, bytes], tree, friction, log: EventLog, artifacts: ArtifactStore,
+                  stages: Stages) -> list[Version]:
+    """One version per focus, rewritten and rendered in parallel; each `page.version` is sent as it's ready."""
+    t = stages.timings
+
+    def make(i: int) -> Version:
+        focus = FOCUSES[i]
+        ops = rewrite(tree, friction, stages.rewrite, focus)
+        # No valid change: the version is the page, and its numbers say so.
+        out = stages.render(files["snapshot.html"], files["tree.json"], ops, files.get("assets.tar")) if ops else files
+        prefix = f"{AFTER}{i}"
+        urls = artifacts.put_many({f"{job_id}/{prefix}{name}": out[name] for name in VERSION_FILES})
+        event = PageVersion(i=i, focus=focus.label, ops=ops, fold=urls[f"{job_id}/{prefix}fold.jpg"],
+                            full=urls[f"{job_id}/{prefix}full.jpg"], sources=cited(ops),
+                            simulated=stages.rewrite.simulated)
+        return Version(event, out, prefix)
+
+    versions: list[Version] = []
+    with stage("versions", t), ThreadPoolExecutor(len(FOCUSES)) as pool:
+        for done in as_completed([pool.submit(make, i) for i in range(len(FOCUSES))],
+                                 timeout=BUDGET_S["rewrite"] + BUDGET_S["render"]):
+            versions.append(done.result())
+            log.append(versions[-1].event)
+    return sorted(versions, key=lambda v: v.event.i)
+
+
+VERSION_FILES = ("fold.jpg", "full.jpg", "mobile.jpg", "tree.json")
 
 
 def timed(timings: dict[str, float], name: str, fn: Callable, *args):
@@ -283,8 +332,11 @@ REPORT_FIELDS = {
 
 def fold(job_id: str, url: str, events: list[Envelope]) -> Report:
     state = {REPORT_FIELDS[env.event.t]: env.event for env in events if env.event.t in REPORT_FIELDS}
-    visits = [env.event for env in events if env.event.t == "crowd.visit"]
-    return Report(id=job_id, url=url, visits=visits, **state)
+    def every(t: str) -> list:
+        return [env.event for env in events if env.event.t == t]
+
+    return Report(id=job_id, url=url, visits=every("crowd.visit"), versions=every("page.version"),
+                  scores=every("version.scored"), **state)
 
 
 # ---- Modal -------------------------------------------------------------------
