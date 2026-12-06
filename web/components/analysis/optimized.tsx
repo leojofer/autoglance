@@ -19,6 +19,7 @@ export function Optimized({ before, improved }: { before: string; improved: Page
   const [sweeping, setSweeping] = useState(() => !window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   const [position, setPosition] = useState(sweeping ? START : CENTRE);
   const dragging = useRef(false);
+  const [full, setFull] = useState(false);
 
   useEffect(() => {
     if (!sweeping) return;
@@ -89,6 +90,14 @@ export function Optimized({ before, improved }: { before: string; improved: Page
         <Corner side="left">Before</Corner>
         <Corner side="right">After</Corner>
       </div>
+      <button
+        type="button"
+        onClick={() => setFull(true)}
+        className="absolute top-sm right-sm z-10 flex h-[40px] items-center rounded-[20px] bg-primary px-sm font-body text-sm leading-sm text-on-primary shadow-[0_8px_24px_rgb(17_17_17/0.18)] tablet:top-md tablet:right-md"
+      >
+        Open full page
+      </button>
+      {full && <FullPage src={improved.full} onClose={() => setFull(false)} />}
       {improved.ops.length === 0 && (
         <p className="absolute inset-x-0 bottom-md text-center font-body text-sm leading-sm text-subtle">
           No changes proposed: this page already does what the crowd needed.
@@ -105,5 +114,43 @@ function Corner({ side, children }: { side: "left" | "right"; children: string }
     >
       {children}
     </span>
+  );
+}
+
+/** The whole improved page, scrollable, over everything. Esc or the button closes it. */
+function FullPage({ src, onClose }: { src: string; onClose: () => void }) {
+  const close = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    close.current?.focus();
+    const onKey = (event: globalThis.KeyboardEvent) => event.key === "Escape" && onClose();
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
+
+  return (
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="The whole improved page"
+      className="fixed inset-0 z-20 overflow-y-auto bg-[rgb(17_17_17/0.72)] motion-safe:animate-fade-in"
+      onClick={onClose}
+    >
+      <button
+        ref={close}
+        type="button"
+        onClick={onClose}
+        className="fixed top-sm right-sm z-30 flex h-[40px] items-center rounded-[20px] bg-background px-sm font-body text-sm leading-sm text-foreground tablet:top-md tablet:right-md"
+      >
+        Close
+      </button>
+      {/* A full-page screenshot is thousands of px tall; a plain img keeps its natural height. */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={src}
+        alt="The whole page after the changes"
+        className="mx-auto my-md block w-[min(1440px,100vw-32px)] rounded-md bg-background"
+        onClick={(event) => event.stopPropagation()}
+      />
+    </div>
   );
 }
