@@ -5,7 +5,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from modal_app.schema import Envelope, PageTree
+from modal_app.schema import SCORING_EXPORTS, Envelope, PageTree
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "web" / "lib" / "schema.gen.ts"
@@ -21,7 +21,7 @@ def main() -> None:
         },
         "$defs": {},
     }
-    for model in (Envelope, PageTree):
+    for model in (Envelope, PageTree, *SCORING_EXPORTS):
         s = model.model_json_schema(ref_template="#/$defs/{model}", mode="serialization")
         schema["$defs"].update(s.pop("$defs", {}))
         schema["$defs"][model.__name__] = s

@@ -199,3 +199,95 @@ class Envelope(Model):
 
     seq: int
     event: JobEvent
+
+
+# ---- scoring ----------------------------------------------------------------
+# Owned by modal_app/score. Fixation and Friction duplicate the crowd section's
+# definitions field for field; keep one when the sections meet.
+
+
+class Fixation(Model):
+    x: float
+    y: float
+    """Page coordinates in CSS px, like Box."""
+    duration_ms: float
+
+
+FrictionKind = Literal[
+    "cta_unseen", "cta_ignored", "depth_dropoff", "price_unseen", "segment_dropoff"
+]
+
+
+class Friction(Model):
+    id: str
+    kind: FrictionKind
+    node_ids: list[NodeId]
+    share_of_visitors: float
+    """0–1, of the whole crowd."""
+    summary: str
+
+
+class FixationGrid(Model):
+    """Attention over the whole page as cols × rows cells, row-major, summing to 1.
+
+    Cell (c, r) covers x in [c·page.w/cols, (c+1)·page.w/cols), likewise for y.
+    """
+
+    cols: int
+    rows: int
+    page: Size
+    weights: list[float]
+
+
+class Metrics(Model):
+    conversion_rate: float
+    revenue_per_visitor: float | None
+    """None when neither the page nor the user gave a price."""
+    bounce_rate: float
+
+
+class Deltas(Model):
+    """after − before, in the metric's own unit (rates as fractions, not points)."""
+
+    conversion_rate: float
+    revenue_per_visitor: float | None
+    bounce_rate: float
+
+
+class Interval(Model):
+    lo: float
+    hi: float
+
+
+class Intervals(Model):
+    """95% paired-bootstrap intervals of each delta."""
+
+    conversion_rate: Interval
+    revenue_per_visitor: Interval | None
+    bounce_rate: Interval
+
+
+class AttentionMap(Model):
+    t: Literal["attention.map"] = "attention.map"
+    grid: FixationGrid
+
+
+class CrowdMerged(Model):
+    t: Literal["crowd.merged"] = "crowd.merged"
+    grid: FixationGrid
+    friction: list[Friction]
+
+
+class Results(Model):
+    """Numbers for exactly one op set; see ARCHITECTURE.md, State ownership."""
+
+    t: Literal["results"] = "results"
+    op_ids: list[str]
+    before: Metrics
+    after: Metrics
+    delta: Deltas
+    ci: Intervals
+
+
+SCORING_EXPORTS = (AttentionMap, CrowdMerged, Results)
+"""Not yet in JobEvent; gen_ts emits them so the UI can build against them."""
