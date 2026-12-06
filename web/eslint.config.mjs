@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Generated from modal_app/schema.py.
+    "lib/schema.gen.ts",
   ]),
 ]);
 

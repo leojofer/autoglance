@@ -1,26 +1,96 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+@font-face {
+  font-family: "PP Neue Machina";
+  src: url("/fonts/PPNeueMachina-InktrapLight.otf") format("opentype");
+  font-weight: 300;
+  font-display: swap;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+@font-face {
+  font-family: "PP Neue Machina";
+  src: url("/fonts/PPNeueMachina-InktrapRegular.otf") format("opentype");
+  font-weight: 400;
+  font-display: swap;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+@font-face {
+  font-family: "PP Neue Machina";
+  src: url("/fonts/PPNeueMachina-InktrapUltrabold.otf") format("opentype");
+  font-weight: 800;
+  font-display: swap;
+}
+
+/* Paper "autoglance" tokens, one to one. Font families gain an Inter fallback. */
+@theme {
+  --color-background: #ffffff;
+  --color-foreground: #111111;
+  --color-muted: #c4c4c4;
+  --color-subtle: #6b6b6b;
+  --color-surface: #f2f2f2;
+  --color-primary: var(--color-foreground);
+  --color-on-primary: #ffffff;
+  --color-field: #ffffff;
+  --color-on-background: #5e0b16;
+  --font-display: "PP Neue Machina", var(--font-inter), system-ui, sans-serif;
+  --font-body: "PP Neue Machina", var(--font-inter), system-ui, sans-serif;
+  --text-sm: 14px;
+  --text-base: 18px;
+  --text-wordmark: 22px;
+  --text-xl: 40px;
+  --text-display: 80px;
+  --text-hero: 120px;
+  --font-weight-light: 300;
+  --font-weight-regular: 400;
+  --font-weight-ultrabold: 800;
+  --tracking-hero: -0.04em;
+  --tracking-tight: -0.02em;
+  --tracking-normal: -0.01em;
+  --leading-sm: 20px;
+  --leading-base: 24px;
+  --leading-xl: 44px;
+  --leading-display: 80px;
+  --leading-hero: 120px;
+  --opacity-muted: 45%;
+  --breakpoint-mobile: 390px;
+  --breakpoint-tablet: 768px;
+  --breakpoint-desktop: 1440px;
+  --container-sm: 640px;
+  --container-lg: 1296px;
+  --spacing-caret: 4px;
+  --spacing-xs: 8px;
+  --spacing-sm: 16px;
+  --spacing-md: 32px;
+  --spacing-edge: 44px;
+  --spacing-gutter: 72px;
+  --spacing-action: 56px;
+  --radius-sm: 8px;
+  --radius-md: 16px;
+  --radius-full: 9999px;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-background);
+  color: var(--color-foreground);
+  font-family: var(--font-body);
+  font-synthesis: none;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+@theme {
+  --animate-fade-in: fade-in 500ms ease-out both;
+  --animate-breathe: breathe 2400ms ease-in-out infinite;
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes breathe {
+    50% {
+      opacity: 0.45;
+    }
+  }
 }
