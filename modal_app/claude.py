@@ -131,7 +131,7 @@ class ClaudeClient:
         """One schema-constrained answer. Asked twice at most: a second time
         only when the first doesn't validate (cut off, refused, or a
         constraint structured outputs can't enforce, like maxLength)."""
-        fmt = {"type": "json_schema", "schema": unroll(transform_schema(output))}
+        fmt = {"type": "json_schema", "schema": unpattern(unroll(transform_schema(output)))}
         for attempt in (0, 1):
             t0 = time.perf_counter()
             with self._gate:
@@ -197,6 +197,18 @@ def unroll(schema: dict, depth: int = NESTING) -> dict:
         copies = {k: v if k.startswith(f"{name}_") else _retarget(v, name, f"{name}_0") for k, v in copies.items()}
     rest["$defs"] |= copies
     return rest
+
+
+def unpattern(node):
+    """Drops every regex `pattern`. Each one compiles into the answer grammar,
+    and the ids on every op (node, op, token, source) push the rewrite over the
+    API's grammar size limit. The answer is still validated against the full
+    pydantic model afterwards, so a bad id is caught and asked again."""
+    if isinstance(node, dict):
+        return {k: unpattern(v) for k, v in node.items() if not (k == "pattern" and isinstance(v, str))}
+    if isinstance(node, list):
+        return [unpattern(v) for v in node]
+    return node
 
 
 def _refs(node, name: str) -> bool:
