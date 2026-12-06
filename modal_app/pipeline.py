@@ -12,7 +12,8 @@ from modal_app.schema import Envelope, JobDone, JobError, PageCaptured, Report
 
 Capture = Callable[[str, Callable[[Envelope], None]], dict[str, bytes]]
 
-CONTENT_TYPES = {".jpg": "image/jpeg", ".json": "application/json", ".html": "text/html"}
+# Stored with the job for render; artifacts.py serves only .jpg and .json.
+CONTENT_TYPES = {".jpg": "image/jpeg", ".json": "application/json", ".html": "text/html", ".tar": "application/x-tar"}
 PIPELINE_TIMEOUT_S = 300
 
 

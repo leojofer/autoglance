@@ -13,6 +13,7 @@ from playwright.async_api import Error as PlaywrightError
 from playwright.async_api import Page, Playwright, Response, async_playwright
 from playwright.async_api import TimeoutError as PlaywrightTimeout
 
+from modal_app.capture.assets import BUNDLE_NAME, Recorder
 from modal_app.capture.guard import EgressGuard
 from modal_app.capture.raw import RawNodes
 from modal_app.capture.tree import build_tree, is_login_wall, layout_blocks
@@ -40,6 +41,7 @@ LOAD_TIMEOUT_MS = 20_000
 IDLE_CAP_MS = 3_000
 MAX_SHOT_H = 12_000
 THUMB_W = 480
+FETCH_TIMEOUT_MS = 4_000
 USER_AGENT = (
     "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "
     "(KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36"
@@ -108,6 +110,8 @@ async def _capture(pw: Playwright, guard: EgressGuard, url: str, out: Path, log:
             locale="en-US",
             service_workers="block",
         )
+        recorder = Recorder()
+        ctx.on("response", recorder.on_response)
         page = await ctx.new_page()
         await _load(page, url, guard)
 
@@ -148,6 +152,7 @@ async def _capture(pw: Playwright, guard: EgressGuard, url: str, out: Path, log:
         mobile_h = await page.evaluate("() => document.documentElement.scrollHeight")
         await _full_shot(page, out / OUTPUTS.mobile, MOBILE.w, mobile_h)
 
+        (out / BUNDLE_NAME).write_bytes((await recorder.done()).to_tar())
         log(OUTPUTS)
         return tree
     finally:
@@ -262,7 +267,6 @@ async def _full_shot(page: Page, path: Path, width: float, height: float) -> Non
 
 CSS_URL_RE = re.compile(r"url\(\s*(['\"]?)([^'\")]+)\1\s*\)")
 MAX_FETCHED_SHEETS = 40
-SHEET_TIMEOUT_MS = 4_000
 
 
 async def _snapshot(pw: Playwright, page: Page, guard: EgressGuard) -> str:
@@ -271,7 +275,7 @@ async def _snapshot(pw: Playwright, page: Page, guard: EgressGuard) -> str:
     pending = [p for p in snap["pending"] if p["href"]][:MAX_FETCHED_SHEETS]
     if not pending:
         return html
-    req = await pw.request.new_context(proxy={"server": guard.server}, user_agent=USER_AGENT, timeout=SHEET_TIMEOUT_MS)
+    req = await pw.request.new_context(proxy={"server": guard.server}, user_agent=USER_AGENT, timeout=FETCH_TIMEOUT_MS)
 
     async def fetch(href: str) -> str:
         try:
